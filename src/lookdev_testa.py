@@ -25,6 +25,8 @@ VISTE = {
 # dettagli: gli stessi tre valori, poi ingrandimento e punto mirato in centimetri dal centro fra gli occhi
 DETTAGLI = {
     "d_occhio": (0, 2, 0, 4, (4.3, -8, 0)), "d_occhio_lato": (50, 0, 0, 4, (4.3, -8, 0)),
+    "d_occhio_profilo": (90, 0, 0, 5, (6.5, -7.2, -0.3)),
+    "d_occhio_spalancato": (0, 2, -1, 4, (4.3, -8, 0)),
     "d_occhio_meta": (0, 2, 0.5, 4, (4.3, -8, 0)), "d_occhio_chiuso": (38, 2, 1, 4, (4.3, -8, 0)),
     "d_bocca": (20, 0, 0, 3.2, (0, -9, -5)), "d_bocca_sotto": (0, -30, 0, 3.2, (0, -9, -4.5)),
     "d_profilo": (90, 0, 0, 3, (0, -8, -4)), "d_orecchio": (45, 0, 0, 3.2, (11, 2.5, -2.7)), "d_orecchio_retro": (150, 10, 0, 3.2, (11, 2.5, -2.7)),

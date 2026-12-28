@@ -157,3 +157,20 @@ Le otto correzioni del giro 1 sono state applicate; in revisione da un agente nu
 
 **Deciso**: distanza fra le iridi confermata al 47% (concept 45-45,6%).
 
+## 7. Testa in argilla, giro 3 (28/12/2026)
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Silhouette | 4 | Bocca | 4 |
+| Fascino | 3 | Orecchie | 4 |
+| Proporzioni ed età | 4 | Profilo | 4 |
+| Occhi | 4 | Coerenza con il concept | 4 |
+| Palpebre | 3 | Effetto inquietante (5 = nessuno) | 4 |
+| Naso | 3 | Difetti di superficie | 4 |
+
+**Verdetto**: bloccare dopo una sola correzione obbligatoria, le narici, quasi sparite. Dopo averle corrette, per il revisore non serve un altro giro sulle proporzioni.
+
+**Prima impressione del revisore**: 5-6 anni di fronte, 6-8 a tre quarti; «compiaciuto, un po' furbetto». Dipende dalla posa a riposo, non dalla forma: palpebre basse, sopracciglia che scendono verso il naso, sorriso deciso. Si corregge con la nuova posa neutra.
+
+**Chiesto al modellatore**: narici, mento appena più arretrato, palpebre chiuse meno bombate, posa neutra, poi le sei espressioni.
+**Non accolto**: ruotare l'orecchio di 10°, perché ridurrebbe la sporgenza frontale già approvata.
+

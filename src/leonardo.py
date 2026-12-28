@@ -27,22 +27,22 @@ PERNO_COLLO = (0.0, 0.45, -10.0)   # cm, stesso riferimento della testa
 
 PAR = dict(
     # occhi (gradi per tutto cio' che sta sulla sfera dell'occhio)
-    occhio=(4.19, -5.25, 0.14), raggio=2.85, divergenza=12.0, convergenza=1.0,
-    iride=27.0, pupilla=0.44, bombatura=0.03,
+    occhio=(4.10, -5.45, 0.14), raggio=2.65, divergenza=16.5, convergenza=-0.9,
+    iride=29.2, pupilla=0.44, bombatura=0.03,
     # palpebre: mezza larghezza, sopra, sotto; quote degli angoli e della linea a occhio chiuso
-    apertura_sx=(43.5, 25.2, 41.5), apertura_dx=(43.5, 23.8, 41.5), angoli=-3.2, chiusa=-19.8,
-    spalanca=(8.0, 3.5),      # quanto salgono e scendono in piu' per lo stupore
-    spessore=(0.17, 0.09), aria=0.018,      # palpebra di sopra e di sotto
+    apertura_sx=(48.8, 27.5, 45.6), apertura_dx=(48.8, 26.0, 45.6), angoli=-3.7, chiusa=-21.6,
+    spalanca=(18.5, 4.5),      # quanto salgono e scendono in piu' per lo stupore
+    spessore=(0.10, 0.08), aria=0.018,      # palpebra di sopra e di sotto
     # bocca
-    bocca_z=-6.25, bocca_l=2.35, sorriso=0.42, storta=0.07,
+    bocca_z=-6.03, bocca_l=2.35, sorriso=0.42, storta=0.07,
     # orecchie: angolo di sporgenza dalla testa
     orecchio=(9.0, 1.7, -2.7), sporge_sx=56.0, sporge_dx=49.0, orecchio_scala=(1.13, 1.1, 1.1),
     # sopracciglia: quota
     ciglio_sx=3.70, ciglio_dx=3.50,
 )
 CHIUSURE = (20, 45, 66, 84, 100)     # piu' fitte verso la fine, dove la palpebra corre di piu'
-POSE = (("spalanca", -1.0), *((str(k), k / 100) for k in CHIUSURE))      # shape key di ogni palpebra
-RAGGIO_ORBITA = 10.0   # cm dall'occhio entro cui vale lo spostamento della pelle: oltre e' gia' nullo
+POSE = (("spalanca", -1.0), ("spalanca_meta", -0.5), *((str(k), k / 100) for k in CHIUSURE))      # shape key di ogni palpebra
+RAGGIO_ORBITA = 11.0   # cm dall'occhio entro cui vale lo spostamento della pelle: oltre e' gia' nullo
 M = 84                 # suddivisioni per lato della sfera a quad
 
 
@@ -125,7 +125,7 @@ class Testa:
     @staticmethod
     def _contorno_occhio(th):
         """Raggio angolare della toppa: stretto verso il naso, dove le due toppe non devono toccarsi."""
-        return 59.5 + 8.5 * np.cos(th) + 7 * np.sin(th)
+        return 59.5 + 6 * np.cos(th) + 7.5 * np.sin(th)
 
     def _orbite(self):
         """Quanto la pelle deve rientrare (o sporgere), lungo i raggi dall'occhio, per posarsi sulle palpebre.
@@ -137,17 +137,28 @@ class Testa:
         a = np.stack(np.meshgrid(g, g, indexing="ij"), -1).reshape(-1, 2)
         a *= np.minimum(1, 100 / np.maximum(np.linalg.norm(a, axis=1), 1e-9))[:, None]
         self.rientro = {}
-        for s in (1, -1):
+
+        def dislivello(a, s):
             D = self._dir(a, s)
-            t = lancia(self._volto, self.E[s], D, self.p["raggio"])
+            return lancia(self._volto, self.E[s], D, self.p["raggio"]) - self._r_occhio(D, s) - self.p["aria"] - self._spessore(a)
+
+        for s, spalanca in ((1, 0), (1, 1), (-1, 0), (-1, 1)):      # spalancando, anche l'orbita si allarga verso l'alto
             L, su, giu = self.p["apertura_sx" if s > 0 else "apertura_dx"]
+            su += spalanca * self.p["spalanca"][0]
             # attorno all'apertura la pelle sta sul guscio e poi risale: verso il naso finisce alla mezzeria
             rho = np.maximum(np.hypot(a[:, 0], a[:, 1]), 1e-6)
             orlo = rho / np.maximum(np.hypot(a[:, 0] / L, a[:, 1] / np.where(a[:, 1] > 0, su, giu)), 1e-6)
-            w = 1 - gradino((rho - orlo) / (
-                9 + 18 * gradino(a[:, 0], -35.0, 20.0) + 14 * gradino(a[:, 1], -10.0, 40.0) + 6 * gradino(-a[:, 1], 5.0, 35.0)), 0.0, 1.0)
-            guscio = self._r_occhio(D, s) + self.p["aria"] + self._spessore(a)
-            self.rientro[s] = ((t - guscio) * w).reshape(len(g), len(g))
+            tempia = gradino(a[:, 0], -35.0, 20.0)      # verso la tempia c'e' spazio, verso naso e bocca no
+            largo = 13 + 14 * tempia + 14 * gradino(a[:, 1], -10.0, 40.0) + 10 * tempia * gradino(-a[:, 1], 5.0, 40.0)
+            w = 1 - gradino((rho - orlo) / largo, 0.0, 1.0)
+            # il dislivello non supera di molto quello sull'orlo: lungo i raggi obliqui crescerebbe fino a scavare la guancia
+            sull_orlo = np.minimum(1, orlo / rho)[:, None] * a
+            d = (smin(dislivello(a, s), dislivello(sull_orlo, s) + 0.35, 0.7) * w).reshape(len(g), len(g))
+            if spalanca:      # al bordo della toppa deve gia' coincidere con quella a riposo
+                bordo = self._contorno_occhio(np.arctan2(a[:, 1], a[:, 0]))
+                d0 = self.rientro[s, 0]
+                d = d0 + (d - d0) * (1 - gradino(rho, bordo - 16, bordo - 3)).reshape(d.shape)
+            self.rientro[s, spalanca] = d
 
     def _spessore(self, a):
         su, giu = self.p["spessore"]
@@ -164,7 +175,8 @@ class Testa:
         if rientra:
             P = P.copy()
             for s, (m, r, D) in raggi.items():
-                d = bicubica(self.rientro[s], (self._ang(P[m], s) + 90) / self.passo)
+                k, a = max(-self.chiusura[s], 0), (self._ang(P[m], s) + 90) / self.passo
+                d = bicubica(self.rientro[s, 0] * (1 - k) + self.rientro[s, 1] * k, a)
                 raggi[s] = m, r + d, D
                 P[m] += D * d[:, None]
         f = self._testa_nuda(P)
@@ -246,20 +258,24 @@ class Testa:
         # il volto e' avvolto, non piatto: allontanandosi dalla mezzeria la pelle arretra (solo in y, cosi' la
         # sagoma di fronte non cambia), dalla bocca alle sopracciglia. Sui fianchi, dove la pelle gira verso
         # l'orecchio, lo spostamento si spegne e guance e tempie restano piene.
-        P = P.copy()
-        t = (P[:, 0] / 2.7) ** 2
-        t = t / np.sqrt(1 + t * t)
-        b = (1.20 + 0.15 * gradino(P[:, 2], -4.5, 0.0)) * t * gradino(P[:, 2], -11.0, -6.0) * (1 - gradino(P[:, 2], 2.0, 9.0))
-        P[:, 1] -= b * gradino(-P[:, 1], 1.5, 9.0)
+        P, X = P.copy(), _specchio(P)
+        b = np.sqrt(1 + (P[:, 0] / 2.6) ** 2) - 1
+        b *= (0.45 + 0.55 * gradino(P[:, 2], -6.5, 0.0)) * gradino(P[:, 2], -11.0, -5.0) * (1 - gradino(P[:, 2], 1.0, 9.0))
+        b += 0.40 * campana(P[:, 0], 3.2) * campana(P[:, 2] - 0.2, 2.8)          # radice del naso bassa e larga
+        # conca larga attorno a ogni occhio: senza, la pelle dovrebbe scendere alla palpebra in poco spazio
+        b += 0.65 * campana(np.hypot(X[:, 0] - 3.9, P[:, 2] + 1.5), 3.0)
+        # gli angoli della bocca girano indietro, le guance ai lati tornano piene
+        b += 0.80 * (1 - campana(P[:, 0], 2.2)) * campana(P[:, 0], 4.2) * campana(P[:, 2] + 6.2, 2.4)
+        P[:, 1] -= b * gradino(-P[:, 1], 2.8, 9.2)
         X = _specchio(P)
         f = ellissoide(P, (0, 1.0, 4.5), (9.9, 10.1, 9.5))                      # cranio
         f = smin(f, ellissoide(P, (0, 3.6, 1.8), (8.4, 7.6, 6.8)), 3.0)          # nuca
         f = smin(f, ellissoide(P, (0, -1.9, -1.9), (9.0, 7.8, 7.4)), 4.0)        # viso
-        f = smin(f, ellissoide(X, (3.4, -3.7, -5.05), (4.9, 5.0, 4.4)), 3.0)      # guance e mandibola
-        f = smin(f, ellissoide(X, (4.4, -5.9, -3.9), (3.1, 2.6, 2.6)), 4.0)      # pomelli
+        f = smin(f, ellissoide(X, (3.4, -3.85, -5.05), (4.85, 4.95, 4.30)), 3.0)      # guance e mandibola
+        f = smin(f, ellissoide(X, (4.2, -5.7, -4.3), (3.1, 2.6, 2.4)), 4.0)      # pomelli
         f = smin(f, ellissoide(X, (5.9, -4.3, 0.0), (2.5, 2.9, 3.2)), 4.0)      # zigomi: la pelle oltre l'occhio
         f = smin(f, ellissoide(P, (0, -6.3, -7.0), (4.7, 3.4, 2.9)), 3.0)        # mento
-        f = smin(f, ellissoide(P, (0, -8.2, -5.7), (3.2, 1.8, 2.1)), 3.0)        # attorno alla bocca
+        f = smin(f, ellissoide(P, (0, -8.3, -5.6), (3.2, 1.8, 2.1)), 3.0)        # attorno alla bocca
         f = smin(f, tubo(P, [(0, 1.4, -5), (0, 0.5, -10), (0, 0.3, -20)], [3.2, 2.7, 2.85]), 2.2)
         return f
 
@@ -274,11 +290,11 @@ class Testa:
         if len(m):
             Q, XQ, g = P[m], X[m], f[m]
             # naso a bottone
-            n = smin(ellissoide(Q, (0, -10.45, -2.55), (1.28, 1.12, 1.10)),
-                     ellissoide(XQ, (1.02, -9.90, -2.92), (0.58, 0.80, 0.60)), 0.55)
-            n = smin(n, tubo(Q, [(0, -8.8, -0.9), (0, -9.7, -1.9)], [0.7, 0.8]), 1.7)
-            n = smax(n, -ellissoide(XQ, (0.66, -10.55, -3.45), (0.32, 0.45, 0.40)), 0.18)
-            g = smin(g, n, 1.1)
+            n = smin(ellissoide(Q, (0, -10.00, -2.59), (1.52, 1.45, 1.36)),
+                     ellissoide(XQ, (1.12, -9.60, -2.64), (0.72, 0.85, 0.80)), 0.9)
+            n = smin(n, ellissoide(Q, (0, -8.45, -1.27), (1.35, 1.1, 1.6)), 1.8)     # attacco in alto, basso e morbido
+            n = smax(n, -ellissoide(XQ, (0.74, -9.90, -3.95), (0.38, 0.50, 0.46)), 0.30)
+            g = smin(g, n, 1.2)
             f[m] = g + self._labbra(Q)
         for s in (1, -1) if orecchie else ():
             m = np.flatnonzero((np.abs(P - self.O[s][0] - [s * 1.2, 1.6, 0]) < [4.6, 5.0, 5.4]).all(1))
@@ -291,12 +307,14 @@ class Testa:
         p, c = self.p, self.chiusura[s]
         a = self._ang(P, s)
         L, su, giu = p["apertura_sx" if s > 0 else "apertura_dx"]
+        k = max(-c, 0)
+        su += p["spalanca"][0] * k           # spalancando, la piega sale con il bordo e si distende
         D = (P - self.E[s]) / np.maximum(np.linalg.norm(P - self.E[s], axis=1), 1e-9)[:, None]
         t = np.clip(np.abs(a[:, 0]) / (1.25 * L), 0, 1)
         arco = np.sqrt(1 - t ** 2)
         fin = (1 - gradino(np.abs(a[:, 0]), 0.6 * L, 1.35 * L)) * gradino(D @ self.asse[s][2], 0.0, 0.3)
         piega = a[:, 1] - (su + 9.0) * arco
-        f = fin * (1 - 0.55 * max(c, 0)) * (0.10 * campana(piega, 3.2) - 0.07 * campana(piega - 9, 7.0))
+        f = fin * (1 - 0.55 * max(c, 0) - 0.85 * k) * (0.10 * campana(piega, 3.2) - 0.07 * campana(piega - 9, 7.0))
         borsa = a[:, 1] + (giu + 9.0) * arco
         return f - 0.02 * fin * campana(borsa, 5.0)
 
@@ -318,7 +336,7 @@ class Testa:
             anelli.append(self.E[s] + t[:, None] * D)
         for psi in np.radians([30, 60, 90, 120, 150, 180]):
             D = self._dir(orlo + m * semi * np.sin(psi), s)
-            ri = self._r_occhio(D, s) + p["aria"]
+            ri = self._r_occhio(D, s) + p["aria"] * (0.3 + 0.7 * gradino(punta[:, 1], -35.0, -15.0))     # sotto aderisce
             anelli.append(self.E[s] + (ri + (t - ri) * 0.5 * (1 + np.cos(psi)))[:, None] * D)
         for k in (3.0, 8.0, 15.0):
             D = self._dir(orlo - m * k, s)
@@ -334,8 +352,8 @@ class Testa:
     def toppa_bocca(self, th):
         p = self.p
         L = p["bocca_l"]
-        fuori = 3.5 * np.cos(th)
-        fuori = np.stack([fuori, self._contorno_bocca(fuori) + 1.65 * np.sin(th)], 1)
+        fuori = 3.0 * np.cos(th)
+        fuori = np.stack([fuori, self._contorno_bocca(fuori) + 1.34 * np.sin(th)], 1)
         x = L * np.cos(th)
         sin = np.sin(th)
         apre = self.apertura * np.where(sin >= 0, 0.4, 0.6) * sin
@@ -424,7 +442,7 @@ class Testa:
             lim = self._contorno_occhio(np.arctan2(a[:, 1], a[:, 0])) + 4
             fori["occhio", s] = (np.hypot(a[:, 0], a[:, 1]) < lim) & (R[:, 1] < -3) & (R[:, 0] * s > 0.6)
         c = PAR["orecchio"]
-        fori["bocca", 0] = (np.hypot(R[:, 0] / 3.72, (R[:, 2] - self._contorno_bocca(R[:, 0])) / 1.85) < 1) & (R[:, 1] < 0)
+        fori["bocca", 0] = (np.hypot(R[:, 0] / 3.2, (R[:, 2] - self._contorno_bocca(R[:, 0])) / 1.5) < 1) & (R[:, 1] < 0)
         for s in (1, -1):
             fori["orecchio", s] = (np.hypot((R[:, 1] - c[1] - 1.5) / 3.5, (R[:, 2] - c[2] - 0.6) / 3.2) < 1) & (R[:, 0] * s > 0)
         fori["collo", 0] = (np.hypot(R[:, 0], R[:, 1] - 0.7) < 3.3) & (R[:, 2] < -4)
@@ -694,8 +712,10 @@ def costruisci(mat=None, **par):
     C = np.tile(bl.rgb("#b3aca4")[:3], (len(t.V), 1))
     for s in (1, -1):
         I, th = t.toppe["occhio", s]
-        for riga, forza in ((13, .25), (14, .75), (15, .9), (16, .9), (17, .7), (18, .3)):
+        for riga, forza in ((14, .45), (15, .9), (16, .9), (17, .7), (18, .3)):
             w = (forza * gradino(np.sin(th), -0.1, 0.45))[:, None]
+            if riga < 17:      # verso il naso solo il risvolto: di profilo il bordo scuro sporgerebbe come una punta
+                w *= (1 - 0.85 * gradino(-np.cos(th), -0.1, 0.6))[:, None]
             C[I[riga]] += (np.array(bl.rgb("#2a1a14")[:3]) - C[I[riga]]) * w
     _tinta(te, C)
     te.shape_key_add(name="Base")
@@ -712,10 +732,10 @@ def costruisci(mat=None, **par):
 def chiudi_palpebre(ob, sx, dx=None):
     """Chiusura 0-1, da 0 a -1 spalanca. Passa per le chiavi intermedie: fra aperto e chiuso in linea retta la palpebra taglierebbe il bulbo."""
     chiavi = ob["testa"].data.shape_keys.key_blocks
+    tappe = sorted([0.0, *(c for _, c in POSE)])
     for n, c in (("sx", sx), ("dx", sx if dx is None else dx)):
-        chiavi[f"palpebra_{n}_spalanca"].value = max(0.0, -c)
-        for i, k in enumerate(CHIUSURE):
-            chiavi[f"palpebra_{n}_{k}"].value = np.interp(c * 100, (0, *CHIUSURE), np.eye(len(CHIUSURE) + 1)[i + 1])
+        for k, quota in POSE:
+            chiavi[f"palpebra_{n}_{k}"].value = np.interp(c, tappe, [float(t == quota) for t in tappe])
 
 
 if __name__ == "__main__":
