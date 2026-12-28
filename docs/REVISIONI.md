@@ -213,3 +213,21 @@ Non ancora rivisto da un agente indipendente: prima vanno corretti i difetti gi�
 
 **Deciso**: il sorriso si divide in due, «sorriso» a bocca chiusa (scena 6, quando capisce) e «gioia» a bocca aperta (scena 7, il volo).
 
+## 11. Corpo, mani e pose: prima revisione indipendente (28/12/2026)
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Proporzioni generali | 3,5 | Scarpe | 4 |
+| Silhouette | 3 | Posa seduta | 3 |
+| Mano a riposo | 3 | Posa di spinta | 2,5 |
+| Presa sulla corda | 2,5 | Posa a gambe raccolte | 2,5 |
+| Polsi e avambracci | 2,5 | Coerenza con il concept | 3 |
+| Ginocchia e stinchi | 3 | Difetti tecnici | 3 |
+| Calzini | 3 | | |
+
+**Verdetto**: approvato dopo correzioni. «Stesso bambino, ma dimagrito»; pose giuste nella direzione, timide nell'ampiezza.
+**Prima dei vestiti**: spalle più alte e tonde, avambracci, mani e gambe più pieni, base del collo.
+**Non accolto**: alzare le mani dell'8%, perché di profilo tornerebbero a coprire la bocca (vedi punto 8).
+**Rimandato all'animazione**: corda che flette sotto la mano; testa in ritardo sul busto; 5a a metà ampiezza, 5b e 7 piene, 3 fuori tempo.
+
+**Aperto**: di profilo la corda passa davanti a guancia e orecchio quando è seduto dritto. Da risolvere con camera o momento nella scena 5b.
+

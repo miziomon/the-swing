@@ -2,10 +2,11 @@
 
 .venv/Scripts/python.exe src/corpo.py                       prima di tutto: calcola corpo, pose e scarpe senza tenere la GPU
 .venv/Scripts/python.exe src/leonardo.py                    lo stesso per la testa, che si vede nelle figure intere
-bash src/gpu.sh src/lookdev_corpo.py                        bozze di tutte le viste, con le misure
+bash src/gpu.sh src/lookdev_corpo.py                        bozze di tutte le viste
 bash src/gpu.sh src/lookdev_corpo.py presa scala=.5 spp=24  solo alcuni gruppi (nomi in GRUPPI)
-    altre opzioni: senza_testa, misure (solo le misure, nessun render)
-bash src/gpu.sh src/lookdev_corpo.py finale                 piena risoluzione
+    altra opzione: senza_testa
+blender -b --factory-startup -P src/lookdev_corpo.py -- misure      solo le misure: niente render, quindi niente GPU da prenotare
+bash src/gpu.sh src/lookdev_corpo.py finale                 piena risoluzione, con le misure
 .venv/Scripts/python.exe src/lookdev_corpo.py               compone le consegne in render/corpo/
 """
 import math
@@ -19,13 +20,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARTELLA = f"{ROOT}/render/corpo"
 # gruppo: posa, dimensioni in pixel, {vista: (azimut, elevazione, punto mirato in metri, altezza inquadrata in metri)}
 # il punto puo' essere il nome di un osso: ci si centra li', nella posa
-FIGURA = (0, 0, .555)
+FIGURA, ALTO = (0, 0, .595), 1.30      # la testa ingrandita con i ricci arriva a 1,185
 GRUPPI = {
-    "foglio": ("riposo", (800, 1240), {"fronte": (0, 2, FIGURA, 1.20), "trequarti": (-38, 3, FIGURA, 1.20), "profilo": (-90, 1, FIGURA, 1.20), "retro": (180, 3, FIGURA, 1.20)}),
+    "foglio": ("riposo", (800, 1240), {"fronte": (0, 2, FIGURA, ALTO), "trequarti": (-38, 3, FIGURA, ALTO), "profilo": (-90, 1, FIGURA, ALTO), "retro": (180, 3, FIGURA, ALTO)}),
     "mano": ("riposo", (1000, 1100), {"dorso": (69, 12, "medio_1.L", .175), "palmo": (-111, -4, "medio_1.L", .175)}),
     "presa": ("seduto", (1000, 1100), {"fuori": (62, 8, "medio_1.L", .165), "dentro": (-38, 6, "medio_1.L", .165)}),
     "seduto": ("seduto", (1100, 1300), {"trequarti": (-35, 6, (0, -.03, .70), 1.25), "lato": (-90, 2, (0, -.10, .70), 1.25)}),
-    "spinta": ("spinta", (1100, 1300), {"trequarti": (-35, 6, (0, -.10, .70), 1.25), "lato": (-90, 2, (0, -.16, .70), 1.25)}),
+    "spinta": ("spinta", (1100, 1300), {"trequarti": (-35, 6, (0, -.10, .70), 1.25), "lato": (-90, 2, (0, -.08, .70), 1.30)}),
     "raccolte": ("raccolte", (1100, 1300), {"trequarti": (-35, 6, (0, -.03, .70), 1.25), "lato": (-90, 2, (0, -.05, .70), 1.25)}),
     "scarpa": ("riposo", (1000, 760), {"trequarti": (-38, 16, (.078, -.035, .07), .20), "fianco": (76, 6, (.078, -.035, .07), .20),
                                        "alto": (14, 44, (.078, -.035, .06), .23), "tacco": (150, 12, (.078, -.035, .07), .20)}),
@@ -47,9 +48,9 @@ CONCEPT = dict(largo=1500, terra=787, mento=281, fronte=272, trequarti=632, prof
 
 
 def confronto():
-    """Concept sopra, modello sotto: stessa scala, presa fra terra e mento perche' la testa del concept e' piu' grande."""
+    """Concept sopra, modello sotto: stessa scala, presa fra terra e mento."""
     from PIL import Image
-    w, h, passo = 640, 1000, 1000 / 1.20                 # pixel a metro, come nel foglio
+    w, h, passo = 640, 1000, 1000 / ALTO                 # pixel a metro, come nel foglio
     im = Image.new("RGB", (w * 4, h * 2))
     c = Image.open(f"{ROOT}/concept/leonardo-B-viste.png").convert("RGB")
     c = Image.fromarray(np.pad(np.asarray(c), ((0, 0), (0, 200), (0, 0)), "edge"))      # l'ultimo riquadro esce dal foglio
@@ -116,8 +117,10 @@ def main(arg):
     sc.view_settings.exposure = 0.35
     mondo(sc, "#cfc8c2", 0.45)
     alt = altalena.costruisci()
-    ob = corpo.costruisci(testa="senza_testa" not in arg and "misure" not in arg)
-    corpo.verifica(ob, alt)
+    ob = corpo.costruisci(testa="senza_testa" not in arg)
+    if "misure" in arg or finale:
+        altalena.verifica(alt)
+        corpo.verifica(ob, alt)
     if "misure" in arg:
         return
     punta = studio(sc)

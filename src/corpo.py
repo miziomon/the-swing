@@ -8,10 +8,13 @@ La forma e' una SDF fatta di pezzi appesi alle ossa: la stessa funzione descrive
 portano la pelle mossa dallo scheletro sulla forma giusta (pieghe pulite, nessuna strozzatura, polpastrelli
 schiacciati sulla corda).
 """
+import functools
 import hashlib
 import os
 import pickle
+import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -26,13 +29,13 @@ MANO_D, MANO_N = np.array([0.47, -0.14, -0.87]), np.array([0.83, -0.32, 0.45])  
 # Riferimento della mano: origine al polso, x verso il pollice, y verso le dita, z verso il dorso.
 # base = nocca; lung = tre falangi (l'ultima fino al centro del polpastrello); r = raggio a nocca, giunture, punta
 DITA = {
-    "mignolo": dict(base=(-2.42, 4.55, -0.12), lung=(2.45, 1.55, 1.15), r=(.81, .74, .67, .60), apre=-8, flette=(16, 20, 10), s0=1.45),
-    "anulare": dict(base=(-0.88, 5.15, 0.05), lung=(3.05, 2.05, 1.32), r=(.89, .82, .75, .67), apre=-3, flette=(13, 19, 10), s0=1.55),
-    "medio": dict(base=(0.78, 5.35, 0.12), lung=(3.30, 2.20, 1.38), r=(.91, .84, .77, .69), apre=1, flette=(10, 17, 10), s0=1.60),
-    "indice": dict(base=(2.42, 5.10, 0.05), lung=(3.00, 1.98, 1.34), r=(.90, .83, .76, .68), apre=5, flette=(9, 15, 9), s0=1.60),
+    "mignolo": dict(base=(-2.58, 4.42, -0.12), lung=(2.25, 1.45, 1.10), r=(.87, .77, .68, .57), apre=-12, flette=(7, 11, 6), s0=1.45),
+    "anulare": dict(base=(-0.93, 5.10, 0.05), lung=(2.98, 1.95, 1.27), r=(.95, .86, .76, .64), apre=-4, flette=(6, 10, 6), s0=1.55),
+    "medio": dict(base=(0.82, 5.33, 0.12), lung=(3.22, 2.12, 1.34), r=(.97, .88, .78, .66), apre=1, flette=(5, 9, 6), s0=1.60),
+    "indice": dict(base=(2.52, 5.05, 0.05), lung=(2.88, 1.88, 1.29), r=(.96, .87, .77, .65), apre=8, flette=(4, 8, 5), s0=1.60),
 }
-POLLICE = dict(base=(1.55, 1.15, -0.55), lung=(3.05, 2.15, 1.25), r=(1.05, .98, .90, .78), s0=2.40,
-               d=(0.70, 0.66, -0.28), n=(0.62, -0.28, 0.73), flette=(0, 8, 10))
+POLLICE = dict(base=(1.55, 1.15, -0.55), lung=(3.05, 2.05, 1.22), r=(1.10, 1.02, .93, .78), s0=2.40,
+               d=(0.70, 0.66, -0.28), n=(0.62, -0.28, 0.73), flette=(0, 6, 7))
 NOMI_DITA = (*DITA, "pollice")
 
 
@@ -99,7 +102,10 @@ def _scheletro():
     osso("testa", (0, 0.45, 81.5), (0, 0.45, 100.0), "collo", avanti)
     osso("clavicola", (1.6, 0.6, 71.6), SPALLA, "petto", su)
     osso("braccio", SPALLA, GOMITO, "clavicola", lato)
-    osso("avambraccio", GOMITO, POLSO, "braccio", MANO_N)
+    # tenendo la corda il braccio ruota su se stesso di oltre 90 gradi: «braccio» si orienta soltanto, la rotazione la porta
+    # «omero» e si spalma fino al gomito, altrimenti la pelle si strizza tutta alla spalla
+    osso("omero", SPALLA + (GOMITO - SPALLA) * .45, GOMITO, "braccio", lato)
+    osso("avambraccio", GOMITO, POLSO, "omero", MANO_N)
     # radio e ulna: la torsione della mano si spalma sull'avambraccio invece di strizzare il polso
     osso("torsione", GOMITO + (POLSO - GOMITO) * .45, POLSO, "avambraccio", MANO_N)
     osso("mano", POLSO, MANO[:3, :3] @ (0.2, 5.0, 0) + POLSO, "torsione", MANO_N)
@@ -122,9 +128,32 @@ CENTRALI = ("bacino", "colonna", "petto", "collo", "testa")
 
 
 # --- forma ----------------------------------------------------------------------------------------
+CRESCE_GOMITO, SMAGRA_GOMITO = 2.4, .25
+K_ASCELLA = 3.4
+SCALA_TESTA = 1.3              # la testa di leonardo.py e' piccola per questo corpo: il concept sta sulle 3,2 teste
+COLLO_R = [4.20, 3.92, 3.62, 3.00]      # il moncone ingrandito va da z 76,4 in su con raggio 3,57: il collo lo copre all'orlo e in cima ci sparisce dentro
+
+
 def contatto(f, g, aria=0.0, k=0.06):
     """Dove f e g si toccano, f si ferma a meta' strada: la carne si schiaccia invece di attraversare."""
     return smax(f, (f - g) / 2 + aria, k)
+
+
+@functools.lru_cache(maxsize=None)
+def _profilo(y, r):
+    return curva(np.c_[y, r], 160)
+
+
+def fuso(q, y, r):
+    """Pezzo tondo lungo l'asse y con raggio r(y) senza spigoli: con la spezzata di `tubo` ogni nodo si vede come un anello."""
+    c = _profilo(tuple(y), tuple(r))
+    t = np.clip(q[:, 1], y[0], y[-1])
+    return np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2 + (q[:, 1] - t) ** 2) - np.interp(t, c[:, 0], c[:, 1])
+
+
+def gonfia(d, r, k):
+    """Di quanto l'unione morbida k gonfia due tubi di raggio r in fila, a distanza d dalla giuntura: va tolto prima."""
+    return k / 6 * campana(d, np.sqrt(2 * r * k / 3))
 
 
 class Forma:
@@ -137,10 +166,14 @@ class Forma:
             M = np.linalg.inv(D[n]) if D else np.eye(4)
             self.M[n] = M, B @ M[:3, :3], B @ (M[:3, 3] - a)
 
-        def piega(a, b):              # quanto e' flesso il giunto fra due ossa, 0-1: la piega interna della carne si riempie
+        def piega(a, b, da=30, fino=100):              # quanto e' flesso il giunto fra due ossa, 0-1: la piega interna della carne si riempie
             R = self.M[a][0][:3, :3] @ self.M[b][0][:3, :3].T
-            return gradino(np.degrees(np.arccos(np.clip(OSSA[a][3][1] @ R @ OSSA[b][3][1], -1, 1))), 30, 100)
-        self.k_gomito, self.k_ginocchio = 1.3 + 2.4 * piega("braccio", "avambraccio"), 1.5 + 2.6 * piega("coscia", "stinco")
+            return gradino(np.degrees(np.arccos(np.clip(OSSA[a][3][1] @ R @ OSSA[b][3][1], -1, 1))), da, fino)
+        g = self.piega_gomito = piega("braccio", "avambraccio")
+        self.k_gomito, self.k_ginocchio = 1.3 + CRESCE_GOMITO * g, 1.5 + 2.6 * piega("coscia", "stinco")
+        self.k_ascella = K_ASCELLA
+        # a dito chiuso la testa della falange spinge e fa la nocca; a riposo non si vede
+        self.nocca = {f"{n}_{k + 1}": piega(f"{n}_{k + 1}", f"{n}_{k + 2}", 15, 60) for n in NOMI_DITA for k in (0, 1)}
 
     def loc(self, P, osso):
         """Coordinate nella terna dell'osso: laterale, lungo l'osso, dorso."""
@@ -168,14 +201,12 @@ class Forma:
         for k in falangi:
             q = self.loc(P, f"{nome}_{k + 1}")
             L, r0, r1 = p["lung"][k], p["r"][k], p["r"][k + 1]
-            y = np.array([0, .18, .4, L / 2, L - .4, L - .18, L])
-            vita = 0.02 * np.sin(np.pi * y / L) ** 2                  # appena piu' sottile fra le giunture
-            # dove due falangi si sovrappongono l'unione morbida gonfia di k/6: si toglie prima, o ogni giuntura fa un anello
-            vita += .055 * ((k > 0) * np.exp(-(y / .3) ** 2) + (k < 2) * np.exp(-((L - y) / .3) ** 2))
-            g = tubo(q, np.c_[y * 0, y, y * 0], r0 + (r1 - r0) * y / L - vita)
-            if k < 2:       # cuscinetto palmare fra una piega e l'altra; testa della falange, che a dito piegato fa la nocca
-                g = smin(g, ellissoide(q, (0, L + .02, .07), (.80 * r1, .85 * r1, .90 * r1)), .5)
-                g = smin(g, ellissoide(q, (0, L * (.60 if k == 0 else .5), -0.27 * r1), (.76 * r1, .42 * L, .82 * r1)), .4)
+            y = np.clip(q[:, 1], 0, L)
+            g = np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2 + (q[:, 1] - y) ** 2) - (r0 + (r1 - r0) * y / L)
+            g += (gonfia(q[:, 1], r0, .34) if k > 0 else 0) + (gonfia(q[:, 1] - L, r1, .34) if k < 2 else 0)
+            if k < 2:       # la nocca; cuscinetto palmare fra una piega e l'altra
+                g = smin(g, ellissoide(q, (0, L + .02, .07), (.80 * r1, .85 * r1, .90 * r1)) + .35 * (1 - self.nocca[f"{nome}_{k + 1}"]), .5)
+                g = smin(g, ellissoide(q, (0, L * (.60 if k == 0 else .5), -0.25 * r1), (.76 * r1, .46 * L, .80 * r1)), .4)
             else:           # polpastrello pieno sotto, dorso appena piatto dove sta l'unghia
                 g = smin(g, ellissoide(q, (0, L * .80, -0.20 * r1), (.93 * r1, 1.18 * r1, .93 * r1)), .35)
                 g = smax(g, q[:, 2] - 0.80 * r1 - 0.10 * (L - q[:, 1]), .45)
@@ -201,15 +232,16 @@ class Forma:
         for n, x, r in (("mignolo", -1.35, 1.0), ("anulare", -0.5, 1.12), ("medio", .45, 1.14), ("indice", 1.3, 1.1)):
             b, a = np.array(DITA[n]["base"]), np.radians(DITA[n]["apre"])
             b = b + np.array([np.sin(a), np.cos(a), -.10]) * .75          # oltre la nocca: e' la pelle fra le dita
-            g = tubo(q, [(x, 0.2, 0.0), (b[0] * .86, 3.0, 0.10), b], [1.25, r + .14, r - .20])
+            g = tubo(q, [(x * .72, 0.0, 0.0), (b[0] * .86, 3.0, 0.10), b], [1.25, r + .14, r - .20])
             f = g if f is None else smin(f, g, 1.3)
-        # cuscino sotto le nocche, eminenza del mignolo
-        f = smin(f, tubo(q, [(2.1, 5.3, -.52), (0.2, 5.55, -.55), (-2.2, 4.9, -.62)], [.86, .84, .80]), .9)
+        # cuscinetti fra una nocca e l'altra, eminenza del mignolo
+        for x, y in ((1.72, 4.95), (-.05, 5.05), (-1.75, 4.55)):
+            f = smin(f, ellissoide(q, (x, y, -.62), (.95, 1.05, .78)), 1.1)
         f = smin(f, tubo(q, [(-1.15, 0.9, -.60), (-1.80, 2.7, -.68), (-2.30, 4.2, -.50)], [1.0, 1.12, .95]), 1.0)
         # conca del palmo
         f = smax(f, -ellissoide(q, (0.1, 3.3, -2.55), (1.5, 1.9, 1.35)), 1.0)
         # polso, che segue la mano
-        return smin(f, ellissoide(q, (0, 0.0, 0), (2.25, 1.6, 1.80)), 1.0)
+        return smin(f, ellissoide(q, (0, 0.0, 0), (1.95, 1.6, 1.72)), 1.0)
 
     def tenar(self, P):
         q = self.loc(P, "pollice_1")
@@ -218,28 +250,28 @@ class Forma:
         a, b = self.punto("pollice_1", (0, 2.1, .1)), self.punto("mano", MANO[:3, :3] @ (2.0, 4.0, -.15) + POLSO)
         return smin(f, tubo(P, [a, (a + b) / 2, b], [.85, .62, .85]), 1.3)
 
+    def _gomito(self, d):
+        """Quanto togliere vicino al gomito: il gonfiore dell'unione e, piegandolo, la carne che si ammassa."""
+        return gonfia(d, 2.44, self.k_gomito) + SMAGRA_GOMITO * self.piega_gomito * campana(d, 3.0)
+
     def avambraccio(self, P):
-        q = self.loc(P, "avambraccio")
-        L = np.linalg.norm(POLSO - GOMITO)
-        q = q * [1 / 1.10, 1, 1.0]            # appena piu' largo che spesso
-        return tubo(q, [(0, 0, 0), (0, 2.2, .05), (0, 5.0, .05), (0, 9.0, 0), (0, 12.0, 0), (0, L, 0)],
-                    [2.16, 2.60, 2.74, 2.42, 2.13, 2.02])
+        q = self.loc(P, "avambraccio") * [1 / 1.08, 1, 1.0]            # appena piu' largo che spesso
+        return fuso(q, (0, 2.5, 5.0, 9.0, L_AVAMBRACCIO), (2.44, 2.52, 2.52, 2.22, 1.92)) + self._gomito(q[:, 1])
 
     def braccio(self, P):
         q = self.loc(P, "braccio")
-        return tubo(q, [(0, 0, 0), (0, 4.0, 0), (0, 9.0, 0), (0, 12.5, 0), (0, L_BRACCIO, 0)], [3.15, 3.02, 2.74, 2.46, 2.16])
+        return fuso(q, (0, 4.0, 9.0, L_BRACCIO), (3.15, 3.00, 2.66, 2.44)) + self._gomito(q[:, 1] - L_BRACCIO)
 
     def coscia(self, P):
         q = self.loc(P, "coscia")
-        return tubo(q, [(0, 0, 0), (0, 4.0, 0), (0, 9.0, 0), (0, 13.0, 0), (0, L_COSCIA, 0)], [4.55, 4.50, 4.12, 3.56, 3.00])
+        return fuso(q, (0, 4.0, 9.0, 13.0, L_COSCIA), (4.55, 4.50, 4.08, 3.55, 3.22)) + gonfia(q[:, 1] - L_COSCIA, 3.2, 1.5)
 
     def gamba(self, P):
         q, f = self.loc(P, "coscia"), self.coscia(P)
-        f = smin(f, ellissoide(q, (0, L_COSCIA - .4, .55), (2.4, 2.4, 2.80)), 1.2)       # rotula, meta' della coscia...
+        f = smin(f, ellissoide(q, (0, L_COSCIA - .4, .55), (2.4, 3.0, 2.72)), 1.4)       # rotula, meta' della coscia...
         q = self.loc(P, "stinco")
-        g = tubo(q, [(0, 0, 0), (0, 3.0, 0), (0, 7.0, 0), (0, 11.5, 0), (0, 15.0, 0), (0, L_STINCO + 1.5, 0)],
-                 [2.98, 3.06, 3.10, 2.80, 2.45, 2.40])
-        g = smin(g, ellissoide(q, (0, .5, .50), (2.3, 2.4, 2.70)), 1.2)                  # ...e meta' dello stinco
+        g = fuso(q, (0, 3.0, 7.0, 11.5, L_STINCO + 1.5), (3.16, 3.06, 3.04, 2.74, 2.42)) + gonfia(q[:, 1], 3.2, 1.5)
+        g = smin(g, ellissoide(q, (0, .5, .50), (2.3, 3.0, 2.62)), 1.4)                  # ...e meta' dello stinco
         g = smin(g, ellissoide(q, (.15, 5.4, -1.15), (2.75, 4.7, 2.55)), 1.6)            # polpaccio
         return smin(f, g, self.k_ginocchio)
 
@@ -254,7 +286,12 @@ class Forma:
         f = smin(f, ellissoide(q, (0, 1.2, 61.5), (8.4, 6.0, 12.0)), 4.5)
         f = smin(f, tubo(q, [(0, 1.4, 75.4), (5.2, 1.5, 72.0)], [3.1, 2.7]), 2.5)         # trapezio
         f = smin(f, tubo(m("clavicola"), [(2.5, 1.1, 70.2), SPALLA], [3.0, 2.9]), 2.5)
-        return smin(f, tubo(m("collo"), [(0, 1.3, 72.0), (0, .85, 77.0), (0, .6, 78.6), (0, .45, 80.5)], [3.2, 2.95, 2.7, 2.1]), 1.8)
+        # il collo parte dal petto e finisce nel moncone, che si muove con la testa
+        c = []
+        for osso, p in (("collo", (0, 1.3, 72.0)), ("collo", (0, .75, 74.6)), ("testa", (0, .47, 77.4)), ("testa", (0, .45, 80.5))):
+            M = np.linalg.inv(self.M[osso][0])
+            c.append(M[:3, :3] @ p + M[:3, 3])
+        return smin(f, tubo(P, c, COLLO_R), 1.8)
 
     def pelle_corpo(self, parte, s, inciso=0.0):
         """Come `pelle_mano`, per busto (0), braccio (1), gamba (2)."""
@@ -268,12 +305,12 @@ class Forma:
                 j = (g[None] + n * np.arange(volte)[:, None]).ravel()
                 Q, sj = P[j], np.tile(s[g], volte)
                 if i == 0:
-                    v = smin(smin(self.busto(Q), self.braccio(Q), 3.4), self.gamba(Q), 2.2)
+                    v = smin(smin(self.busto(Q), self.braccio(Q), self.k_ascella), self.gamba(Q), 2.2)
                 else:
                     v = smin(self.braccio(Q), self.palmo_pieno(Q), self.k_gomito) if i == 1 else self.gamba(Q)
                     # lontano dalla radice il busto non conta: un gomito vicino al fianco non ci si fonde
                     lontano = gradino(sj, *((3.0, 8.0) if i == 1 else (5.0, 11.0)))
-                    v = smin(v, self.busto(Q) + 8 * lontano, np.maximum((3.4 if i == 1 else 2.2) * (1 - lontano), 1e-3))
+                    v = smin(v, self.busto(Q) + 8 * lontano, np.maximum((self.k_ascella if i == 1 else 2.2) * (1 - lontano), 1e-3))
                 out[j] = self.ferma(v, Q)
             return out
         return f
@@ -633,17 +670,15 @@ LINEE_PALMO = (                # x, y nella mano: vita, testa, cuore
 
 
 def pieghe(m, V):
-    """Profondita' delle pieghe per vertice, in cm: (dal lato del palmo, dal lato del dorso, letto delle unghie)."""
-    dentro, fuori, letto = np.zeros(len(V)), np.zeros(len(V)), np.zeros(len(V))
-    sotto = gradino(-np.sin(m["giro"]), -.15, .55)
-    sopra = gradino(np.sin(m["giro"]), .15, .75)
+    """Profondita' per vertice, in cm: (pieghe e fossette, che a mano chiusa spariscono; letto delle unghie)."""
+    dentro, letto = np.zeros(len(V)), np.zeros(len(V))
+    sotto, sopra = gradino(-np.sin(m["giro"]), .10, .95), gradino(np.sin(m["giro"]), .35, 1.0)
     for i, nome in enumerate(NOMI_DITA):
         io = m["parte"] == i + 1
         L, s = np.cumsum((POLLICE if i == 4 else DITA[nome])["lung"]), m["s"]
-        for k, prof in ((0, .060), (1, .045)):
-            dentro += io * sotto * prof * campana(s - L[k], .11)
-            for d in (-.24, 0, .24) if k == 0 else (-.11, .11):
-                fuori += io * sopra * (.045 if k == 0 else .028) * campana(s - L[k] - d, .085)
+        for k, prof in ((0, .034), (1, .026)):
+            dentro += io * sotto * prof * campana(s - L[k], .15)
+        dentro += io * sopra * .022 * campana(s - L[0], .30)           # sul dorso solo un accenno di nocca
         q = Forma().loc(V, f"{nome}_3")
         rho = _bordo_unghia(nome, q)
         su = io * (q[:, 2] > 0) * (m["s"] > L[1] + .2)
@@ -654,12 +689,12 @@ def pieghe(m, V):
         c = curva(l, 60)
         t = np.linspace(0, 1, 60)
         d = np.linalg.norm(q[:, None, :2] - c[None], axis=2)
-        dentro += pal * .055 * campana(d.min(1), .15) * np.sin(np.pi * np.clip(t[d.argmin(1)], .06, .94)) ** .5
+        dentro += pal * .034 * campana(d.min(1), .20) * np.sin(np.pi * np.clip(t[d.argmin(1)], .06, .94)) ** .5
     # fossette al posto delle nocche: e' la mano di un bambino
     for nome, d in DITA.items():
         r = np.hypot(q[:, 0] - d["base"][0], q[:, 1] - d["base"][1] - .15)
-        fuori += (m["parte"] == 0) * gradino(q[:, 2], .2, .7) * .045 * campana(r, .42)
-    return dentro, fuori, letto
+        dentro += (m["parte"] == 0) * gradino(q[:, 2], .2, .7) * .05 * campana(r, .45)
+    return dentro, letto
 
 
 def _unghia(nome):
@@ -761,10 +796,13 @@ def pesi(V, m):
         W[:, IO[osso]] += w
     busto = parte == 0
     sopra("clavicola", np.where(busto, gradino(x, 2.5, 8) * gradino(z, 63, 69) * (1 - su[2]), (parte == 1) | (parte >= 10)))
+    sopra("testa", busto * gradino(z, 72.0, 76.8))         # dall'orlo del moncone in su si muove con lei, altrimenti riaffiora
     q = r.loc(V, "braccio")
     vicino = 1 - gradino(np.hypot(q[:, 0], q[:, 2]), 3.4, 6.0)
     sopra("braccio", np.where(parte >= 10, 1, np.where(parte == 1, 1, busto * vicino) * gradino(q[:, 1], -2.0, 5.0)))
     t = np.where(parte == 1, s, np.where(parte >= 10, 99, 0))
+    # finisce prima che cominci l'avambraccio: fra braccio e avambraccio ci sono quasi 180 gradi e mescolarli rovescia la pelle
+    sopra("omero", np.clip((t - .5) / (L_BRACCIO - 6.5), 0, 1))
     sopra("avambraccio", gradino((t - L_BRACCIO) / (1 + gradino(np.cos(giro), -.2, .6)), -3.0, 3.0))
     t[:nm] = L_BRACCIO + L_AVAMBRACCIO + r.mano(V[:nm])[:, 1]
     sopra("torsione", np.clip((t - L_BRACCIO - 1.5) / (L_AVAMBRACCIO - 1.5), 0, 1))
@@ -850,7 +888,7 @@ def pelle(W, D):
 # --- presa ----------------------------------------------------------------------------------------
 CORDA_R = 1.07                 # cm: inviluppo dei trefoli
 # corda nella mano: punto sull'asse e direzione (verso il pollice). Attraversa il palmo in diagonale, come in una presa vera
-PRESA = dict(punto=(0.0, 4.35, -2.62), obliqua=29.0, sprofonda=0.10)
+PRESA = dict(punto=(0.0, 4.35, -2.62), obliqua=36.0, sprofonda=0.10)
 
 
 def _distanza_retta(P, c, u):
@@ -867,11 +905,12 @@ def presa(m, V):
     for i, nome in enumerate(DITA):
         L = np.r_[0, np.cumsum(DITA[nome]["lung"])]
         for k in range(3):
+            chiude = DITA[nome]["apre"] * .7 if k == 0 else 0      # stringendo, le dita aperte a riposo si accostano
             v = V[(m["parte"] == i + 1) & (m["s"] > L[k] + (.9 if k == 0 else .35)) & (m["s"] < L[k + 1] + (1 if k == 2 else -.35))]
             osso = f"{nome}_{k + 1}"
 
             def d(g):
-                D = muovi({**posa, osso: (g, 0, 0)})[osso]
+                D = muovi({**posa, osso: (g, chiude, 0)})[osso]
                 return _distanza_retta(v @ D[:3, :3].T + D[:3, 3], c, u).min() - CORDA_R + PRESA["sprofonda"]
             # il primo angolo a cui tocca, poi bisezione
             gradi = np.arange(0, (95, 105, 75)[k] + 1, 3.0)
@@ -884,7 +923,7 @@ def presa(m, V):
                     g = (lo + hi) / 2
                     lo, hi = (g, hi) if d(g) > 0 else (lo, g)
                 gradi[j] = hi
-            posa[osso] = (float(gradi[j]), 0, 0)
+            posa[osso] = (float(gradi[j]), chiude, 0)
     posa.update(_pollice_in_presa(m, V, posa, c, u))
     return posa, (c, u)
 
@@ -926,9 +965,6 @@ def _pollice_in_presa(m, V, posa, c, u):
 
 
 # --- correttivi -----------------------------------------------------------------------------------
-PIEGHE_CHIUSE = 0.4            # a dita chiuse le pieghe palmari sono gia' fatte dalla flessione: incise a fondo si accavallano
-
-
 def rovesciate(f, P, F):
     """Facce con la normale opposta al gradiente della forma."""
     g = gradiente(f, P)
@@ -952,12 +988,12 @@ def _piegate(V, T, soglia=-.5):
 def correggi(campo, V, W, m, D, liberi, giri=4):
     """Spostamenti a riposo che, mossi dallo scheletro, portano la pelle sulla forma in posa.
     campo(i) = SDF in posa per i vertici i."""
-    F, mezzeria, tesa = m["F"], m["mezzeria"], m["ascella"]
-    giunture = (m["parte"] == 1) & (abs(m["s"] - L_BRACCIO) < 5.5) | (m["parte"] == 2) & (abs(m["s"] - L_COSCIA) < 7)
+    F, mezzeria = m["F"], m["mezzeria"]
+    giunture = (m["parte"] == 1) & (m["s"] < L_BRACCIO + 5.5) | (m["parte"] == 2) & (abs(m["s"] - L_COSCIA) < 7)
     R, t = pelle(W, D)
     P = np.einsum("nij,nj->ni", R, V) + t
-    E, liberi = spigoli(F), liberi & ~tesa
-    P, i = tendi(P, E, tesa), np.flatnonzero(liberi)
+    E = spigoli(F)
+    P, i = tendi(P, E, m["ascella"]), np.flatnonzero(liberi)
     P[i] = proietta(campo(i), P[i], 6)
 
     def adagia(P, dove, giri, forza):
@@ -967,7 +1003,7 @@ def correggi(campo, V, W, m, D, liberi, giri=4):
             P[mezzeria, 0] = 0
         return P
     P = adagia(P, liberi, giri, .35)
-    P = adagia(P, liberi & giunture, 40, .5)          # nell'incavo di gomito e ginocchio gli anelli si ammassano: si ridistribuiscono
+    P = adagia(P, liberi & giunture, 40, .5)          # sotto il braccio e nell'incavo di gomito e ginocchio gli anelli si ammassano: si ridistribuiscono
     # dove la piega e' stretta gli anelli restano scavalcati: si stirano da soli togliendo la forma e rimettendola
     for giro in range(16):
         zona = np.zeros(len(P), bool)
@@ -984,15 +1020,19 @@ def correggi(campo, V, W, m, D, liberi, giri=4):
         P = adagia(P, zona, 5, .4)
     P[i] = proietta(campo(i), P[i], 4)
     P[mezzeria, 0] = 0
-    P = modella_spalla(campo(np.flatnonzero(m["spalla"])), tendi(P, E, tesa), E, m["spalla"], mezzeria)
-    # ultime grinze, dove due facce vicine si guardano: poche passate senza forma
+    P = modella_spalla(campo(np.flatnonzero(m["spalla"])), P, E, m["spalla"], mezzeria)
+    # ultime grinze, dove due facce vicine si guardano o la piega dell'ascella resta scavalcata: poche passate senza forma
     T = np.vstack([F[:, [0, 1, 2]], F[:, [0, 2, 3]]])
-    for _ in range(30):
+    for giro in range(30):
         grinze = np.zeros(len(P), bool)
         grinze[_piegate(P, T, -.1)] = True
+        x = np.zeros(len(P), bool)
+        x[F[rovesciate(campo(np.arange(len(P))), P, F)]] = True
+        grinze |= x & m["spalla"]
         if not grinze.any():
             break
-        grinze[E[grinze[E].any(1)]] = True
+        for _ in range(1 + giro // 6):
+            grinze[E[grinze[E].any(1)]] = True
         P = distendi(P, E, grinze, 3)
         P[mezzeria, 0] = 0
     return P, np.einsum("nji,nj->ni", R, P - t)
@@ -1002,13 +1042,19 @@ def correggi(campo, V, W, m, D, liberi, giri=4):
 ALTALENA = dict(corda=(26.0, 0.0), seduta=(np.array([0, 0, 40.5]), np.array([28.0, 10.0, 1.5])), sopra=42.0)
 SPROFONDA_SEDUTA = 0.50        # cm: quanto la carne non deformata entra nella seduta, poi si schiaccia
 # gradi attorno a x nel mondo (positivo = la cima va in avanti): busto dal basso in alto; coscia, stinco e piede assoluti
-# (0 = come in piedi, negativo = in avanti). mani = quota della presa; anca = y del centro dell'anca
+# (0 = come in piedi, negativo = in avanti)
 POSE = {
-    "seduto": dict(bacino=-10, colonna=3, petto=4, collo=0, testa=0, coscia=-86, stinco=-4, piede=12, mani=86.0),
-    "spinta": dict(bacino=-24, colonna=-3, petto=0, collo=10, testa=9, coscia=-89, stinco=-60, piede=-40, mani=86.0),
-    "raccolte": dict(bacino=4, colonna=7, petto=6, collo=-6, testa=-6, coscia=-82, stinco=22, piede=42, mani=86.0),
+    "raccolte": dict(bacino=4, colonna=7, petto=6, collo=-6, testa=-6, coscia=-82, stinco=22, piede=42),
+    "seduto": dict(bacino=-10, colonna=3, petto=4, collo=0, testa=0, coscia=-86, stinco=-4, piede=12),
+    "spinta": dict(bacino=-32, colonna=-4, petto=0, collo=13, testa=10, coscia=-89, stinco=-60, piede=-40),
 }
-GIRO_MANO = 48.0               # gradi attorno alla corda: dorso in fuori e un po' indietro, pollice davanti
+# Il dondolio e' un numero solo, la fase: 0 raccolte, 1 seduto, 2 spinta, con tutto cio' che sta in mezzo.
+# in spinta il busto arretra quanto basta perche' di profilo il viso esca da dietro la corda
+FASI = list(POSE)
+TAPPE = (0, .5, 1, 1.5, 2)     # fasi con un correttivo proprio; fra due tappe si sfumano
+QUOTA_MANI = 75.0              # cm: all'altezza della spalla, cosi' di profilo il viso resta libero e il polso dritto
+GIRO_MANO = 60.0               # gradi attorno alla corda: dorso in fuori e un po' indietro, pollice davanti
+GOMITO_X = 15.0                # cm: non piu' stretti di cosi', altrimenti l'ascella si schiaccia sul fianco
 ANCA_Y = -2.5                  # seduto un po' avanti, altrimenti il polpaccio raccolto urta il bordo
 
 
@@ -1022,55 +1068,62 @@ def _allinea(u, v):
     return np.eye(3) if k < 1e-9 else _rot(a, np.degrees(np.arctan2(k, u @ v)))
 
 
-def _braccio(D, corda, quota, giri):
-    """Ossa del braccio perche' la mano, gia' chiusa, abbia la corda (c, u) sull'asse vero alla quota data.
-    giri = angoli ammessi della mano attorno alla corda (nel film uno solo: le mani non scivolano). Il gomito puo' girare
-    attorno alla retta spalla-polso: si prende la posizione che piega meno il polso."""
+def _braccio(D, corda):
+    """Ossa del braccio perche' la mano, gia' chiusa, abbia la corda (c, u) sull'asse vero, sempre nello stesso punto: le mani
+    non scivolano. Il gomito puo' girare attorno alla retta spalla-polso: si prende la posizione che piega meno il polso."""
     c, u = corda
     Mc = D["clavicola"]
     S = Mc[:3, :3] @ SPALLA + Mc[:3, 3]
-    R0 = _allinea(u, np.array([0, 0, 1.0]))
-    meta = np.array([*ALTALENA["corda"], quota])
     d1, d2 = OSSA["braccio"][3][1], OSSA["avambraccio"][3][1]
-    avanti = np.array([0, -1.0, 0])
-    frame = lambda d, h: np.stack([_versore(d), _versore(h - (h @ _versore(d)) * _versore(d)), np.cross(_versore(d), _versore(h - (h @ _versore(d)) * _versore(d)))], 1)
-    h0 = np.cross(d1, avanti)                                 # asse del gomito a riposo: piegandolo l'avambraccio va avanti
+
+    def frame(d, h):
+        d = _versore(d)
+        h = _versore(h - (h @ d) * d)
+        return np.stack([d, h, np.cross(d, h)], 1)
+    h0 = np.cross(d1, [0, -1.0, 0])                           # asse del gomito a riposo: piegandolo l'avambraccio va avanti
     A1, A2 = frame(d1, h0), frame(d2, h0)
-    best = None
-    for spin in giri:
-        Rm = _rot((0, 0, 1), spin) @ R0
-        polso = meta + Rm @ (POLSO - c)
-        v = polso - S
-        L = np.linalg.norm(v)
-        if L > (L_BRACCIO + L_AVAMBRACCIO) * .995:
-            continue
-        x = (L_BRACCIO ** 2 - L_AVAMBRACCIO ** 2 + L ** 2) / (2 * L)
-        alt = np.sqrt(max(L_BRACCIO ** 2 - x ** 2, 0))
-        e = v / L
-        giu = _versore(e[2] * e - np.array([0, 0, 1.0]))
-        lato = np.cross(e, giu)
-        for polo in np.arange(-110, 111, 5.0):
-            G = S + e * x + alt * (np.cos(np.radians(polo)) * giu + np.sin(np.radians(polo)) * lato)
-            e1, e2 = _versore(G - S), _versore(polso - G)
-            h = np.cross(e1, e2)
-            R1, R2 = frame(e1, h) @ A1.T, frame(e2, h) @ A2.T
-            Q = Rm @ R2.T
-            w = np.array([Q[2, 1] - Q[1, 2], Q[0, 2] - Q[2, 0], Q[1, 0] - Q[0, 1]])
-            torce = np.degrees(2 * np.arctan2(w @ e2, 1 + np.trace(Q)))
-            torce = (torce + 180) % 360 - 180
-            piega = np.degrees(np.arccos(np.clip((Rm @ d2) @ e2, -1, 1)))
-            costo = piega ** 2 + .35 * torce ** 2 + 40 * max(11.5 - G[0], 0) ** 2 + 60 * max(5.0 - np.hypot(G[0] - 26, G[1]), 0) ** 2
-            costo += 25 * max(G[2] - S[2] + 6, 0) ** 2 + 15 * max(-G[1], 0) ** 2      # gomiti sotto le spalle e non davanti al petto
-            if best is None or costo < best[0]:
-                best = costo, R1, R2, _rot(e2, .85 * torce) @ R2, Rm, dict(polso=piega, torsione=torce, spin=spin, polo=polo, gomito=G.round(1))
-    _, R1, R2, Rt, Rm, info = best
-    rel = {"braccio": Mc[:3, :3].T @ R1, "avambraccio": R1.T @ R2, "torsione": R2.T @ Rt, "mano": Rt.T @ Rm}
-    return rel, info
+    Rm = _rot((0, 0, 1), GIRO_MANO) @ _allinea(u, np.array([0, 0, 1.0]))
+    polso = np.array([*ALTALENA["corda"], QUOTA_MANI]) + Rm @ (POLSO - c)
+    L = np.linalg.norm(polso - S)
+    assert L < (L_BRACCIO + L_AVAMBRACCIO) * .995, "corda troppo lontana"
+    x = (L_BRACCIO ** 2 - L_AVAMBRACCIO ** 2 + L ** 2) / (2 * L)
+    alt = np.sqrt(L_BRACCIO ** 2 - x ** 2)
+    e = (polso - S) / L
+    giu = _versore(e[2] * e - np.array([0, 0, 1.0]))
+    lato = np.cross(e, giu)
+
+    def prova(polo):
+        G = S + e * x + alt * (np.cos(np.radians(polo)) * giu + np.sin(np.radians(polo)) * lato)
+        e1, e2 = _versore(G - S), _versore(polso - G)
+        h = np.cross(e1, e2)
+        R1, R2 = frame(e1, h) @ A1.T, frame(e2, h) @ A2.T
+        Q = Rm @ R2.T
+        w = np.array([Q[2, 1] - Q[1, 2], Q[0, 2] - Q[2, 0], Q[1, 0] - Q[0, 1]])
+        torce = (np.degrees(2 * np.arctan2(w @ e2, 1 + np.trace(Q))) + 180) % 360 - 180
+        piega = np.degrees(np.arccos(np.clip((Rm @ d2) @ e2, -1, 1)))
+        costo = piega ** 2 + .35 * torce ** 2 + 40 * max(GOMITO_X - G[0], 0) ** 2 + 60 * max(5.0 - np.hypot(G[0] - 26, G[1]), 0) ** 2
+        costo += 25 * max(G[2] - S[2] + 6, 0) ** 2 + 15 * max(-G[1], 0) ** 2      # gomiti sotto le spalle e non davanti al petto
+        gomito = np.degrees(np.arccos(np.clip(e1 @ e2, -1, 1)))
+        return costo, polo, R1, R2, _rot(e2, .85 * torce) @ R2, dict(polso=piega, torsione=torce, flessione=gomito, polo=polo, gomito=G)
+    best = min((prova(a) for a in np.arange(-110, 111, 5.0)), key=lambda b: b[0])
+    for passo in 2.5 * .5 ** np.arange(12):                   # rifinito: fra due fasi vicine il gomito non deve saltare
+        best = min((best, prova(best[1] - passo), prova(best[1] + passo)), key=lambda b: b[0])
+    _, _, R1, R2, Rt, info = best
+    solo = Mc[:3, :3] @ _allinea(d1, Mc[:3, :3].T @ R1 @ d1)       # orientamento del braccio senza rotazione su se stesso
+    return {"braccio": Mc[:3, :3].T @ solo, "omero": solo.T @ R1, "avambraccio": R1.T @ R2, "torsione": R2.T @ Rt, "mano": Rt.T @ Rm}, info
 
 
-def posa_altalena(nome, dita, corda, **cambi):
-    """Posa completa per l'altalena: {osso: 4x4}, piu' un resoconto. Le mani restano sempre nello stesso punto della corda."""
-    p = {**POSE[nome], **cambi}
+def numero_fase(fase):
+    return float(FASI.index(fase)) if isinstance(fase, str) else float(fase)
+
+
+def posa_altalena(fase, dita, corda):
+    """Posa completa per l'altalena: {osso: 4x4}, piu' un resoconto. Fra due pose si interpolano gli angoli e si rifa' il
+    braccio dalla corda: interpolando le ossa la mano se ne staccherebbe."""
+    t = numero_fase(fase)
+    i = min(int(t), len(FASI) - 2)
+    A, B = POSE[FASI[i]], POSE[FASI[i + 1]]
+    p = {k: A[k] + (B[k] - A[k]) * (t - i) for k in A}
     posa = {k: _rx(p[k]) for k in ("bacino", "colonna", "petto", "collo", "testa")}
     posa.update(coscia=_rx(p["coscia"] - p["bacino"]), stinco=_rx(p["stinco"] - p["coscia"]), piede=_rx(p["piede"] - p["stinco"]), **dita)
     posa["clavicola"] = _rot((0, 1, 0), -6)
@@ -1085,9 +1138,14 @@ def posa_altalena(nome, dita, corda, **cambi):
     h = lancia(sotto, g, np.tile([0, 0, 1.0], (len(g), 1)), 0.0)
     h = h[np.abs(sotto(g + h[:, None] * [0, 0, 1.0])) < .01]
     radice[2, 3] = ALTALENA["sopra"] - SPROFONDA_SEDUTA - z0 - h.min()
-    rel, info = _braccio(muovi(posa, radice), corda, p["mani"], [GIRO_MANO])
+    rel, info = _braccio(muovi(posa, radice), corda)
     posa.update(rel)
     return muovi(posa, radice), info
+
+
+def pesi_tappe(fase):
+    """Quota di ogni correttivo in TAPPE alla fase data."""
+    return [float(np.interp(numero_fase(fase), TAPPE, np.eye(len(TAPPE))[k])) for k in range(len(TAPPE))]
 
 
 def campo_pelle(forma, m, inciso):
@@ -1150,24 +1208,29 @@ def pelle_pronta():
     return d
 
 
+def _calcola_tappa(arg):
+    V, m, W, dita, corda, t = arg
+    liberi = np.ones(len(V), bool)
+    liberi[V[:, 2] > 78.0] = False                                # il collo entra nella testa, non si tocca
+    liberi[m["anelli_gamba"][-5:]] = False                        # il fondo della gamba sta nella scarpa
+    D, _ = posa_altalena(t, dita, corda)
+    f = Forma(D, corda=(*ALTALENA["corda"], CORDA_R - .02), seduta=ALTALENA["seduta"])
+    P, dopo = correggi(campo_pelle(f, m, m["pieghe"][1]), V, W, m, D, liberi)
+    return P, dopo - V
+
+
 def _calcola_pose():
     d = pelle_pronta()
     V, m = d["V"], d["m"]
     W = pesi(d["liscia"], m)
     dita, corda = presa(m["m"], d["liscia"][:m["mano"]])
-    out = dict(W=W, dita=dita, corda=corda, D={}, prima={}, P={}, delta={}, info={})
-    liberi = np.ones(len(V), bool)
-    liberi[V[:, 2] > 78.0] = False                                # il collo entra nella testa, non si tocca
-    liberi[m["anelli_gamba"][-5:]] = False                        # il fondo della gamba sta nella scarpa
-    dentro, _, letto = m["pieghe"]
-    for nome in POSE:
-        D, info = posa_altalena(nome, dita, corda)
-        R, t = pelle(W, D)
-        f = Forma(D, corda=(*ALTALENA["corda"], CORDA_R - .02), seduta=ALTALENA["seduta"])
-        P, dopo = correggi(campo_pelle(f, m, PIEGHE_CHIUSE * dentro + letto), V, W, m, D, liberi)
-        out["D"][nome], out["info"][nome], out["prima"][nome], out["P"][nome] = D, info, np.einsum("nij,nj->ni", R, V) + t, P
-        out["delta"][nome] = dopo - V
-    return out
+    arg = [(V, m, W, dita, corda, t) for t in TAPPE]
+    if "bpy" in sys.modules:                                      # dentro Blender un processo in piu' sarebbe un altro Blender
+        ris = list(map(_calcola_tappa, arg))
+    else:
+        with ProcessPoolExecutor(len(arg)) as ex:
+            ris = list(ex.map(_calcola_tappa, arg))
+    return dict(W=W, dita=dita, corda=corda, P=[x[0] for x in ris], delta=[x[1] for x in ris])
 
 
 def pose_pronte():
@@ -1180,8 +1243,8 @@ SCARPA = _mat(np.stack([-np.array([-VERSO_PIEDE[1], VERSO_PIEDE[0], 0]), VERSO_P
 # coppie di punti dal tallone alla punta: base (sul filo della suola) e bocca; prima il lato interno, poi l'esterno
 _BASE = [(0, -5.45), (2.0, -4.75), (2.75, -2.6), (2.72, 0.0), (2.72, 2.2), (3.05, 4.4), (3.62, 6.9), (3.62, 9.4), (2.75, 11.9), (.55, 13.45),
          (-2.45, 12.65), (-3.78, 9.9), (-4.05, 7.0), (-3.68, 4.2), (-3.15, 2.0), (-2.95, 0.0), (-2.8, -2.6), (-2.0, -4.75)]
-_BOCCA = [(0, -5.4, 7.5), (1.9, -4.6, 7.0), (2.95, -2.3, 6.1), (2.95, .2, 6.2), (2.55, 1.9, 7.1), (1.85, 2.9, 7.6), (1.55, 4.6, 6.9), (1.42, 6.2, 6.0), (1.15, 7.5, 5.3), (0, 8.1, 5.0),
-          (-1.25, 7.5, 5.3), (-1.55, 6.2, 6.0), (-1.7, 4.6, 6.9), (-2.0, 2.9, 7.6), (-2.7, 1.9, 7.1), (-3.0, .2, 6.2), (-2.95, -2.3, 6.1), (-1.9, -4.6, 7.0)]
+_BOCCA = [(0, -5.4, 7.5), (1.9, -4.6, 7.0), (2.95, -2.3, 6.1), (2.95, .2, 6.2), (2.55, 1.9, 7.1), (1.85, 2.9, 7.6), (1.55, 4.6, 6.7), (1.42, 6.2, 5.6), (1.15, 7.4, 4.8), (0, 7.9, 4.5),
+          (-1.25, 7.4, 4.8), (-1.55, 6.2, 5.6), (-1.7, 4.6, 6.7), (-2.0, 2.9, 7.6), (-2.7, 1.9, 7.1), (-3.0, .2, 6.2), (-2.95, -2.3, 6.1), (-1.9, -4.6, 7.0)]
 OCCHIELLI = (3.6, 5.05, 6.45)          # y dei tre giri di lacci
 
 
@@ -1203,10 +1266,11 @@ def _griglia(n, m, chiusa=True):
 
 
 def _forma_scarpa(P):
-    f = ellissoide(P, (-.18, 8.6, 2.0), (3.76, 4.78, 3.15))
-    f = smin(f, tubo(P, [(-.1, 8.0, 2.3), (-.1, 4.4, 3.7), (-.1, 1.6, 4.6)], [2.75, 3.0, 3.15]), 1.6)
+    q = np.abs((P - [-.20, 8.55, 1.75]) / [3.72, 4.70, 2.62])            # punta: superellissoide, piena fino al filo della suola
+    f = ((q ** 2.5).sum(1) ** (1 / 2.5) - 1) * 3.0
+    f = smin(f, tubo(P, [(-.1, 7.4, 2.2), (-.1, 4.4, 3.4), (-.1, 1.6, 4.5)], [2.45, 2.95, 3.15]), 1.6)
     f = smin(f, ellissoide(P, (0, -1.9, 3.8), (3.05, 3.62, 5.6)), 1.6)
-    return smin(f, tubo(P, [(-.2, 7.6, 1.7), (-.3, 4.4, 1.7), (-.2, 1.5, 1.6), (0, -2.0, 1.4)], [3.80, 3.38, 3.0, 2.92]), 1.2)
+    return smin(f, tubo(P, [(-.2, 7.6, 1.5), (-.3, 4.4, 1.6), (-.2, 1.5, 1.6), (0, -2.0, 1.4)], [3.70, 3.38, 3.0, 2.92]), 1.2)
 
 
 def _caviglia_larga(P):
@@ -1278,25 +1342,25 @@ def scarpa():
     """{pezzo: (V, F)} nel riferimento della scarpa sinistra."""
     n, pezzi = 180, {}
     base = _anello(_BASE, n)
-    punta = lambda y: .30 * gradino(y, 8.5, 14.5)                    # la suola si alza appena in punta
     N2 = np.c_[_direz(np.roll(base, -1, 0) - np.roll(base, 1, 0))[:, ::-1] * [1, -1], np.zeros(n)]       # normale in fuori
     b3 = np.c_[base, np.zeros(n)]
 
     def giro(z, fuori):
         q = b3 + N2 * fuori
-        q[:, 2] = z + punta(q[:, 1])
+        # verso la punta la suola si assottiglia e si alza appena da terra
+        q[:, 2] = z * (1 - .20 * gradino(q[:, 1], 1.0, 9.0)) + .12 * gradino(q[:, 1], 9.0, 14.5)
         return q
     # suola: fianco dritto, spigoli tondi, chiusa sopra e sotto
-    prof = [(.0, -1.2), (.0, -.35), (.02, -.10), (.10, .06), (.25, .14), (.7, .17), (1.4, .17), (1.95, .15), (2.12, .10), (2.2, .0), (2.22, -.2), (2.2, -.9)]
+    prof = [(.0, -1.2), (.0, -.35), (.02, -.10), (.10, .04), (.25, .11), (.7, .14), (1.4, .13), (1.95, .10), (2.12, .05), (2.2, -.04), (2.22, -.2), (2.2, -.9)]
     A = np.array([giro(z, f) for z, f in prof])
     F = _griglia(len(prof), n)
     pezzi["suola"] = A.reshape(-1, 3), np.vstack([F, cerniera(np.arange(n)), cerniera(np.arange((len(prof) - 1) * n, len(prof) * n))[:, ::-1]])
     # filetto in alto tutto attorno; riga bassa solo sulla meta' posteriore, come nel concept
-    V, _ = _cordone(giro(2.16, .13), .22, .24, N2, 8, tappi=False)
+    V, _ = _cordone(giro(2.16, .07), .36, .16, N2, 8, tappi=False)
     pezzi["filetto"] = V, _griglia(n + 1, 8)[:, ::-1] % (n * 8)
     dietro = np.flatnonzero(base[:, 1] < 4.6)
     dietro = np.roll(dietro, -int(np.argmax(np.diff(dietro))) - 1)
-    pezzi["riga"] = _cordone(giro(1.05, .165)[dietro], .20, .07, N2[dietro], 8)
+    pezzi["riga"] = _cordone(giro(1.05, .135)[dietro], .20, .07, N2[dietro], 8)
 
     # tomaia: dal filo della suola alla bocca, adagiata sulla forma
     righe = 26
@@ -1353,13 +1417,13 @@ def scarpa():
     # puntale di gomma: calotta con i poli ai due lati, nascosti dal filetto
     f, a = np.radians(np.linspace(2, 178, 49)), np.radians(np.linspace(0, 90, 20))
     D = np.stack([np.cos(f)[None] * np.ones((20, 1)), np.sin(f)[None] * np.sin(a)[:, None], np.sin(f)[None] * np.cos(a)[:, None]], -1)
-    O = np.array([-.18, 9.0, 2.0])
+    O = np.array([-.20, 8.9, 1.75])
     C = O + lancia(_forma_scarpa, O, D.reshape(-1, 3), 1.0)[:, None] * D.reshape(-1, 3)
-    pezzi["puntale"] = _lamina(C.reshape(20, 49, 3)[:, ::-1], .15, -.03, False, .05)
+    pezzi["puntale"] = _lamina(C.reshape(20, 49, 3)[:, ::-1], .11, -.03, False, .05)
 
     # linguetta: esce dalla gola e segue la caviglia
     l, w = np.linspace(0, 1, 34), np.linspace(-1, 1, 19)
-    asse = curva([(-.1, 8.3, 5.5), (-.1, 6.0, 6.6), (-.1, 3.8, 7.8), (-.1, 2.95, 8.7), (-.1, 2.8, 9.6)], 34)
+    asse = curva([(-.1, 8.0, 4.8), (-.1, 6.0, 6.0), (-.1, 3.8, 7.5), (-.1, 2.95, 8.5), (-.1, 2.8, 9.4)], 34)
     mezza = 2.15 * np.sqrt(np.clip(1 - np.maximum((l - .72) / .285, 0) ** 2.3, 0, 1)) * (.8 + .2 * gradino(l, 0, .5)) + .05
     L = asse[:, None] + np.stack([w[None] * mezza[:, None], np.zeros((34, 19)), np.zeros((34, 19))], -1)
     Q = proietta(_caviglia_larga, L.reshape(-1, 3), 6).reshape(34, 19, 3)
@@ -1385,12 +1449,15 @@ def scarpa():
             capi.append((c, m))
         (c1, m1), (c2, m2) = capi
         su = _direz((m1 + m2) / 2)
-        sotto = Q[np.linalg.norm(Q[:, 9] - (c1 + c2) / 2, axis=1).argmin(), 9]       # il laccio passa sopra la linguetta, non dentro
-        z = max(c1 @ su, c2 @ su, sotto @ su - .25)
-        alto = lambda q, h: q + su * (z + h - q @ su)
-        mid = (c1 + c2) / 2
-        P = curva([c1 - m1 * .25, c1 + m1 * .10, c1 * .86 + c2 * .14 + m1 * .27, alto(c1 * .68 + c2 * .32, .52), alto(mid, .62),
-                   alto(c1 * .32 + c2 * .68, .52), c1 * .14 + c2 * .86 + m2 * .27, c2 + m2 * .10, c2 - m2 * .25], 40)
+        # laccio teso: l'inviluppo convesso di cio' che ha sotto (linguetta e bordi dei quarti), quindi appoggia e non fa archetti
+        x = np.linspace(0, 1, 41)[:, None]
+        corda = c1 * (1 - x) + c2 * x
+        sotto = np.array([((Q.reshape(-1, 3) - p) @ su)[np.linalg.norm(np.cross(Q.reshape(-1, 3) - p, su), axis=1) < .22].max(initial=-9) for p in corda])
+        h = np.maximum(sotto + .02, 0)
+        h[[0, -1]] = 0
+        teso = np.array([max(h[i] + (h[j] - h[i]) * (k - i) / max(j - i, 1) for i in range(k + 1) for j in range(k, 41)) for k in range(41)])
+        P = corda + su * (teso + .13)[:, None]
+        P = curva(np.vstack([c1 - m1 * .25, c1 + m1 * .06, P[4:-4:4], c2 + m2 * .06, c2 - m2 * .25]), 40)
         w = np.linspace(0, 1, 40)[:, None]
         v, f_ = _cordone(P, .62, .30, m1 * (1 - w) + m2 * w + su * np.sin(np.pi * w), 14)
         S[0].append(v), S[1].append(f_ + ns)
@@ -1421,7 +1488,7 @@ def _verso_fuori(V, F):
 
 
 def calzino():
-    """Tubo a coste dalla scarpa a meta' stinco, con il risvolto. Coordinate del mondo."""
+    """Tubo a coste dalla scarpa a meta' stinco, dritto e senza risvolto. Coordinate del mondo."""
     f, B = Forma(), OSSA["stinco"][3]
     coste, passi = 60, 6
     n = coste * passi
@@ -1430,7 +1497,7 @@ def calzino():
 
     def corpo(P):                 # gamba fasciata, che in basso diventa piede
         q = (P - SCARPA[:3, 3]) @ M
-        return smin(f.gamba(P) - .20, tubo(q, [(0, -2.3, 5.1), (0, 1.0, 4.8), (0, 6.0, 3.0)], [2.55, 2.5, 2.1]), 1.6)
+        return smin(f.gamba(P) - .20, tubo(q, [(0, -2.3, 5.1), (0, 1.0, 4.8), (0, 6.0, 3.0)], [2.55, 2.5, 1.9]), 1.6)
 
     def anello(z, fuori, costa):
         k = (CAVIGLIA[2] - z) / -B[1][2]
@@ -1439,14 +1506,12 @@ def calzino():
         r = lancia(corpo, O, D, 1.0)
         return O + (r + fuori + costa * np.cos(coste * th))[:, None] * D
     righe = []
-    for z in np.r_[np.linspace(4.6, 11.0, 30)]:
+    for z in np.linspace(4.6, 13.6, 42):
         # due pieghe molli dove il calzino si siede sulla scarpa
-        molle = .10 * np.sin(1.9 * z + .8 * np.cos(th + .6)) * gradino(-z, -11.0, -9.0)
-        righe.append(anello(z, molle, .028))
-    # risvolto: scende, gira e risale fuori
-    righe += [anello(z, h, c) for z, h, c in ((11.15, .02, .028), (11.22, .06, .03), (11.16, .16, .035), (11.20, .25, .045), (11.4, .30, .055))]
-    righe += [anello(z, .30, .060) for z in np.linspace(11.6, 13.5, 12)]
-    righe += [anello(z, h, c) for z, h, c in ((13.7, .28, .055), (13.84, .20, .045), (13.88, .10, .03), (13.8, .0, .01), (13.5, -.10, .0), (13.0, -.14, .0))]
+        molle = .07 * np.sin(1.9 * z + .8 * np.cos(th + .6)) * gradino(-z, -10.5, -8.5) + .10 * gradino(z, 7.0, 10.0)
+        righe.append(anello(z, molle, .040))
+    # l'orlo gira tondo verso la gamba e scende dentro
+    righe += [anello(z, h, c) for z, h, c in ((13.80, .09, .034), (13.93, .04, .022), (13.98, -.03, .01), (13.90, -.09, .0), (13.6, -.12, .0), (13.0, -.14, .0))]
     A = np.array(righe)
     return A.reshape(-1, 3), _griglia(len(A), n)
 
@@ -1552,13 +1617,12 @@ def costruisci(testa=True):
             s.levels = s.render_levels = suddividi
         return x, gemelli
     corpo, gemelli = pezzo("corpo", V, m["F"], {n: o["W"][:, i] for n, i in IO.items()}, m["mezzeria"])
-    # chiavi: «presa» vale per mani e dita in tutte le pose, le altre aggiungono cio' che cambia da posa a posa
+    # chiavi: «presa» vale per mani e dita in tutte le fasi, le altre aggiungono cio' che cambia da tappa a tappa
     corpo.shape_key_add(name="Base")
     mano = np.zeros(len(V), bool)
     mano[:m["mano"]] = True
-    presa_ = o["delta"]["seduto"] * mano[:, None]
-    chiavi = {"presa": presa_, **{n: x - presa_ for n, x in o["delta"].items()}}
-    for n, x in chiavi.items():
+    presa_ = o["delta"][TAPPE.index(1)] * mano[:, None]
+    for n, x in {"presa": presa_, **{f"fase_{t:g}": x - presa_ for t, x in zip(TAPPE, o["delta"])}}.items():
         P = np.vstack([V + x, (V + x)[gemelli] * [-1, 1, 1]]) * .01
         corpo.shape_key_add(name=n).data.foreach_set("co", P.astype(np.float32).ravel())
     Vu, Fu, ossa = unghie(Forma())
@@ -1566,28 +1630,41 @@ def costruisci(testa=True):
     for nome, (Vs, Fs, Ws) in calzature_pronte().items():
         pezzo(nome, Vs, Fs, Ws, suddividi=0 if nome == "calzino" else 1)
     ob["dati"] = dict(V=V, m=m, pose=o, gemelli=gemelli)
+    ob["Testa"] = monta_testa(ob["scheletro"])
     if testa:
         import leonardo
-        from mathutils import Matrix
-        te = leonardo.costruisci()
+        te = ob["testa"] = leonardo.costruisci()
         leonardo.chiudi_palpebre(te, 0)
-        b = ob["scheletro"].data.bones["testa"]
-        riposo = b.matrix_local @ Matrix.Translation((0, b.length, 0))
         for x in te.values():
             if isinstance(x, bpy.types.Object) and x.parent is None:
-                x.parent, x.parent_type, x.parent_bone = ob["scheletro"], "BONE", "testa"
-                x.matrix_parent_inverse = riposo.inverted()
-        ob["testa"] = te
+                x.parent = ob["Testa"]
     return ob
 
 
-def applica_posa(ob, nome="riposo", altalena=None):
-    """Mette il corpo in una posa di POSE (o "riposo"). Con `altalena` (il dizionario di altalena.costruisci) lo siede li':
+def monta_testa(arm):
+    """Empty «Testa» sull'osso: ingrandisce attorno alla base del collo, alla quota del mento, che quindi non si sposta.
+    Chi ci monta qualcosa (testa, occhi, sopracciglia, ricci) scrive solo `x.parent = ob["Testa"]`: le coordinate restano
+    quelle di leonardo.py, in metri nel mondo."""
+    import bpy
+    from mathutils import Matrix
+    e = bpy.data.objects.new("Testa", None)
+    e.empty_display_size = .05
+    bpy.context.scene.collection.objects.link(e)
+    b = arm.data.bones["testa"]
+    e.parent, e.parent_type, e.parent_bone = arm, "BONE", "testa"
+    e.matrix_parent_inverse = (b.matrix_local @ Matrix.Translation((0, b.length, 0))).inverted()
+    p = b.head_local
+    e.matrix_basis = Matrix.Translation(p) @ Matrix.Scale(SCALA_TESTA, 4) @ Matrix.Translation(-p)
+    return e
+
+
+def applica_posa(ob, fase="riposo", altalena=None):
+    """Mette il corpo a "riposo" o in una fase del dondolio: un nome di POSE o un numero fra 0 e 2. Con `altalena` (il dizionario di altalena.costruisci) lo siede li':
     lo scheletro diventa figlio del perno e oscilla con lui."""
     import bpy
     from mathutils import Matrix
     arm, o = ob["scheletro"], ob["dati"]["pose"]
-    D = o["D"].get(nome)
+    D = None if fase == "riposo" else posa_altalena(fase, o["dita"], o["corda"])[0]
     S = np.diag([-1.0, 1, 1, 1])
     for b in arm.pose.bones:
         base, lato = (b.name[:-2], b.name[-2:]) if b.name[-2:] in (".L", ".R") else (b.name, "")
@@ -1600,8 +1677,8 @@ def applica_posa(ob, nome="riposo", altalena=None):
                 M = S @ M @ S
         L = b.bone.matrix_local
         b.matrix_basis = L.inverted() @ Matrix(M.tolist()) @ L
-    for k in ob["corpo"].data.shape_keys.key_blocks[1:]:
-        k.value = float(D is not None and k.name in ("presa", nome))
+    for k, v in zip(ob["corpo"].data.shape_keys.key_blocks[1:], [1.0, *pesi_tappe(fase)] if D else [0.0] * (len(TAPPE) + 1)):
+        k.value = v
     arm.parent = altalena and altalena["perno"]
     arm.location = (0, 0, -altalena["perno"].location.z if altalena else 0)
     bpy.context.view_layer.update()
@@ -1610,7 +1687,8 @@ def applica_posa(ob, nome="riposo", altalena=None):
 # --- verifica -------------------------------------------------------------------------------------
 # metri, dalle viste del concept (sagoma.py: 1,611 mm a pixel con il mento a 0,815). Dove c'e' il vestito e' una stima attraverso la stoffa
 CONCEPT = {"cima della spalla": .736, "polso": .483, "punta delle dita": .361, "ginocchio": .256, "bordo del calzino": .140,
-           "bocca della scarpa, di lato": .063, "lunghezza della scarpa": .191, "larghezza del ginocchio": .068, "larghezza del polpaccio": .063}
+           "bocca della scarpa, di lato": .063, "lunghezza della scarpa": .191, "larghezza del ginocchio": .068, "larghezza del polpaccio": .063,
+           "mento": .815, "viso 6 cm sopra il mento": .231, "fra gli occhi": .109, "dagli occhi al mento": .142}
 ORLO = .296                    # m: quota dell'orlo dei pantaloncini nel concept, serve alla tappa dei vestiti
 NOMI_PARTI = {0: "busto", 1: "braccio", 2: "gamba", 10: "palmo", **{11 + i: n for i, n in enumerate(NOMI_DITA)}}
 
@@ -1658,36 +1736,33 @@ def _volume(P, giri):
 
 
 def verifica(ob, alt):
-    """Misura i criteri sulla geometria valutata da Blender e li stampa. Lascia il corpo a riposo."""
-    from mathutils import Vector
-    from mathutils.bvhtree import BVHTree
+    """Misura i criteri sulla geometria valutata da Blender, a riposo e lungo tutto il dondolio, e li stampa. Lascia il corpo a riposo."""
+    import altalena
     d = ob["dati"]
     m, o, gemelli = d["m"], d["pose"], d["gemelli"]
     n = len(d["V"])
     parte = np.r_[m["parte"], m["parte"][gemelli]]
     corpo = ob["corpo"]
     calzature = [x for k, x in ob.items() if k.startswith(tuple(GRIGI)) and k not in ("corpo", "unghie")]
-    esito = lambda ok: "ok " if ok else "NO "
     mobili = [_valutata(alt["mobili"][i]) for i in (0, 1, 3)]        # seduta, corde, giunti: la peluria sono peli
+    dritto = np.array(altalena.CORDA_DRITTA) * 100
     cv = mobili[1][0]
-    dritta = cv[(cv[:, 2] > 78) & (cv[:, 2] < 210) & (cv[:, 0] > 0)]
+    dritta = cv[(cv[:, 2] > dritto[0]) & (cv[:, 2] < dritto[1]) & (cv[:, 0] > 0)]
     raggio = np.hypot(dritta[:, 0] - 26, dritta[:, 1]).max()
-    print(f"\nVERIFICA  raggio della corda misurato sulla mesh {raggio * 10:.2f} mm")
+    print(f"\nVERIFICA  raggio della corda misurato sulla mesh {raggio * 10:.2f} mm, dritta fra z {dritto[0]:.0f} e {dritto[1]:.0f}")
 
     applica_posa(ob)
-    gomito = np.array([a for a in m["anelli_braccio"]])
-    ginocchio = np.array([a for a in m["anelli_gamba"]])
-    base, _ = _valutata(corpo, False)
-    riposo = base[:n]
+    gomito, ginocchio = m["anelli_braccio"], m["anelli_gamba"]
+    riposo = _valutata(corpo, False)[0][:n]
     vicini = lambda anelli, c, r: anelli[np.abs(np.linalg.norm(riposo[anelli].mean(1) - c, axis=1)) < r]
     giunti = {"gomito": vicini(gomito, GOMITO, 5.0), "ginocchio": vicini(ginocchio, GINOCCHIO, 6.0), "spalla": gomito[2:10]}
     prima = {k: _volume(riposo, g) for k, g in giunti.items()}
     V, T = _valutata(corpo)
-    p_fine = _parti_fini(V, T, base, parte)
-    print("riposo     facce rovesciate", int(rovesciate(campo_pelle(Forma(), m, m["pieghe"][0] + m["pieghe"][2])(np.arange(n)), riposo, m["F"]).sum()),
-          " spigoli ripiegati", len(_piegate(V, T)), " incroci", _incroci(V, T, p_fine) or "nessuno")
+    p_fine = _parti_fini(V, T, _valutata(corpo, False)[0], parte)
+    rov = rovesciate(campo_pelle(Forma(), m, m["pieghe"][0] + m["pieghe"][1])(np.arange(n)), riposo, m["F"])
+    print("riposo     facce rovesciate", int(rov.sum()), " spigoli ripiegati", len(_piegate(V, T)), " incroci", _incroci(V, T, p_fine) or "nessuno")
 
-    pezzi = {k: _valutata(x)[0] for k, x in ob.items() if k in [y.name for y in calzature]}
+    pezzi = {k: _valutata(x)[0] for k, x in ob.items() if x in calzature}
     q = pezzi["tomaia"]
     larga = lambda z: np.ptp(V[(V[:, 0] > 0) & (np.abs(V[:, 2] - z) < .6) & (p_fine == 2)][:, 0]) / 100
     tutta = np.vstack([v[v[:, 0] > 0] for k, v in pezzi.items() if k != "calzino"])
@@ -1696,73 +1771,136 @@ def verifica(ob, alt):
            "ginocchio": GINOCCHIO[2] / 100, "bordo del calzino": pezzi["calzino"][:, 2].max() / 100,
            "bocca della scarpa, di lato": bocca[2][np.abs(bocca[1]) < .6].max() / 100,
            "lunghezza della scarpa": np.ptp(tutta[:, 1]) / 100, "larghezza del ginocchio": larga(25.6), "larghezza del polpaccio": larga(19.0)}
+    testa = ob.get("testa")
+    if testa:
+        te = testa["testa"]
+        a_mondo = lambda: _valutata(te)[0]
+        T0 = a_mondo()
+        locale = (T0 - np.array([0, .45, 81.5])) / SCALA_TESTA + np.array([0, .45, 81.5])      # coordinate di leonardo.py
+        viso = locale[:, 2] > 82.5
+        cranio = viso & (locale[:, 1] > -3) & (locale[:, 2] > 84)                    # dove crescono i ricci
+        occhi = [np.mean(_valutata(testa["occhio_" + k])[0], 0) for k in ("sx", "dx")]
+        davanti = T0[(np.abs(T0[:, 0]) < 1.5) & (locale[:, 1] < -5)]
+        mento = davanti[:, 2].min()
+        guance = T0[(np.abs(T0[:, 2] - 87.3) < .4) & (locale[:, 1] < -2)]            # davanti alle orecchie
+        mis["viso 6 cm sopra il mento"] = np.ptp(guance[:, 0]) / 100
+        mis["mento"], mis["fra gli occhi"] = mento / 100, abs(occhi[0][0] - occhi[1][0]) / 100
+        mis["dagli occhi al mento"] = (np.mean(occhi, 0)[2] - mento) / 100
+        orlo = np.argsort(locale[:, 2])[:1500]
+        orlo = orlo[locale[orlo, 2] < 78.2]                                          # il giro in fondo al moncone
     # la spalla si confronta sulla cima: nel concept l'articolazione e' sotto la felpa e non si vede. La caviglia pure, sotto il calzino
     print(f"{'proporzioni (m)':34s}{'concept':>9s}{'modello':>9s}{'scarto mm':>11s}")
     for k, c in CONCEPT.items():
-        print(f"{k:34s}{c:9.3f}{mis[k]:9.3f}{(mis[k] - c) * 1000:+11.1f}")
-    print(f"{'articolazione della caviglia':34s}{'':9s}{CAVIGLIA[2] / 100:9.3f}\n{'orlo dei pantaloncini':34s}{ORLO:9.3f}   indumento, non modellato: "
-          f"{(ORLO - GINOCCHIO[2] / 100) * 1000:.0f} mm sopra il ginocchio, coscia larga {larga(ORLO * 100) * 1000:.0f} mm")
+        if k in mis:
+            print(f"{k:34s}{c:9.3f}{mis[k]:9.3f}{(mis[k] - c) * 1000:+11.1f}   x {mis[k] / c:.2f}")
+    print(f"{'orlo dei pantaloncini':34s}{ORLO:9.3f}   indumento, non modellato: {(ORLO - GINOCCHIO[2] / 100) * 1000:.0f} mm sopra il ginocchio, coscia larga {larga(ORLO * 100) * 1000:.0f} mm")
 
+    from mathutils.bvhtree import BVHTree
+    albero = lambda v, t: BVHTree.FromPolygons(v.tolist(), t.tolist())
     h0 = ALTALENA["seduta"][1]
-    corde = [BVHTree.FromPolygons(v.tolist(), t.tolist()) for v, t in mobili[:2]]
-    for nome in POSE:
-        applica_posa(ob, nome, alt)
-        base, _ = _valutata(corpo, False)
+    alberi = [albero(*x) for x in mobili]
+    incroci = lambda a, b: np.array(a.overlap(b), int).reshape(-1, 2)
+
+    def vestito(V, T):                # calzino e scarpa contro la gamba e fra loro: i contatti a riposo sono voluti, contano quelli in piu'
+        gamba = albero(V, T[(p_fine[T] == 2).all(1)])
+        x = {k: albero(*_valutata(ob[k])) for k in ("calzino", "tomaia", "linguetta")}
+        return np.array([len(incroci(gamba, x["calzino"])), len(incroci(gamba, x["tomaia"])) + len(incroci(gamba, x["linguetta"]))])
+    vestito0 = vestito(V, T)
+    guai = {}
+    for fase in np.linspace(0, 2, 9):
+        applica_posa(ob, fase, alt)
+        D, info = posa_altalena(fase, o["dita"], o["corda"])
+        nome = f"{fase:.2f} {FASI[int(fase)] if fase % 1 == 0 else 'tappa' if fase in TAPPE else 'in mezzo'}"
+        base, Tb = _valutata(corpo, False)
         V, T = _valutata(corpo)
-        print(f"--- {nome}   scarto fra calcolo e Blender max {np.linalg.norm(base[:n] - o['P'][nome], axis=1).max() * 10:.3f} mm")
-        for lato, s in (("sx", 1), ("dx", -1)):
-            su = np.sign(V[:, 0]) == s
-            r = np.hypot(np.abs(V[:, 0]) - 26, V[:, 1]) - raggio
-            prima_ = np.hypot(np.abs(o["prima"][nome][:, 0]) - 26, o["prima"][nome][:, 1]) - raggio
-            righe, tocca = [], 0
-            for k in range(10, 16):
-                x = r[su & (p_fine == k)] * 10
-                ok = -1.5 <= x.min() <= 2
-                tocca += ok and k > 10
-                righe.append(f"{NOMI_PARTI[k]} {x.min():+.2f}" + (f" (senza chiave {prima_[m['parte'] == k].min() * 10:+.2f})" if lato == "sx" else "") + f" [{int((x < 1).sum())}]")
-                if k == 10:
-                    palmo = ok
-            tutto = r[su & (V[:, 2] > 78)].min() * 10
-            mani = V[su & (p_fine >= 10)][:, 2]
-            print(f"{esito(palmo and tocca >= 3 and tutto >= -1.5)}presa {lato}: mm dalla corda [vertici entro 1 mm]: " + ", ".join(righe) + f"; mano fra z {mani.min():.1f} e {mani.max():.1f}")
+        intera, base = albero(base, Tb), base[:n]
+        R, t = pelle(o["W"], D)
+        X = np.einsum("nij,nj->ni", R, d["V"] + sum(w * x for w, x in zip(pesi_tappe(fase), o["delta"]))) + t
+        esiti = {}
+        # presa: sulle due mani, distanza con segno dall'inviluppo cilindrico della corda
+        r = np.hypot(np.abs(V[:, 0]) - 26, V[:, 1]) - raggio
+        dist = np.array([[10 * r[(np.sign(V[:, 0]) == s) & (p_fine == k)].min() for k in range(10, 16)] for s in (1, -1)])
+        tutto = 10 * r[(V[:, 2] > dritto[0]) & (np.abs(V[:, 0]) > 13)].min()
+        mani = V[p_fine >= 10][:, 2]
+        esiti["presa"] = ((dist >= -1.5) & (dist <= 2)).all(0)[0] and (((dist >= -1.5) & (dist <= 2))[:, 1:].sum(1) >= 3).all() and tutto >= -1.5 and mani.min() > dritto[0]
+        esiti["polso"] = info["polso"] < 28
         # trefoli veri: quanto dista la pelle dalla mesh della corda, guardando verso l'asse da fuori
         i = np.flatnonzero((p_fine >= 10) & (V[:, 0] > 0) & (np.hypot(V[:, 0] - 26, V[:, 1]) < raggio + .3))
-        dist = []
+        tre = []
         for x in V[i]:
-            v = Vector((x[0] - 26, x[1], 0))
-            c = corde[1].ray_cast(Vector((26, 0, x[2])) + v.normalized() * 3, -v)[0]
-            dist.append(v.length - np.hypot(c[0] - 26, c[1]))
-        print(f"   contro i trefoli modellati: punto piu' dentro {min(dist) * 10:+.2f} mm, {(np.array(dist) < .1).sum()} vertici entro 1 mm")
+            v = np.array([x[0] - 26, x[1], 0])
+            c = alberi[1].ray_cast((26 + 3 * v[0] / np.hypot(*v[:2]), 3 * v[1] / np.hypot(*v[:2]), x[2]), -v)[0]
+            tre.append(np.hypot(*v[:2]) - np.hypot(c[0] - 26, c[1]))
+        esiti["trefoli"] = min(tre) > -.15
         x = V[(np.abs(V[:, 0]) < h0[0]) & (np.abs(V[:, 1]) < h0[1]) & (V[:, 2] > 39)]
         z = (x[:, 2] - ALTALENA["sopra"]) * 10
-        print(f"{esito(-5 <= z.min() <= .5)}seduta: quota minima della pelle {z.min():+.2f} mm sul piano, {int((z < 1).sum())} vertici entro 1 mm, "
-              f"appoggio y da {x[z < 1][:, 1].min():.1f} a {x[z < 1][:, 1].max():.1f} cm")
+        esiti["seduta"] = -5 <= z.min() <= .5
         # arti contro seduta e corde: tutto cio' che non e' mano, e le scarpe
         arti = {"corpo": (V, T[(p_fine[T] < 10).all(1)]), **{y.name: _valutata(y) for y in calzature}}
         urti = {}
-        for k, (v, t) in arti.items():
-            b = BVHTree.FromPolygons(v.tolist(), t.tolist())
+        for k, (v, tr) in arti.items():
+            b = albero(v, tr)
             for cosa, w in (("corde", 1), ("giunti", 2), ("seduta", 0)):
-                c = np.array(b.overlap(BVHTree.FromPolygons(mobili[w][0].tolist(), mobili[w][1].tolist()))).reshape(-1, 2)
+                c = incroci(b, alberi[w])
                 if len(c) and cosa == "seduta":          # l'appoggio sul piano e' voluto: conta cio' che entra oltre 5 mm o dai bordi
-                    c = c[v[t[c[:, 0]]][:, :, 2].min(1) < ALTALENA["sopra"] - .5]
+                    c = c[v[tr[c[:, 0]]][:, :, 2].min(1) < ALTALENA["sopra"] - .5]
                 if len(c):
                     urti[k, cosa] = len(c)
-        print(f"{esito(not urti)}arti contro seduta e corde: {urti or 'nessun incrocio'}")
-        f = Forma(o["D"][nome], corda=(*ALTALENA["corda"], CORDA_R - .02), seduta=ALTALENA["seduta"])
-        campo = campo_pelle(f, m, PIEGHE_CHIUSE * m["pieghe"][0] + m["pieghe"][2])(np.arange(n))
-        rov = rovesciate(campo, base[:n], m["F"])
-        # dove la pelle scavalca la fessura dell'ascella la forma e' lontana e il suo gradiente non fa da riferimento: si contano a parte
-        scavalca = rov & (campo(base[:n])[m["F"]].max(1) > .2)
-        rov &= ~scavalca
-        dove = {NOMI_PARTI[k]: int(c) for k, c in zip(*np.unique(m["parte"][m["F"][rov][:, 0]], return_counts=True))}
-        inc = _incroci(V, T, p_fine)
+        esiti["urti"] = not urti
+        f = Forma(D, corda=(*ALTALENA["corda"], CORDA_R - .02), seduta=ALTALENA["seduta"])
+        campo = campo_pelle(f, m, m["pieghe"][1])(np.arange(n))
+        # nella fessura dell'ascella la pelle non segue la forma e il gradiente non fa da riferimento: le facce sospette si
+        # controllano con un raggio lungo la normale, che da una faccia davvero rovesciata colpisce la pelle dall'interno
+        sospette, rov = base[m["F"][rovesciate(campo, base, m["F"])]], 0
+        for q in sospette:
+            nor = _versore(np.cross(q[2] - q[0], q[3] - q[1]))
+            colpo = intera.ray_cast((q.mean(0) + .01 * nor).tolist(), nor.tolist())
+            rov += colpo[0] is not None and np.dot(colpo[1], nor) > 0
+        esiti["facce rovesciate"] = rov == 0
         x = _piegate(V, T)
         pie = {NOMI_PARTI[k]: int(c) for k, c in zip(*np.unique(p_fine[x[:, 0]], return_counts=True))}
-        print(f"{esito(not rov.any())}facce rovesciate {int(rov.sum())} {dove or ''} (piu' {int(scavalca.sum())} nella pelle che scavalca la fessura dell'ascella)\n{esito(not pie)}spigoli ripiegati oltre 120 gradi: {pie or 'nessuno'}\n{esito(not inc)}incroci della pelle con se stessa: {inc or 'nessuno'}")
+        esiti["spigoli ripiegati"] = not pie
+        inc = _incroci(V, T, p_fine)
+        esiti["incroci"] = not inc
+        vol = {}
         for k, g in giunti.items():
-            v, a = _volume(base[:n], g)
-            print(f"{esito(v / prima[k][0] > .85)}{k}: volume {100 * v / prima[k][0]:.0f}% del riposo, sezione minima {100 * a / prima[k][1]:.0f}%")
+            v, a = _volume(base, g)
+            vol[k] = 100 * v / prima[k][0], 100 * a / prima[k][1]
+        esiti["gomito"], esiti["ginocchio"] = 85 < vol["gomito"][0] < 115, 85 < vol["ginocchio"][0] < 125
+        ves = vestito(V, T) - vestito0
+        print(f"--- fase {nome}   calcolo e Blender d'accordo entro {np.linalg.norm(base - X, axis=1).max() * 10:.3f} mm")
+        print(f"  mm dalla corda: palmo {dist[:, 0].min():+.2f}, dita fra {dist[:, 1:].min():+.2f} e {dist[:, 1:].max():+.2f}; dai trefoli {min(tre) * 10:+.2f}; mani fra z {mani.min():.1f} e {mani.max():.1f}")
+        print(f"  seduta {z.min():+.2f} mm, {int((z < 1).sum())} vertici entro 1 mm; urti {urti or 'nessuno'}; gamba contro calzino {ves[0]:+d}, contro scarpa {ves[1]:+d} incroci rispetto al riposo")
+        print(f"  facce rovesciate {rov} (su {len(sospette)} sospette rispetto alla forma); spigoli ripiegati oltre 120 gradi {pie or 0}; incroci della pelle {inc or 0}")
+        print(f"  polso piegato {info['polso']:.0f}, torsione {info['torsione']:.0f}, gomito flesso {info['flessione']:.0f} gradi; volume (sezione minima) in % del riposo: "
+              + ", ".join(f"{k} {a:.0f} ({b:.0f})" for k, (a, b) in vol.items()))
+        if testa:
+            H = a_mondo()
+            # viso libero: di profilo mano e corda non devono coprire la sagoma del viso (davanti all'orecchio)
+            faccia = H[viso & (locale[:, 1] < -2)][:, 1:]
+            q = V[p_fine >= 10][:, 1:]
+            a = np.radians(np.arange(0, 360, 5))
+            n2 = np.c_[np.cos(a), np.sin(a)]
+            fuori_mano = (q @ n2.T - (faccia @ n2.T).max(0)).max(1).min()       # la sagoma del viso e' quasi convessa
+            fuori_corda = faccia[:, 0].min() - raggio
+            corda = (np.hypot(np.abs(H[viso][:, 0]) - 26, H[viso][:, 1]) - raggio).min()
+            capelli = (np.hypot(np.abs(H[cranio][:, 0]) - 26, H[cranio][:, 1]) - raggio).min() - 4
+            arto = V[(p_fine == 1) & (np.abs(V[:, 0]) > 12) | (p_fine >= 10)]         # mani e avambracci
+            volto = H[viso][::25]
+            vicino = min(np.linalg.norm(volto - x, axis=1).min() for x in arto[::7])
+            # gradino del collo: nessun punto dell'orlo del moncone deve uscire dal collo
+            pelle_ = albero(V, T[(p_fine[T] == 0).all(1)])
+            fuori = []
+            for x in H[orlo]:
+                p, nor, _, _ = pelle_.find_nearest(x.tolist())
+                fuori.append((np.array(x) - np.array(p)) @ np.array(nor))
+            esiti["viso libero"], esiti["testa libera"], esiti["collo"] = fuori_mano > 0, min(corda, capelli, vicino) > 0, max(fuori) < 0
+            print(f"  di profilo la mano sta a {fuori_mano:+.1f} cm dal viso, la corda {'non lo tocca' if fuori_corda > 0 else 'gli passa davanti'} ({fuori_corda:+.1f}); testa a {corda:.1f} cm dalle corde, i ricci (4 cm) a {capelli:.1f}, a {vicino:.1f} da mani e avambracci; "
+                  f"orlo del moncone {max(fuori) * 10:+.2f} mm (negativo = coperto)")
+        no = [k for k, v in esiti.items() if not v]
+        print("  NO: " + ", ".join(no) if no else "  tutto ok", flush=True)
+        guai.update({k: guai.get(k, 0) + 1 for k in no})
+    print("RIASSUNTO su 9 fasi:", guai or "tutto ok")
     applica_posa(ob)
 
 
@@ -1780,4 +1918,4 @@ def _parti_fini(V, T, base, parte):
 
 if __name__ == "__main__":
     # .venv/Scripts/python.exe src/corpo.py : prepara la cache senza occupare la GPU
-    print("vertici", len(pelle_pronta()["V"]), "pose", list(pose_pronte()["D"]), "pezzi", len(calzature_pronte()))
+    print("vertici", len(pelle_pronta()["V"]), "tappe", len(pose_pronte()["P"]), "pezzi", len(calzature_pronte()))

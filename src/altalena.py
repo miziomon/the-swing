@@ -18,7 +18,7 @@ SEDUTA_Z = 0.42
 SEDUTA = (0.56, 0.20, 0.03)
 CORDA_X = 0.26
 CORDA_RAGGIO = 0.0105
-CORDA_DRITTA = (0.78, 2.10)   # quote fra cui la corda e' un cilindro dritto: le mani stanno qui
+CORDA_DRITTA = (0.69, 2.10)   # quote fra cui la corda e' un cilindro dritto: le mani stanno qui, all'altezza della spalla
 MONTANTE_X = 1.165            # asse dei cavalletti; faccia interna a 1.12
 CIMA_Z = 2.70                 # quota in cui si incontrano gli assi dei due montanti
 APERTURA = 28.0               # gradi di ogni montante dalla verticale: il minimo che nelle laterali libera testa e busto (vedi sagoma.py)
@@ -73,7 +73,7 @@ def _canapa():
     lungo = N.rum(N.vet(N.m("MULTIPLY", s, 7.0), 0.0, caso), 1.0, 3.0)
     col = N.mix(N.mappa(h, -0.25, 0.95), "#a8743a", "#e6c288")
     col = N.mix(N.mappa(lungo, 0.35, 0.75, 0.0, 0.35), col, "#b98d55")
-    mani = N.m("MULTIPLY", N.mappa(z, 0.70, 0.82), N.mappa(z, 1.12, 0.98))
+    mani = N.m("MULTIPLY", N.mappa(z, 0.60, 0.70), N.mappa(z, 0.95, 0.81))
     col = N.mix(N.m("MULTIPLY", mani, 0.62), col, "#75502b")
     N.metti(b.inputs["Base Color"], col)
     N.metti(b.inputs["Roughness"], N.m("SUBTRACT", 0.88, N.m("MULTIPLY", mani, 0.22)))
@@ -234,10 +234,10 @@ def _percorso_corda(x):
     arco = [(r * math.cos(a), z0 + r * math.sin(a)) for a in np.linspace(math.radians(195), math.radians(-15), 11)]
     s = SEDUTA_Z - SEDUTA[2]
     yz = [(-q, 2.150), (-q, 2.18), (-q * 1.02, 2.212), (-0.0165, 2.256)] + arco + [(0.0165, 2.256), (q * 1.02, 2.212), (q, 2.18), (q * 0.9, 2.155)]
-    yz += [(0.003, 2.125), (0, 2.10), (0, 2.0)] + [(0, z) for z in np.arange(1.9, 0.85, -0.1)] + [(0, 0.80), (0, 0.755)]
-    yz += [(-0.004, 0.728), (-q, 0.70), (-q, 0.655), (-0.0165, 0.62), (-0.036, 0.545), (-0.055, 0.475), (-f, SEDUTA_Z), (-f, s + 0.004)]
+    yz += [(0.003, 2.125), (0, 2.10), (0, 2.0)] + [(0, z) for z in np.arange(1.9, 0.75, -0.1)] + [(0, 0.71), (0, 0.665)]
+    yz += [(-0.004, 0.638), (-q, 0.61), (-q, 0.565), (-0.0165, 0.54), (-0.036, 0.495), (-0.055, 0.450), (-f, SEDUTA_Z), (-f, s + 0.004)]
     yz += [(-f + 0.007, s - q * 0.9), (-f + 0.026, s - q * 1.05), (0, s - q * 1.05), (f - 0.026, s - q * 1.05), (f - 0.007, s - q * 0.9)]
-    yz += [(f, s + 0.004), (f, SEDUTA_Z), (0.055, 0.475), (0.036, 0.545), (0.0165, 0.62), (q, 0.655), (q, 0.70), (q * 1.05, 0.722)]
+    yz += [(f, s + 0.004), (f, SEDUTA_Z), (0.055, 0.450), (0.036, 0.495), (0.0165, 0.54), (q, 0.565), (q, 0.61), (q * 1.05, 0.632)]
     yz = np.array(yz)
     return curva(np.c_[np.full(len(yz), x), yz], 1050)
 
@@ -248,7 +248,7 @@ def _corde(mat, m_acciaio, rng):
         P = _percorso_corda(x)
         for S in _trefoli(M, P, seme=i):
             peli.append(S)
-        _legatura(M, x, 0.652, 0.702, 8, seme=i)
+        _legatura(M, x, 0.562, 0.612, 8, seme=i)
         _legatura(M, x, 2.158, 2.215, 9, seme=i + 5)
     corde = M.oggetto("Corde", (mat,))
 
