@@ -1,0 +1,15 @@
+{
+  "model": "google/gemini-3.1-flash-image",
+  "aspect_ratio": "21:9",
+  "size": [
+    3168,
+    1344
+  ],
+  "refs": [
+    "concept/parco-1-mattino.png"
+  ],
+  "cost_usd": 0.1014695,
+  "text": null,
+  "prompt": "Keep the style, meadow, sky and trees of the reference image but redesign the place as a small neighbourhood playground: behind the swing, softly out of focus, a low wooden fence, a bench and a small slide. The wooden A-frame swing is seen whole and well inside the frame: horizontal beam about 2.5 metres high, two long parallel ropes about 2 metres long hanging from metal rings, flat plank seat 45 centimetres above the ground, wide free space on both sides between ropes and posts, worn bare soil under the seat. One leafy tree to the side, outside the swinging area, casting a soft shade. Few flowers, mostly white and yellow daisies, no red poppies. Clear afternoon sun. No people. Look: still from a high-end 3D animated feature film, stylised and appealing, not photorealistic and not anime. Rounded shapes, soft skin with subtle blush and tiny imperfections, real fabric weave, physically based light. Original character design, not resembling any existing film character. No text, no labels, no logos, no watermark.",
+  "created": "2026-12-28 12:44:41"
+}

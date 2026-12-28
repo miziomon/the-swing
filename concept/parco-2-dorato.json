@@ -1,0 +1,13 @@
+{
+  "model": "google/gemini-3.1-flash-image",
+  "aspect_ratio": "21:9",
+  "size": [
+    3168,
+    1344
+  ],
+  "refs": [],
+  "cost_usd": 0.1021745,
+  "text": null,
+  "prompt": "Wide cinematic establishing shot at a child's eye level of a small neighbourhood park on a sunny day: rolling meadow with uneven grass, daisies, poppies and small blue flowers, a few leafy trees, soft hazy hills far away. One empty swing: thick natural ropes and a worn wooden plank seat. No people. The swing hangs from a simple sturdy wooden A-frame. Late afternoon golden backlight, glowing translucent grass, light shafts through leaves, floating pollen. Look: still from a high-end 3D animated feature film, stylised and appealing, not photorealistic and not anime. Rounded shapes, soft skin with subtle blush and tiny imperfections, real fabric weave, physically based light. Original character design, not resembling any existing film character. No text, no labels, no logos, no watermark.",
+  "created": "2026-12-28 12:41:04"
+}

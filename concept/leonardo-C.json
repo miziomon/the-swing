@@ -1,0 +1,13 @@
+{
+  "model": "google/gemini-3.1-flash-image",
+  "aspect_ratio": "16:9",
+  "size": [
+    2752,
+    1536
+  ],
+  "refs": [],
+  "cost_usd": 0.1009225,
+  "text": null,
+  "prompt": "Character design sheet on a plain warm light-grey studio background, soft key light from the left. Three figures of the SAME child, side by side with clear space between them: full body front view, full body three-quarter view, and on the right a large head-and-shoulders close-up with a gentle curious expression. Relaxed standing pose, arms slightly away from the body, hands open with five clear fingers. The child is Leonardo, a five year old Italian boy with dark brown curly hair, large warm brown eyes, fair warm skin, rosy cheeks and a small round nose. Variant C, comic and memorable silhouette: about three and a half heads tall, a huge soft cloud of curls wider than the shoulders, red and cream striped t-shirt, blue shorts, a plaster on one knee, one sock slipped down, oversized yellow sneakers. Look: still from a high-end 3D animated feature film, stylised and appealing, not photorealistic and not anime. Rounded shapes, soft skin with subtle blush and tiny imperfections, real fabric weave, physically based light. Original character design, not resembling any existing film character. No text, no labels, no logos, no watermark.",
+  "created": "2026-12-28 12:41:03"
+}
