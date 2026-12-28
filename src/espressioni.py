@@ -46,12 +46,14 @@ def _lembi(t):
     return d, sopra, libero
 
 
-def _maniglie(t, punti):
+def _maniglie(t, punti, ferme=None):
     """[(x, z, dx, dz)] sulla pelle del volto -> funzione liscia che da' lo spostamento (x, z) in ogni punto dello spazio.
-    Fuori dal gruppo di maniglie tutto resta fermo: naso, orbite, fronte, orecchie, mandibola e nuca hanno le loro, a zero."""
-    ferme = [(0, -2.6), (0, -4.1), (0, 1), (0, 4), (0, 8)] + [(s * x, z) for s in (1, -1) for x, z in (
-        (1.5, -2.6), (1.35, -3.9), (1.7, 0), (3, 4), (6, 4.5), (4, 8), (7.8, 1), (4.2, 0), (2.4, -1.4), (4.2, -1.9), (6.2, -1.2), (8.3, -2.5), (8.2, -5.2))]
-    ferme += [(0, -9.6), (3, -9.6), (-3, -9.6), (6, -8.6), (-6, -8.6)]
+    Fuori dal gruppo di maniglie tutto resta fermo: naso, orbite, fronte, orecchie, mandibola e nuca hanno le loro, a zero
+    (`ferme` = [(x, z)] le sostituisce)."""
+    if ferme is None:
+        ferme = [(0, -2.6), (0, -4.1), (0, 1), (0, 4), (0, 8)] + [(s * x, z) for s in (1, -1) for x, z in (
+            (1.5, -2.6), (1.35, -3.9), (1.7, 0), (3, 4), (6, 4.5), (4, 8), (7.8, 1), (4.2, 0), (2.4, -1.4), (4.2, -1.9), (6.2, -1.2), (8.3, -2.5), (8.2, -5.2))]
+        ferme += [(0, -9.6), (3, -9.6), (-3, -9.6), (6, -8.6), (-6, -8.6)]
     Q = np.array([*punti, *((x, z, 0, 0) for x, z in ferme)], float)
     A = np.stack([Q[:, 0], Q[:, 0] * 0 - 2, Q[:, 1]], 1)
     A[:, 1] -= lancia(lambda P: t._volto(P, True), A, np.tile([0.0, -1.0, 0.0], (len(A), 1)), 0.0)
@@ -113,15 +115,17 @@ def sorrisi(t):
     davanti = gradino(-t.V[:, 1], 0.5, 5.0) * sciolto
     f = lambda P: t._volto(P, True)
     out = {}
-    for nome, larga, zc, za, su, giu in (("sorriso", 3.80, -6.14, -4.92, 0.0, 0.0), ("gioia", 4.25, -6.00, -4.58, 0.16, 1.20)):
+    for nome, larga, zc, za, su, giu in (("sorriso", 3.80, -6.14, -4.92, 0.0, 0.0), ("gioia", 4.25, -6.00, -4.58, 0.16, 0.90)):
         u = np.linspace(-1, 1, 15)
         riga = [(L * a, t._bocca_z(L * a), (larga - L) * a, zc + (za - zc) * abs(a) ** 2.2 + 0.05 * a - t._bocca_z(L * a)) for a in u]
+        if nome == "gioia":                                      # verso l'angolo la riga smette di salire: niente punta all'insu'
+            riga = [(a, b, c, e - 0.17 * gradino(abs(a) / L, 0.70, 1.0)) for a, b, c, e in riga]
         k = (larga - L) / 1.9
         # oltre l'angolo lo spostamento cala piano piano: senza, la pelle si ammucchierebbe a meta' guancia
         riga += [(s * a, b, s * c * k, e * k) for s in (1, -1) for a, b, c, e in ((3.0, -4.1, 0.55, 0.42), (4.6, -3.7, 0.30, 0.35), (6.2, -4.3, 0.22, 0.32), (3.2, -5.65, 1.70, 1.12), (4.5, -5.6, 1.05, 0.70), (5.8, -5.7, 0.55, 0.45), (3.0, -7.1, 0.95, 0.45), (4.8, -7.3, 0.60, 0.28), (6.6, -7.0, 0.25, 0.15))]
         m = np.flatnonzero(davanti > 1e-4)
         w = _maniglie(t, riga)(t.V[m]) * davanti[m, None]
-        q = np.clip(1 - (x / (0.91 * L)) ** 2, 0, 1) ** 0.90
+        q = np.clip(1 - (x / L) ** 2, 0, 1) ** 0.62              # aperta fino all'angolo: nessuna riga chiusa di lato
         apre = np.where(sopra, su * np.exp(-np.abs(d) / 0.9), -giu * np.exp(-np.abs(d) / 1.7)) * q
         scorre = np.zeros_like(t.V)
         scorre[m, 0], scorre[m, 2] = w[:, 0], w[:, 1] + apre[m] * davanti[m]
@@ -130,10 +134,14 @@ def sorrisi(t):
             a, b = np.abs(P[:, 0]), P[:, 2]
             Q = np.stack([a, b, 0 * a], 1)
             piega = tubo(Q, [(larga - 0.9, za + 0.95, 0), (larga - 0.1, za + 0.62, 0), (larga + 0.38, za + 0.12, 0), (larga + 0.38, za - 0.45, 0)], [0, 0, 0, 0])
-            r = -0.10 * campana(piega, 0.55) * gradino(a, larga - 1.4, larga)
+            r = -(0.10 if nome == "sorriso" else 0.16) * campana(piega, 0.55) * gradino(a, larga - 1.4, larga)
             r -= (0.17 if nome == "sorriso" else 0.12) * campana(np.hypot(a - larga - 0.12, b - za), 0.55)          # l'angolo si infossa nella guancia
             return r + 1.45 * k * _mela(a, b)          # la guancia raccolta sopra l'angolo
         scorre = _distendi(t, scorre, 25, davanti > 0)
+        if nome == "gioia":                                      # l'angolo finisce tondo; dopo la lisciatura, che lo richiuderebbe a punta
+            u = np.clip((L - np.abs(x)) / 0.28, 0, 1)
+            tondo = 0.17 * np.sqrt(1 - (1 - u) ** 2) * campana(np.abs(x) - L + 0.24, 0.45) * davanti
+            scorre[:, 2] += np.where(sopra, 1, -1) * tondo * np.exp(-np.abs(d) / 0.6)
         D = _scorri(t, scorre, lambda P: rilievo(P) * davanti[np.abs(scorre).max(1) > 1e-5], 0 * t.V, (1, 1, 1, 0.95, 0.85))
         for l, s in LATI:
             out[f"bocca_{nome}_{l}"] = D * gradino(s * x, -1.6, 1.6)[:, None]
@@ -147,6 +155,27 @@ def sorrisi(t):
         scorre[m[:, None], [0, 2]] = g(t.V[m]) * lato[m, None]
         out["guancia_" + l] = _scorri(t, scorre, lambda P: _mela(s * P[:, 0], P[:, 2]) * lato[np.abs(scorre).max(1) > 1e-5], 0 * t.V)
     return out
+
+
+def aggrotta(t, s):
+    """Sopracciglio aggrottato: ruota quasi rigido attorno al terzo esterno, la testa scende verso il naso e la coda sale un po'.
+    A 1 la corda scende verso il naso di circa 11 gradi. In mezzo una piega corta e morbida."""
+    q = t.p["ciglio_sx" if s > 0 else "ciglio_dx"]
+    muovi = ((2.05, 0.36, -0.28, -1.88), (3.2, 0.47, -0.14, -1.62), (4.6, 0.25, 0.0, -1.12), (5.9, -0.22, 0.0, -0.46), (6.9, -0.90, 0.0, 0.28),
+             (1.0, 0.3, -0.10, -1.0), (2.2, 2.0, -0.10, -0.95), (4.4, 2.0, 0.0, -0.40), (6.4, 1.2, 0.0, 0.25))
+    ferme = [(-s * 1.4, 3), (-s * 4, 4), (0, -1), (0, 9)] + [(s * x, z) for x, z in ((3, 7.5), (6, 7), (8.3, 2.5), (7.9, 0.5), (4.2, 0.6), (2.6, 0.2), (1.6, -0.3), (5.8, 0.4), (4, -2), (7, -3))]
+    w = _maniglie(t, [(s * x, q + z, s * dx, dz) for x, z, dx, dz in muovi], ferme)
+    _, _, sciolto = _lembi(t)
+    peso = gradino(-t.V[:, 1], 0.5, 5.0) * sciolto * gradino(s * t.V[:, 0], -1.2, 1.2) * gradino(t.V[:, 2], -0.8, 1.2)
+    m = np.flatnonzero(peso > 1e-4)
+    scorre = np.zeros_like(t.V)
+    scorre[m[:, None], [0, 2]] = w(t.V[m]) * peso[m, None]
+    scorre = _distendi(t, scorre, 25, peso > 1e-4)
+
+    def rilievo(P):
+        a, b = s * P[:, 0], P[:, 2] - q + 1.0
+        return (0.10 * campana(a - 1.35, 0.6) - 0.09 * campana(a - 0.6, 0.32)) * campana(b, 0.9) * gradino(a, -0.3, 0.5)
+    return _scorri(t, scorre, lambda P: rilievo(P) * peso[np.abs(scorre).max(1) > 1e-5], 0 * t.V)
 
 
 def palpebra_ride(t, s, gradi=36.0):
@@ -278,12 +307,13 @@ def chiavi(t):
         for nome, gradi in (("dentro", (12.0, 0, 0)), ("fuori", (0, 12.0, 0)), ("sotto", (0, 0, 14.0))):
             out[f"palpebra_{nome}_{l}"] = t.posa(palpebre={s: gradi}) - t.V
         out["palpebra_ride_" + l] = palpebra_ride(t, s)
+        out["aggrotta_" + l] = aggrotta(t, s)
     return out
 
 
 def chiavi_pronte(t):
     """Come chiavi(), da cache se testa e codice sono gli stessi."""
-    codice = [inspect.getsource(x) for x in (_lembi, _maniglie, _cotangenti, _distendi, _mela, sorrisi, palpebra_ride, campi, _scorri, chiavi)]
+    codice = [inspect.getsource(x) for x in (_lembi, _maniglie, _cotangenti, _distendi, _mela, sorrisi, aggrotta, palpebra_ride, campi, _scorri, chiavi)]
     firma = hashlib.sha1(repr((codice, APRE)).encode() + t.V.tobytes()).hexdigest()[:12]
     cartella = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render", ".cache")
     file = os.path.join(cartella, f"espressioni_{firma}.pkl")
@@ -302,7 +332,7 @@ def chiavi_pronte(t):
 
 # --- denti e lingua ---------------------------------------------------------------------------------
 # (larghezza, altezza) dal centro verso il fondo, in cm
-SOPRA = ((.98, .82), (.82, .78), (.84, .76), (.92, .72), (.96, .67), (.90, .60))
+SOPRA = ((.96, .84), (.83, .77, .07), (.80, .78), (.86, .73, .04), (.92, .68), (.88, .61))          # il terzo numero alza la punta: bordo non allineato
 SOTTO = ((.54, .62), (.56, .62), (.60, .62), (.70, .56))
 FESSURA = 0.07         # fra i due incisivi di sopra
 INCASSO = 0.42         # dalla pelle delle labbra alla faccia dei denti
@@ -314,16 +344,17 @@ def denti_e_lingua(t):
     f = lambda P: t._volto(P, True)
     xs = np.linspace(0, 4.4, 75)
     ys = -5 - lancia(f, np.stack([xs, xs * 0 - 5, xs * 0 + zb], 1), np.tile([0.0, -1, 0], (75, 1)), 0.0)
-    ys = ys + INCASSO + 0.010 * xs ** 2          # l'arcata curva un po' piu' delle labbra
+    ys = ys + INCASSO + 0.004 * xs ** 2          # l'arcata curva un po' piu' delle labbra
     arco = np.r_[0, np.cumsum(np.hypot(np.diff(xs), np.diff(ys)))]
     S, FS = sfera_quad(8)
-    S = S / (np.abs(S) ** 8).sum(1, keepdims=True) ** (1 / 8)      # superellissoide: mattoncino dai bordi tondi
+    # superellissoide: squadrato alla gengiva, dove i denti si toccano, tondo in punta, dove si separano
+    dente = {v: S / (np.abs(S) ** e).sum(1, keepdims=True) ** (1 / e) for v in (1, -1) for e in [2.5 + 5.5 * gradino(v * S[:, 2:], -0.45, 0.45)]}
 
     def fila(misure, fessura, taglio, verso, dietro):
-        V, F, u = [], [], fessura / 2
-        for largo, alto in misure:
+        V, F, u, S = [], [], fessura / 2, dente[verso]
+        for largo, alto, *alza in misure:
             c = u + largo / 2
-            u += largo - 0.08                 # appena sovrapposti: fra un dente e l'altro resta un solco, non un vuoto
+            u += largo - 0.05                 # appena sovrapposti: fra un dente e l'altro resta un solco, non un vuoto
             p = np.array([np.interp(c, arco, xs), np.interp(c, arco, ys)])
             q = np.array([np.interp(c + .05, arco, xs), np.interp(c + .05, arco, ys)]) - p
             q /= np.linalg.norm(q)
@@ -333,7 +364,7 @@ def denti_e_lingua(t):
                 b[:, 1] += 0.17 + dietro - 0.05 * S[:, 0] ** 2 * -1
                 a = p[0] + b[:, 0] * q[0]
                 P = np.stack([s * (a - b[:, 1] * q[1]), p[1] + b[:, 0] * q[1] + b[:, 1] * q[0],
-                              taglio + 0.085 * a ** 2 + verso * alto / 2 + b[:, 2]], 1)      # l'arcata sale verso i lati, come il sorriso, senza gradini
+                              taglio + sum(alza) + 0.085 * a ** 2 + verso * alto / 2 + b[:, 2]], 1)      # l'arcata sale verso i lati, come il sorriso, senza gradini
                 F.append((FS if s > 0 else FS[:, ::-1]) + sum(map(len, V)))
                 V.append(P)
         return np.vstack(V), np.vstack(F)
@@ -479,9 +510,10 @@ def prepara(ob, mat=None):
         else:
             # con le labbra a «o» i denti di sopra si ritirano: lo spazio dietro il labbro si accorcia
             o.shape_key_add(name="Base")
-            for nome_k, su in (("labbra_avanti", 0.6), ("bocca_o", 0.7)):
+            # nella gioia scendono di un soffio, meta' per lato: sotto le punte resta poco nero
+            for nome_k, dietro, su in (("labbra_avanti", 0.25, 0.6), ("bocca_o", 0.25, 0.7), ("bocca_gioia_sx", 0, -0.06), ("bocca_gioia_dx", 0, -0.06)):
                 k = o.shape_key_add(name=nome_k)
-                k.data.foreach_set("co", leonardo._metri(V + [0, 0.25, su]).astype(np.float32).ravel())
+                k.data.foreach_set("co", leonardo._metri(V + [0, dietro, su]).astype(np.float32).ravel())
                 _pilota(k, 0, te.data.shape_keys, nome_k)
     _aggancia_peli(ob, t, K)
     _proteggi_occhi(ob, t)
@@ -497,20 +529,20 @@ ESPRESSIONI = {
         chiusura=(-0.50, -0.35), sguardo=(5, 13), ciglio_dentro=(0.70, 0.45), ciglio_centro=(1.15, 0.75), ciglio_fuori=(0.75, 0.40),
         apertura=0.45, labbra_avanti=0.55, bocca_o=0.75, angolo_alto=(-0.50, -0.60)),
     "sforzo": dict(
-        chiusura=(0.0, 0.05), sguardo=(0, 0), corruga=1.0, ciglio_dentro=(-0.90, -1.05), ciglio_centro=(-0.45, -0.55), ciglio_fuori=(0.10, 0.0),
+        chiusura=(0.0, 0.05), sguardo=(0, 0), corruga=1.0, aggrotta=(1.0, 1.0),
         palpebra_ride=(0.93, 1.0), guancia_gonfia=(1.0, 0.85), labbra_strette=0.9, labbra_avanti=0.85,
-        angolo_alto=(-0.35, -0.25), mento_su=0.8),
+        angolo_alto=(-0.55, -0.45), mento_su=0.8),
     "delusione": dict(
-        chiusura=(0.18, 0.21), sguardo=(-5, -12), corruga=0.35, ciglio_dentro=(0.95, 0.80), ciglio_centro=(-0.1, -0.15), ciglio_fuori=(-0.6, -0.65),
+        chiusura=(0.30, 0.33), sguardo=(-5, -17), corruga=0.35, ciglio_dentro=(0.95, 0.80), ciglio_centro=(-0.1, -0.15), ciglio_fuori=(-0.6, -0.65),
         palpebra_fuori=-0.6, palpebra_dentro=0.35, angolo_alto=(-0.60, -0.50), angolo_largo=-0.15, mento_su=0.55),
     "concentrazione": dict(
-        chiusura=(0.03, 0.08), sguardo=(-6, -9), corruga=0.7, ciglio_dentro=(-0.50, -0.85), ciglio_centro=(0.20, -0.30), ciglio_fuori=(0.30, 0.05),
-        palpebra_ride=0.20, labbra_avanti=0.6, labbra_strette=0.4, bocca_lato=0.45, angolo_alto=(-0.15, -0.30)),
+        chiusura=(0.03, 0.08), sguardo=(-2, -14), corruga=0.45, aggrotta=(0.74, 0.74),
+        palpebra_ride=0.20, labbra_avanti=0.6, labbra_strette=0.4, bocca_lato=0.30, angolo_largo=(-0.34, -0.10), angolo_alto=(-0.75, -0.55)),
     "sorriso": dict(
         chiusura=(-0.12, -0.08), ciglio_dentro=(0.35, 0.25), ciglio_centro=(0.60, 0.50), ciglio_fuori=(0.30, 0.25),
         palpebra_ride=(0.69, 0.73), bocca_sorriso=(1.0, 0.94)),
     "gioia": dict(
-        chiusura=(-0.16, -0.10), sguardo=(0, 3), ciglio_dentro=(0.65, 0.55), ciglio_centro=(1.05, 0.95), ciglio_fuori=(0.60, 0.50),
+        chiusura=(-0.16, -0.10), sguardo=(0, 3), palpebra_dentro=0.3, palpebra_fuori=0.3, ciglio_dentro=(0.65, 0.55), ciglio_centro=(0.75, 0.65), ciglio_fuori=(1.60, 1.45),
         palpebra_ride=(0.97, 1.0), bocca_gioia=(1.0, 0.96)),
 }
 # gli occhi arrivano prima della bocca: tratto del passaggio in cui ogni gruppo compie la sua corsa

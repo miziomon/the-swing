@@ -338,3 +338,25 @@ Revisore nuovo, solo immagini; lettura cieca prima di vedere etichette e concept
 **Differenza dal concept da dire a Maurizio**: nello sforzo il concept digrigna i denti, il modello stringe le labbra e gonfia le guance. Il revisore le terrebbe.
 **Prima di animare**: escursione delle code delle sopracciglia, chiusura degli occhi, passaggio da delusione a idea nella scena 4, bordi biancastri su alcuni ricci in studio.
 
+## 18. Espressioni, giro 3: lettura cieca non superata (29/12/2026)
+| Espressione | Prima lettura | Seconda lettura | Decisione |
+|---|---|---|---|
+| Sforzo | arrabbiato 80% | trattiene il fiato 15% | metà inclinazione delle sopracciglia (broncio 65%, sforzo 25%) |
+| Concentrazione | perplesso o diffidente 60% | imbronciato o concentrato 30% | resta: è vicina al concept |
+| Gioia | allegria 70% | sorriso da foto 25% | denti rifatti con un'altra tecnica |
+| Delusione | triste 80% | stanco 15% | resta |
+
+**Errore di indicazione**: separare e arrotondare i denti ha peggiorato l'effetto dentiera (età letta 8 anni). Nel concept i denti sono una fascia chiara quasi continua, con il labbro inferiore che li sfiora.
+**Riserva**: se la gioia non convince neanche così, sorriso a bocca appena socchiusa.
+
+## 19. Espressioni, giro 4: chiuse per le bozze (29/12/2026)
+| Espressione | Prima lettura cieca | Seconda lettura |
+|---|---|---|
+| Sforzo | trattiene il fiato o si sforza 55% | arrabbiato, offeso 45% |
+| Concentrazione | imbronciato 55% | perplesso 45% |
+| Gioia | felice 85% | furbo o in posa 15% |
+
+**Gioia**: misure dell'apertura vicine al concept (larghezza 49% contro 49,5%, apertura 6,5% contro 6,2%, stima a occhio). Il lettore dice ancora «dentiera» e 6-7 anni: **criterio non raggiunto da vicino**. Accettata da chi coordina perché nella scena 7 il viso è piccolo e il sorriso è naturale.
+**Regola**: nei primi piani (scena 6) sorriso a bocca chiusa o appena socchiusa (`espressione(ob, "gioia", 0.5, da="sorriso")`, da rivedere); gioia piena solo nella 7.
+**Nota**: i bozzi sulle guance segnalati dal lettore sono stati corretti dopo la lettura, non riletti.
+
