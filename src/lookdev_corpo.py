@@ -25,9 +25,9 @@ GRUPPI = {
     "foglio": ("riposo", (800, 1240), {"fronte": (0, 2, FIGURA, ALTO), "trequarti": (-38, 3, FIGURA, ALTO), "profilo": (-90, 1, FIGURA, ALTO), "retro": (180, 3, FIGURA, ALTO)}),
     "mano": ("riposo", (1000, 1100), {"dorso": (69, 12, "medio_1.L", .175), "palmo": (-111, -4, "medio_1.L", .175)}),
     "presa": ("seduto", (1000, 1100), {"fuori": (62, 8, "medio_1.L", .165), "dentro": (-38, 6, "medio_1.L", .165)}),
-    "seduto": ("seduto", (1100, 1300), {"trequarti": (-35, 6, (0, -.03, .70), 1.25), "lato": (-90, 2, (0, -.10, .70), 1.25)}),
-    "spinta": ("spinta", (1100, 1300), {"trequarti": (-35, 6, (0, -.10, .70), 1.25), "lato": (-90, 2, (0, -.08, .70), 1.30)}),
-    "raccolte": ("raccolte", (1100, 1300), {"trequarti": (-35, 6, (0, -.03, .70), 1.25), "lato": (-90, 2, (0, -.05, .70), 1.25)}),
+    "seduto": ("seduto", (1100, 1300), {"trequarti": (-35, 6, (0, -.03, .70), 1.25), "lato": (-90, 2, (0, -.06, .70), 1.25)}),
+    "spinta": ("spinta", (1100, 1300), {"trequarti": (-35, 6, (0, 0, .68), 1.25), "lato": (-90, 2, (0, -.02, .68), 1.30)}),
+    "raccolte": ("raccolte", (1100, 1300), {"trequarti": (-35, 6, (0, -.03, .70), 1.25), "lato": (-90, 2, (0, -.10, .70), 1.25)}),
     "scarpa": ("riposo", (1000, 760), {"trequarti": (-38, 16, (.078, -.035, .07), .20), "fianco": (76, 6, (.078, -.035, .07), .20),
                                        "alto": (14, 44, (.078, -.035, .06), .23), "tacco": (150, 12, (.078, -.035, .07), .20)}),
 }
@@ -136,7 +136,8 @@ def main(arg):
     altri = [x for x in bpy.data.objects if x.type in ("MESH", "CURVES") and x not in pezzi_alt and x.name not in ("corpo", "unghie", "Fondo")]
     for g in [a for a in arg if a in GRUPPI] or GRUPPI:
         posa, (w, h), viste = GRUPPI[g]
-        corpo.applica_posa(ob, posa, alt if posa != "riposo" else None)
+        # nelle figure sedute un po' di asimmetria, come nell'animazione
+        corpo.applica_posa(ob, posa, alt if posa != "riposo" else None, **({} if posa == "riposo" else dict(asimmetria=.6)))
         for x in pezzi_alt:
             x.hide_render = posa == "riposo" or x not in alt["mobili"]       # niente cavalletti: coprirebbero la figura
         for m in solo:

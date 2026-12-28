@@ -245,3 +245,33 @@ Non ancora rivisto da un agente indipendente: prima vanno corretti i difetti gi�
 **Ritocchi** (controllo interno sulle soglie): più massa sotto le orecchie (da 7-10% ad almeno 18%), ansa sopra la tempia, ricciolo sulla fronte più pieno, ricciolo sfilacciato dietro.
 **Rimandati**: capelli volanti troppo regolari in cima, punte color rame, ritardo e rimbalzo in animazione.
 
+## 13. Pelle e occhi: approvati con ritocchi (28/12/2026)
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Pelle | 4 | Sguardo vivo | 3,5 |
+| Colore e rossore | 4 | Tenuta nelle espressioni | 4 |
+| Dettagli | 3,5 | Resa in ombra | 3 |
+| Labbra e narici | 4 | Resa in controluce | 2,5 |
+| Iride e pupilla | 4 | Mani | 4 |
+| Sclera e bordo umido | 4 | Coerenza con il concept | 4 |
+| Ciglia | 3 | Effetto inquietante (5 = nessuno) | 4,5 |
+| Sopracciglia | 3,5 | | |
+
+**A colpo d'occhio**: «sì, è vivo. Un bambino tenero e un po' pensieroso».
+**Prima delle bozze**: iride che si spegne fuori dallo studio, luce di riempimento sul viso in ombra e in controluce, orecchio troppo acceso.
+**Nello stesso giro**: sopracciglia più chiare, ciglia, lentiggini, nocche; nella posa neutra meno bianco sotto l'iride.
+**Controllo interno**: il sorriso a bocca chiusa funziona. Nella gioia i denti sembrano blocchetti, da rifare.
+
+### Ricci chiusi (28/12/2026)
+Controllo interno sui quattro ritocchi, valori misurati dal modellatore.
+| Ritocco | Soglia | Risultato |
+|---|---|---|
+| Massa sotto i lobi | almeno 18% | 19-21% |
+| Ansa sopra la tempia | spezzata, o al 25% | spezzata in due (28% e 34%, stima a occhio) |
+| Ricciolo sulla fronte, parte bassa | 10-11% | circa 10-13% |
+| Fronte scoperta al centro | non oltre 20% | circa 19% |
+| Foro dietro, di profilo | non oltre 2% | circa 1,5% |
+
+**Difetti accettati per le bozze**: ciuffi sotto i lobi ancora un po' separati, soprattutto a destra; il lato destro del concept resta più pieno.
+**Prossimo passo sui ricci**: dinamica e prova di un'oscillazione completa, dopo lo stop 2.
+

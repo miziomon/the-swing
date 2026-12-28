@@ -6,10 +6,11 @@ bash src/gpu.sh src/lookdev_testa.py fronte profilo w=700  solo alcune (nomi in 
     altre opzioni: spp=32, suff=_x (aggiunto al nome del file), radente (una sola luce di lato, per cercare difetti)
 bash src/gpu.sh src/lookdev_testa.py finale                fronte e tre quarti a 1400 px
 bash src/gpu.sh src/lookdev_testa.py maschere              le stesse viste a tinte piatte, una per parte del viso: servono a misurare
-bash src/gpu.sh src/lookdev_testa.py espressioni           le sei espressioni di fronte e a tre quarti in render/espressioni (o solo quelle
-    nominate; k=0.5 per l'intensita', finale per sorriso e delusione a piena risoluzione, controllo per le sole compenetrazioni)
+bash src/gpu.sh src/lookdev_testa.py espressioni           le sette espressioni di fronte e a tre quarti in render/espressioni (o solo quelle
+    nominate; k=0.5 per l'intensita', da=sorriso per partire da un'altra espressione, finale per sorriso e gioia a piena risoluzione,
+    striscia per i sei passi da neutro a sorriso a gioia, controllo per le sole compenetrazioni)
 .venv/Scripts/python.exe src/lookdev_testa.py misure       misura le maschere, in percentuale della larghezza del viso
-.venv/Scripts/python.exe src/lookdev_testa.py              compone render/testa/foglio.jpg e confronto.jpg, render/espressioni/foglio_*.jpg
+.venv/Scripts/python.exe src/lookdev_testa.py              compone render/testa/foglio.jpg e confronto.jpg, render/espressioni/foglio_*.jpg e striscia_*.jpg
 """
 import math
 import os
@@ -39,18 +40,20 @@ FOGLIO = (("fronte", "trequarti", "profilo", "retro"), ("basso", "spalancati", "
 
 
 def foglio_espressioni(l=640):
-    """Due fogli 3x2, di fronte e a tre quarti."""
+    """Le sette espressioni e la striscia neutro, sorriso, gioia: un foglio ciascuna di fronte e a tre quarti."""
     from PIL import Image
     cartella = f"{ROOT}/render/espressioni"
-    nomi = ("neutro", "curiosita", "sforzo", "delusione", "concentrazione", "sorriso")
+    nomi = ("neutro", "curiosita", "sforzo", "delusione", "concentrazione", "sorriso", "gioia")
     for v in ("fronte", "trequarti"):
-        file = [f"{cartella}/bozza_{n}_{v}.png" for n in nomi]
-        if not all(map(os.path.exists, file)):
-            continue
-        im = Image.new("RGB", (l * 3, l * 2))
-        for i, f in enumerate(file):
-            im.paste(Image.open(f).convert("RGB").resize((l, l), Image.LANCZOS), (i % 3 * l, i // 3 * l))
-        im.save(f"{cartella}/foglio_{v}.jpg", quality=93)
+        for uscita, colonne, file in ((f"foglio_{v}", 4, [f"bozza_{n}_{v}" for n in nomi]),
+                                      (f"striscia_{v}", 6, [f"striscia_{v}_{i}" for i in range(6)])):
+            file = [f"{cartella}/{f}.png" for f in file]
+            if not all(map(os.path.exists, file)):
+                continue
+            im = Image.new("RGB", (l * colonne, l * math.ceil(len(file) / colonne)), Image.open(file[0]).convert("RGB").getpixel((2, 2)))
+            for i, f in enumerate(file):
+                im.paste(Image.open(f).convert("RGB").resize((l, l), Image.LANCZOS), (i % colonne * l, i // colonne * l))
+            im.save(f"{cartella}/{uscita}.jpg", quality=93)
 
 
 def foglio():
@@ -278,11 +281,20 @@ def main(arg):
         espressioni.prepara(ob)
         if "controllo" in arg:
             return espressioni.controlla(ob)
-        nomi = [a for a in arg if a in espressioni.ESPRESSIONI] or (["sorriso", "delusione"] if finale else list(espressioni.ESPRESSIONI))
-        for vista in [a for a in arg if a in tutte] or (["trequarti"] if finale else ["fronte", "trequarti"]):
+        if "striscia" in arg:
+            passi = (("neutro", 1, "neutro"), ("sorriso", 0.45, "neutro"), ("sorriso", 1, "neutro"),
+                     ("gioia", 0.4, "sorriso"), ("gioia", 0.7, "sorriso"), ("gioia", 1, "sorriso"))
+            for vista in [a for a in arg if a in tutte] or ["fronte", "trequarti"]:
+                inquadra(vista)
+                for i, (nome, k, da) in enumerate(passi):
+                    espressioni.espressione(ob, nome, k, da)
+                    render(sc, f"striscia_{vista}_{i}", "render/espressioni")
+            return
+        nomi = [a for a in arg if a in espressioni.ESPRESSIONI] or (["sorriso", "gioia"] if finale else list(espressioni.ESPRESSIONI))
+        for vista in [a for a in arg if a in tutte] or ["fronte", "trequarti"]:
             inquadra(vista)
             for nome in nomi:
-                espressioni.espressione(ob, nome, float(opz.get("k", 1)))
+                espressioni.espressione(ob, nome, float(opz.get("k", 1)), opz.get("da", "neutro"))
                 render(sc, (f"{nome}_{vista}" if finale else f"bozza_{nome}_{vista}") + opz.get("suff", ""), "render/espressioni")
         return
     for nome in viste:
