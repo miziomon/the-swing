@@ -1,0 +1,15 @@
+{
+  "model": "google/gemini-3.1-flash-image",
+  "aspect_ratio": "16:9",
+  "size": [
+    2752,
+    1536
+  ],
+  "refs": [
+    "concept/leonardo-B.png"
+  ],
+  "cost_usd": 0.102217,
+  "text": null,
+  "prompt": "The reference image shows the animated film character Leonardo: keep the same character, hair, clothes and colours. Expression sheet, two rows by three columns of head close-ups on a plain light-grey background. Top row: neutral; curious, looking up; effort, lips pressed, eyebrows down. Bottom row: disappointed, looking down; concentrating; proud happy smile with raised cheeks. Eyelids, eyebrows and mouth clearly change. Look: still from a high-end 3D animated feature film, stylised and appealing, not photorealistic and not anime. Rounded shapes, soft skin with subtle blush and tiny imperfections, real fabric weave, physically based light. Original character design, not resembling any existing film character. No text, no labels, no logos, no watermark.",
+  "created": "2026-12-28 12:50:22"
+}

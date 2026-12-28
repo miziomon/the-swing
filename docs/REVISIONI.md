@@ -29,3 +29,9 @@ Le prime tre immagini sono prati, non parchi giochi: aggiunti panchina, steccato
 - `parco-4` generato con queste correzioni, non ancora rivisto dal revisore.
 - `leonardo-D` (C corretto) **non generato**: il filtro contenuti di Google ha bloccato la richiesta tre volte, compresa quella di diagnosi. Mancano quindi anche le tavole di espressioni, viste e posa seduta che ne dipendevano.
 
+## Scelta di Maurizio (28/12/2026)
+- **Leonardo B** (felpa verde salvia, ricci morbidi), non la C preferita dal revisore. Le correzioni valide per ogni variante (volto, ricci) restano; quelle sui colori della C decadono. Per allontanarlo da *Luca*: tratti propri elencati in `STILE.md`.
+- **Parco 4, leggermente più moderno**: generato `parco-5-moderno`.
+- **Soffio di vento** nell'inquadratura 4: confermato.
+- Per B sono state generate anche le viste e le espressioni (`leonardo-B-viste`, `leonardo-B-espressioni`).
+

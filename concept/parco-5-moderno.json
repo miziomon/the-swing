@@ -1,0 +1,15 @@
+{
+  "model": "google/gemini-3.1-flash-image",
+  "aspect_ratio": "21:9",
+  "size": [
+    3168,
+    1344
+  ],
+  "refs": [
+    "concept/parco-4.png"
+  ],
+  "cost_usd": 0.1014665,
+  "text": null,
+  "prompt": "Keep the composition, meadow, tree, sky and light of the reference image, but make the playground slightly more modern, like a well designed contemporary European city park: the swing frame has smooth light laminated larch A-shaped posts joined by a slim powder coated coral-orange steel crossbar with neat steel brackets and bearings, two long parallel natural ropes, a flat rounded light wood seat 45 centimetres above the ground, a soft-edged oval of sand coloured safety surface under it. Behind, softly out of focus: a small contemporary slide in larch and white steel, a simple slatted bench, a low fence of thin rounded larch poles. Warm, friendly, simple. White and yellow daisies. No people. Look: still from a high-end 3D animated feature film, stylised and appealing, not photorealistic and not anime. Rounded shapes, soft skin with subtle blush and tiny imperfections, real fabric weave, physically based light. Original character design, not resembling any existing film character. No text, no labels, no logos, no watermark.",
+  "created": "2026-12-28 12:50:24"
+}

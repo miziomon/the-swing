@@ -14,3 +14,6 @@ I messaggi di Maurizio, alla lettera, refusi compresi.
 | Quale formato? | Cinema 2,39:1 |
 
 Alle 12:39 Maurizio approva il piano: `docs/PIANO.md`.
+
+## 28/12/2026, 12:49. Scelta dei concept
+> Leonardo, versione B, felpa verde e ricci morbidi. Per il parco giochi va bene la versione 4, ma anche qualcosa di leggermente più moderno. 3 ok tieni
