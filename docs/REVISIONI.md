@@ -197,3 +197,19 @@ Non ancora rivisto da un agente indipendente: prima vanno corretti i difetti gi�
 **Nello stesso giro**: nuca, ricciolo e punte, ciocche chiare sul retro, fori che lampeggerebbero in movimento.
 **Da fare prima dell'animazione**: un'oscillazione completa animata; tre pose ferme non dicono se le ciocche sfarfallano o si attraversano.
 
+## 10. Testa, giro 4: forma bloccata (28/12/2026)
+- Narici, mento, palpebre chiuse e posa neutra corretti. Controllo interno positivo: il neutro ora è curioso e un po' timido, non più compiaciuto.
+- **La forma della testa è bloccata.** Restano fermi anche numero e ordine dei vertici.
+
+**Espressioni, primo giro.** Lettura cieca fatta fare dal modellatore a un agente senza etichette; non è ancora la revisione indipendente.
+| Espressione | Lettura | Esito |
+|---|---|---|
+| Neutro | sereno, un po' timido | ok |
+| Curiosità | sicura | ok |
+| Delusione | sicura | ok |
+| Concentrazione | «perplesso, pensieroso» | da addolcire |
+| Sforzo | «arrabbiato», poi «risoluto» | da rifare |
+| Sorriso | «un ghigno un po' adulto» | **da rifare** |
+
+**Deciso**: il sorriso si divide in due, «sorriso» a bocca chiusa (scena 6, quando capisce) e «gioia» a bocca aperta (scena 7, il volo).
+
