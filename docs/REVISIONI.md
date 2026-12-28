@@ -174,3 +174,11 @@ Le otto correzioni del giro 1 sono state applicate; in revisione da un agente nu
 **Chiesto al modellatore**: narici, mento appena più arretrato, palpebre chiuse meno bombate, posa neutra, poi le sei espressioni.
 **Non accolto**: ruotare l'orecchio di 10°, perché ridurrebbe la sporgenza frontale già approvata.
 
+## 8. Corpo in argilla, controllo interno (28/12/2026)
+Non ancora rivisto da un agente indipendente: prima vanno corretti i difetti già evidenti.
+- **Bene**: la presa sulla corda (palmo e cinque dita a contatto), le tre pose sull'altalena, le quote del corpo entro 4 mm dal concept.
+- **Testa troppo piccola**, per una proporzione sbagliata nel brief: 4 teste invece di circa 3,2. Scala 1,3 applicata in montaggio.
+- **La mano copre la bocca** di profilo, cioè nell'inquadratura 5b: presa abbassata all'altezza della spalla, e con lei la legatura della corda.
+- Da rifinire: pieghe ad anello sulle dita, gomito che si gonfia, suola alta, lacci sospesi, risvolto del calzino.
+- Da verificare: passaggi intermedi fra le pose.
+
