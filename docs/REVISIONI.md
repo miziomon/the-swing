@@ -128,3 +128,32 @@ Le prime tre immagini sono prati, non parchi giochi: aggiunti panchina, steccato
 
 **Aperto, da risolvere con Leonardo in scena: camera della scena 7.** La sagoma in largo_oro non passa: a -22° le gambe e a -40° anche il busto si confondono con il montante destro. La camera proposta dal modellatore (`render/parco/sagoma_finale_proposta.jpg`) libera la figura, ma la lascia piccola e contro lo steccato. Da provare: camera bassa (circa 0,35 m) e più vicina, così a 40° il bambino si staglia sul cielo sopra lo steccato, con i fiori sfocati in primo piano.
 
+## 6. Testa in argilla, giro 2 (28/12/2026)
+Le otto correzioni del giro 1 sono state applicate; in revisione da un agente nuovo.
+- In obiettivo: arretramento degli occhi, orecchie, iride, apertura, angoli della bocca, pulizia della mesh.
+- Fuori di poco: radice del naso (7,0% invece di 5%), pelle oltre l'occhio lontano (2,1% nel punto più stretto invece di 3%).
+- Cambiata senza richiesta: distanza fra le iridi, da 48,7% a 46,9%. La decisione spetta alla revisione.
+- Corpo, mani e scarpe partono in parallelo in `src/corpo.py`: con la testa condividono solo il collo.
+
+**Voti del secondo revisore**
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Silhouette | 4 | Bocca | 3 |
+| Fascino | 3 | Orecchie | 4 |
+| Proporzioni ed età | 3 | Profilo | 3 |
+| Occhi | 4 | Coerenza con il concept | 3 |
+| Palpebre | 3 | Effetto inquietante (5 = nessuno) | 4 |
+| Naso | **2** | Difetti di superficie | 3 |
+
+**Verdetto**: bloccare dopo correzioni. Impianto giusto, naso da rimodellare. Il naso è peggiorato rispetto alla v1: la richiesta di ammorbidire il raccordo nel giro 1 lo ha reso adulto.
+
+**Giro 3, obiettivi** (percentuali sulla larghezza del viso)
+1. Naso a bottone: larghezza da 17% a 21-22%, narici più piccole e distanti, sporgenza da 9,4% a 11-12%.
+2. Spazio naso-bocca da 14,5% a 11,5-12%.
+3. Guance più piene a tre quarti, senza muovere il contorno frontale.
+4. Occhio di profilo da 5,6% a circa 8%.
+5. Occhi spalancati a 22,5-23% (oggi 19,7%).
+6. Via il solco sotto l'occhio.
+
+**Deciso**: distanza fra le iridi confermata al 47% (concept 45-45,6%).
+
