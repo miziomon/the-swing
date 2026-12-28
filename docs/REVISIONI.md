@@ -231,3 +231,17 @@ Non ancora rivisto da un agente indipendente: prima vanno corretti i difetti gi�
 
 **Aperto**: di profilo la corda passa davanti a guancia e orecchio quando è seduto dritto. Da risolvere con camera o momento nella scena 5b.
 
+## 12. Ricci, secondo giro: approvati con ritocchi (28/12/2026)
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Silhouette | 4 | Lati, orecchie, nuca, retro | 3 |
+| Morbidezza e volume | 4 | Materiale e colore | 4 |
+| Leggibilità dei riccioli | 3 | Controluce | 4 |
+| Varietà | 4 | Tenuta in movimento | 4 |
+| Attaccatura e radici | 4 | Coerenza con il concept | 4 |
+| Frangia e ricciolo | 3 | Difetti tecnici | 3 |
+
+**Verdetto**: approvati con ritocchi, senza bisogno di un'altra revisione. Restano quattro voci a 3, tutte coperte dai ritocchi.
+**Ritocchi** (controllo interno sulle soglie): più massa sotto le orecchie (da 7-10% ad almeno 18%), ansa sopra la tempia, ricciolo sulla fronte più pieno, ricciolo sfilacciato dietro.
+**Rimandati**: capelli volanti troppo regolari in cima, punte color rame, ritardo e rimbalzo in animazione.
+

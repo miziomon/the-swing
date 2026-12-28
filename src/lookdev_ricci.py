@@ -2,7 +2,7 @@
 
 .venv/Scripts/python.exe src/leonardo.py                    prima, se la testa e' cambiata: la ricalcola senza tenere la GPU
 .venv/Scripts/python.exe src/lookdev_ricci.py controlli     geometria e misure contro il concept, senza GPU
-bash src/gpu.sh src/lookdev_ricci.py [viste] [w=700 spp=32 suff=_x livello=0.3]     bozze
+bash src/gpu.sh src/lookdev_ricci.py [viste] [w=700 spp=32 suff=_x livello=0.3 espr=curiosita]     bozze
 bash src/gpu.sh src/lookdev_ricci.py finale                 tutte le immagini di consegna
 .venv/Scripts/python.exe src/lookdev_ricci.py fogli         compone foglio, movimento e confronto
 """
@@ -28,13 +28,15 @@ VISTE = {
     "d_orecchio": (62, 0, 2.7, (9.5, 0, 1.0), "studio", None), "d_nuca": (150, -6, 2.4, (3, 6, -6), "studio", None),
     # inquadratura da film a 1920 x 804, per misurare tempo e VRAM
     "misura": (28, 2, 1.45, (0, 0, 4.5), "studio", None),
-    "mov_avanti": (60, 3, 1, CENTRO, "studio", (0, -0.6, 0)), "mov_riposo": (60, 3, 1, CENTRO, "studio", None),
-    "mov_indietro": (60, 3, 1, CENTRO, "studio", (0, 0.6, 0)),
-    "d_indietro": (0, 3, 1, CENTRO, "studio", (0, 0.6, 0)), "d_avanti": (0, 3, 1, CENTRO, "studio", (0, -0.6, 0)),
 }
+# movimento: la stessa corsa da tre quarti e di fronte, a passi di 0,2 (0,6 e' circa il doppio di cio' che da' l'altalena a 40 gradi)
+SPINTE = (-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6)
+for _i, _s in enumerate(SPINTE):
+    VISTE[f"mov_{_i}"] = (60, 3, 1, CENTRO, "studio", (0, _s, 0) if _s else None)
+    VISTE[f"movf_{_i}"] = (0, 3, 1, CENTRO, "studio", (0, _s, 0) if _s else None)
 GRANDI = ("fronte", "trequarti", "controluce", "dettaglio")
 FOGLIO = ("fronte", "trequarti", "profilo", "retro")
-MOVIMENTO = ("mov_avanti", "mov_riposo", "mov_indietro")
+MOVIMENTO = tuple(f"{m}_{i}" for m in ("mov", "movf") for i in range(len(SPINTE)))
 CONSEGNA = (*FOGLIO, "controluce", "dettaglio", *MOVIMENTO)
 DISTANZA, FOCALE = 0.95, 85
 
@@ -57,7 +59,7 @@ def pelle(testa_ob, dati):
     from geo import gradino
     a = testa_ob.data.attributes.new("cuoio", "FLOAT", "POINT")
     orecchie = np.concatenate([I[2:].ravel() for (n, _), (I, _) in dati.toppe.items() if n == "orecchio"])
-    m = gradino(ricci.attaccatura(dati.V), 0.1, 1.6)
+    m = gradino(ricci.attaccatura(dati.V), -0.1, 1.3)
     m[orecchie] = 0
     m[dati.V[:, 2] < -9.0] = 0
     a.data.foreach_set("value", m.astype(np.float32))
@@ -74,7 +76,7 @@ def pelle(testa_ob, dati):
     # niente subsurface sotto i capelli: la luce rossa filtrerebbe lungo tutta l'attaccatura
     k = nt.nodes.new("ShaderNodeMapRange")
     k.inputs["To Min"].default_value, k.inputs["To Max"].default_value = 0.5, 0.0
-    k.inputs["From Max"].default_value = 0.4
+    k.inputs["From Max"].default_value = 0.1
     nt.links.new(at.outputs["Fac"], k.inputs["Value"])
     nt.links.new(k.outputs["Result"], b.inputs["Subsurface Weight"])
 
@@ -131,7 +133,11 @@ def main(arg):
     mat["pelle"] = principled("PelleProvvisoria", "#e3ab8c", Roughness=0.5, Subsurface_Weight=0.5, Subsurface_Scale=0.002)
     mat["pelle"].node_tree.nodes["Principled BSDF"].inputs["Subsurface Radius"].default_value = (1.0, 0.45, 0.3)
     ob = leonardo.costruisci(mat)
-    leonardo.chiudi_palpebre(ob, 0)
+    leonardo.posa(ob)
+    if "espr" in opz:             # per vedere se la frangia copre le sopracciglia che si alzano
+        import espressioni
+        espressioni.prepara(ob)
+        espressioni.espressione(ob, opz["espr"])
     pelle(ob["testa"], ob["testa_dati"])
     if "calvo" not in arg:
         t = time.time()
@@ -212,6 +218,54 @@ def misura_sagoma(m, viso):
     return m, (c[0], c[-1] + 1), (r[0], r[-1] + 1)
 
 
+def fori(r, t, P, mappa=None):
+    """Sfondo visibile attraverso i capelli, cm2 per vista: buchi chiusi della sagoma piu' larghi di un paio di millimetri."""
+    import cv2
+    import numpy as np
+    k, out = 40, {}          # un pixel e' spesso quanto un capello
+    for az in (0, 38, -38, 60, -60, 90, 130, 180):
+        a = np.radians(az)
+        ex, ez = np.array([np.cos(a), np.sin(a), 0]), np.array([0, 0, 1.0])
+        px = lambda Q: np.round(np.stack([Q @ ex + 20, 22 - Q @ ez], -1) * k).astype(np.int32)
+        im = np.zeros((40 * k, 40 * k), np.uint8)
+        cv2.polylines(im, list(px(P)), False, 255, 1)
+        cv2.polylines(im, list(px(r.corti)), False, 255, 1)
+        im = np.where(cv2.blur(im, (9, 9)) > 140, 255, 0).astype(np.uint8)      # i capelli singoli non chiudono un buco
+        for f in px(t.V)[t.F]:
+            cv2.fillConvexPoly(im, f, 255)
+        for e in t.E.values():
+            cv2.circle(im, tuple(int(v) for v in px(np.array(e))), int(t.p["raggio"] * k), 255, -1)
+        if mappa:
+            cv2.imwrite(f"{mappa}_{az}.png", 255 - im)
+        n, lab, st, _ = cv2.connectedComponentsWithStats((im == 0).astype(np.uint8), connectivity=4)
+        bordo = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+        out[az] = sum(st[i, 4] for i in range(1, n) if i not in bordo and st[i, 4] > 60) / k ** 2
+    return out
+
+
+def controlla_fori(opz, r, t):
+    import ricci
+    for s in SPINTE:
+        f = fori(r, t, r.forma(ricci.inclina(r, (0, s, 0)) if s else None), None if s else opz.get("mappa"))
+        print(f"fori, spinta {s:+.1f}: totale {sum(f.values()):.2f} cm2 ", " ".join(f"{a}:{v:.2f}" for a, v in f.items() if v), flush=True)
+
+
+def orli(P):
+    """Quote lette di fronte, in percentuale del viso (18,8 cm): orlo sulla fronte e sporgenza ai lati alla quota degli occhi."""
+    import cv2
+    import numpy as np
+    im = raster(P[(P[..., 1] < 2).any(1)], 0, 1).astype(np.uint8)
+    im = cv2.morphologyEx(cv2.morphologyEx(im, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+    basso = lambda x: 22 - (np.flatnonzero(im[:int(21 * PX), int((20 + x) * PX)]).max(initial=0) + 1) / PX
+    tutto = cv2.morphologyEx(raster(P, 0, 1).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    lati = []
+    for z in (-0.5, 0, 0.5, 1.5):
+        q = np.flatnonzero(tutto[int((22 - z) * PX)]) / PX - 20
+        lati.append(f"z {z}: {100 * (-q.min() - 9.4) / 18.8:.0f}/{100 * (q.max() - 9.4) / 18.8:.0f}")
+    print("orlo sopra gli occhi, % del viso (x in cm):", " ".join(f"{x}:{100 * basso(x) / 18.8:.0f}" for x in (-8, -6, -4, -2, -1, 0, 1, 2, 3, 4, 5, 5.6, 6, 7, 8)))
+    print("sporgenza ai lati, % del viso, sua destra/sinistra:", "; ".join(lati))
+
+
 def controlli(opz):
     import types
     import cv2
@@ -226,7 +280,7 @@ def controlli(opz):
     viso = 2 * float(lancia(t.sdf, np.array([0, -3.0, 0]), np.array([[1.0, 0, 0]]), 1.0)[0])
     scala = 285 / viso        # pixel del concept per centimetro
     P0 = None
-    for nome, spinta in (("riposo", None), ("avanti", VISTE["mov_avanti"][5]), ("indietro", VISTE["mov_indietro"][5])):
+    for nome, spinta in (("riposo", None), ("avanti", (0, SPINTE[0], 0)), ("indietro", (0, SPINTE[-1], 0))):
         t0 = time.time()
         P = r.forma(None if spinta is None else ricci.inclina(r, spinta))
         dt = time.time() - t0
@@ -253,7 +307,9 @@ def controlli(opz):
             cv2.polylines(im, [np.round((arco * [1, -1] + [20, 22]) * PX).astype(np.int32)], False, 255, int(0.6 * PX))
             davanti = P[(P[..., 1] < -3).any(1) & (P[..., 2] < 6).any(1)]
             print(f"    sopracciglio coperto {100 * (raster(davanti, 0) & (im > 0)).sum() / (im > 0).sum():.0f}%")
-    P = np.concatenate([P0])
+    P = P0
+    orli(P)
+    controlla_fori(opz, r, t)
     print(f"sommita' (99,9 per cento dei punti) z {leonardo.QUOTA_OCCHI + np.percentile(P[..., 2], 99.9) / 100:.3f} m, punto piu' alto {leonardo.QUOTA_OCCHI + P[..., 2].max() / 100:.3f} m; viso {viso:.1f} cm")
     fogli = []
     for vista, asse in (("fronte", 0), ("profilo", 1)):
@@ -336,7 +392,7 @@ if __name__ == "__main__":
         controlli(dict(a.split("=", 1) for a in sys.argv if "=" in a))
     elif "fogli" in sys.argv:
         affianca(FOGLIO, 2, 1000, "foglio")
-        affianca(MOVIMENTO, 3, 800, "movimento")
+        affianca(MOVIMENTO, len(SPINTE), 500, "movimento")
         confronto({})
     elif "confronto" in sys.argv:
         confronto(dict(a.split("=", 1) for a in sys.argv if "=" in a))
