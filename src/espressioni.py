@@ -121,7 +121,7 @@ def sorrisi(t):
         riga += [(s * a, b, s * c * k, e * k) for s in (1, -1) for a, b, c, e in ((3.0, -4.1, 0.55, 0.42), (4.6, -3.7, 0.30, 0.35), (6.2, -4.3, 0.22, 0.32), (3.2, -5.65, 1.70, 1.12), (4.5, -5.6, 1.05, 0.70), (5.8, -5.7, 0.55, 0.45), (3.0, -7.1, 0.95, 0.45), (4.8, -7.3, 0.60, 0.28), (6.6, -7.0, 0.25, 0.15))]
         m = np.flatnonzero(davanti > 1e-4)
         w = _maniglie(t, riga)(t.V[m]) * davanti[m, None]
-        q = np.clip(1 - (x / (0.87 * L)) ** 2, 0, 1) ** 1.05
+        q = np.clip(1 - (x / (0.91 * L)) ** 2, 0, 1) ** 0.90
         apre = np.where(sopra, su * np.exp(-np.abs(d) / 0.9), -giu * np.exp(-np.abs(d) / 1.7)) * q
         scorre = np.zeros_like(t.V)
         scorre[m, 0], scorre[m, 2] = w[:, 0], w[:, 1] + apre[m] * davanti[m]
@@ -149,7 +149,7 @@ def sorrisi(t):
     return out
 
 
-def palpebra_ride(t, s, gradi=28.0):
+def palpebra_ride(t, s, gradi=36.0):
     """La palpebra di sotto sale di `gradi` spinta dalla guancia: attorno la pelle si riadagia sull'occhio come se l'apertura
     fosse nata cosi', invece di lasciare un gradino dove stava il bordo."""
     n = "apertura_sx" if s > 0 else "apertura_dx"
@@ -225,7 +225,7 @@ def campi(t):
         chiave("angolo_largo_" + l, dx=s * 1.05 * fuori)
         # guancia gonfia d'aria, tesa e tonda di fianco alla bocca
         chiave("guancia_gonfia_" + l, dx=s * 0.12 * campana(sx - 4.6, 1.8) * campana(z + 5.9, 1.8),
-               sporge=1.35 * np.exp(-((sx - 5.7) / 2.3) ** 2 - ((z + 5.7) / 2.0) ** 2))
+               sporge=1.30 * np.exp(-((sx - 5.4) / 2.2) ** 2 - ((z + 5.0) / 1.9) ** 2))
         # sopracciglio: tre punti, verso il basso la pelle si ammucchia sopra la palpebra
         q = t.p["ciglio_" + l]
         alto = np.where(z > q, campana(z - q, 2.6), campana(z - q, 1.75))
@@ -302,7 +302,7 @@ def chiavi_pronte(t):
 
 # --- denti e lingua ---------------------------------------------------------------------------------
 # (larghezza, altezza) dal centro verso il fondo, in cm
-SOPRA = ((.86, .80), (.70, .75), (.68, .73), (.72, .69), (.76, .65), (.80, .61))
+SOPRA = ((.98, .82), (.82, .78), (.84, .76), (.92, .72), (.96, .67), (.90, .60))
 SOTTO = ((.54, .62), (.56, .62), (.60, .62), (.70, .56))
 FESSURA = 0.07         # fra i due incisivi di sopra
 INCASSO = 0.42         # dalla pelle delle labbra alla faccia dei denti
@@ -314,7 +314,7 @@ def denti_e_lingua(t):
     f = lambda P: t._volto(P, True)
     xs = np.linspace(0, 4.4, 75)
     ys = -5 - lancia(f, np.stack([xs, xs * 0 - 5, xs * 0 + zb], 1), np.tile([0.0, -1, 0], (75, 1)), 0.0)
-    ys = ys + INCASSO + 0.035 * xs ** 2          # l'arcata curva un po' piu' delle labbra
+    ys = ys + INCASSO + 0.010 * xs ** 2          # l'arcata curva un po' piu' delle labbra
     arco = np.r_[0, np.cumsum(np.hypot(np.diff(xs), np.diff(ys)))]
     S, FS = sfera_quad(8)
     S = S / (np.abs(S) ** 8).sum(1, keepdims=True) ** (1 / 8)      # superellissoide: mattoncino dai bordi tondi
@@ -331,8 +331,9 @@ def denti_e_lingua(t):
                 b = S * [largo / 2, 0.17, alto / 2]
                 b[:, 0] *= 1 - 0.05 * (0.5 + 0.5 * verso * S[:, 2])            # piu' stretto alla gengiva
                 b[:, 1] += 0.17 + dietro - 0.05 * S[:, 0] ** 2 * -1
-                P = np.stack([s * (p[0] + b[:, 0] * q[0] - b[:, 1] * q[1]), p[1] + b[:, 0] * q[1] + b[:, 1] * q[0],
-                              taglio + 0.085 * p[0] ** 2 + verso * alto / 2 + b[:, 2]], 1)      # l'arcata sale verso i lati, come il sorriso
+                a = p[0] + b[:, 0] * q[0]
+                P = np.stack([s * (a - b[:, 1] * q[1]), p[1] + b[:, 0] * q[1] + b[:, 1] * q[0],
+                              taglio + 0.085 * a ** 2 + verso * alto / 2 + b[:, 2]], 1)      # l'arcata sale verso i lati, come il sorriso, senza gradini
                 F.append((FS if s > 0 else FS[:, ::-1]) + sum(map(len, V)))
                 V.append(P)
         return np.vstack(V), np.vstack(F)
@@ -473,7 +474,7 @@ def prepara(ob, mat=None):
             _pilota(k, 0, te.data.shape_keys, "apertura")
             for l, _ in LATI:          # nella gioia la mandibola scende gia' nella chiave della bocca, meta' per lato
                 k = o.shape_key_add(name="bocca_gioia_" + l)
-                k.data.foreach_set("co", leonardo._metri(V + [0, 0.10 if nome == "lingua" else 0.55, -0.22 if nome == "lingua" else -0.25]).astype(np.float32).ravel())
+                k.data.foreach_set("co", leonardo._metri(V + [0, 0.10 if nome == "lingua" else 0.55, -0.22 if nome == "lingua" else -0.36]).astype(np.float32).ravel())
                 _pilota(k, 0, te.data.shape_keys, "bocca_gioia_" + l)
         else:
             # con le labbra a «o» i denti di sopra si ritirano: lo spazio dietro il labbro si accorcia
@@ -490,26 +491,27 @@ def prepara(ob, mat=None):
 # --- espressioni ------------------------------------------------------------------------------------
 # `chiusura` (sx, dx) e `sguardo` vanno a leonardo.posa, il resto sono shape key: un numero per i due lati o (sx, dx)
 ESPRESSIONI = {
-    "neutro": {},
+    # attento, non assonnato: iride appena piu' bassa e palpebra di sotto appena piu' su, cosi' resta meno bianco sotto
+    "neutro": dict(chiusura=(-0.02, -0.045), sguardo=(0, -3), palpebra_ride=0.045),
     "curiosita": dict(
         chiusura=(-0.50, -0.35), sguardo=(5, 13), ciglio_dentro=(0.70, 0.45), ciglio_centro=(1.15, 0.75), ciglio_fuori=(0.75, 0.40),
-        apertura=0.52, labbra_avanti=0.9, bocca_o=0.9, angolo_alto=(-0.50, -0.60)),
+        apertura=0.45, labbra_avanti=0.55, bocca_o=0.75, angolo_alto=(-0.50, -0.60)),
     "sforzo": dict(
-        chiusura=(0.0, 0.05), sguardo=(0, 0), corruga=1.3, ciglio_dentro=(-1.0, -1.15), ciglio_centro=(-0.45, -0.55), ciglio_fuori=(0.10, 0.0),
-        palpebra_ride=(1.20, 1.30), guancia=0.0, guancia_gonfia=(1.0, 0.85), labbra_strette=0.9, labbra_avanti=1.05,
+        chiusura=(0.0, 0.05), sguardo=(0, 0), corruga=1.0, ciglio_dentro=(-0.90, -1.05), ciglio_centro=(-0.45, -0.55), ciglio_fuori=(0.10, 0.0),
+        palpebra_ride=(0.93, 1.0), guancia_gonfia=(1.0, 0.85), labbra_strette=0.9, labbra_avanti=0.85,
         angolo_alto=(-0.35, -0.25), mento_su=0.8),
     "delusione": dict(
         chiusura=(0.18, 0.21), sguardo=(-5, -12), corruga=0.35, ciglio_dentro=(0.95, 0.80), ciglio_centro=(-0.1, -0.15), ciglio_fuori=(-0.6, -0.65),
         palpebra_fuori=-0.6, palpebra_dentro=0.35, angolo_alto=(-0.60, -0.50), angolo_largo=-0.15, mento_su=0.55),
     "concentrazione": dict(
-        chiusura=(0.10, 0.16), sguardo=(-6, -9), corruga=0.7, ciglio_dentro=(-0.35, -0.75), ciglio_centro=(0.20, -0.30), ciglio_fuori=(0.30, 0.05),
-        palpebra_ride=0.25, labbra_avanti=0.6, labbra_strette=0.4, bocca_lato=0.45, angolo_alto=(-0.15, -0.30)),
+        chiusura=(0.03, 0.08), sguardo=(-6, -9), corruga=0.7, ciglio_dentro=(-0.50, -0.85), ciglio_centro=(0.20, -0.30), ciglio_fuori=(0.30, 0.05),
+        palpebra_ride=0.20, labbra_avanti=0.6, labbra_strette=0.4, bocca_lato=0.45, angolo_alto=(-0.15, -0.30)),
     "sorriso": dict(
         chiusura=(-0.12, -0.08), ciglio_dentro=(0.35, 0.25), ciglio_centro=(0.60, 0.50), ciglio_fuori=(0.30, 0.25),
-        palpebra_ride=(0.88, 0.94), bocca_sorriso=(1.0, 0.94)),
+        palpebra_ride=(0.69, 0.73), bocca_sorriso=(1.0, 0.94)),
     "gioia": dict(
-        chiusura=(-0.30, -0.24), sguardo=(0, 3), ciglio_dentro=(0.65, 0.55), ciglio_centro=(1.05, 0.95), ciglio_fuori=(0.60, 0.50),
-        palpebra_ride=(1.0, 1.0), bocca_gioia=(1.0, 0.96)),
+        chiusura=(-0.16, -0.10), sguardo=(0, 3), ciglio_dentro=(0.65, 0.55), ciglio_centro=(1.05, 0.95), ciglio_fuori=(0.60, 0.50),
+        palpebra_ride=(0.97, 1.0), bocca_gioia=(1.0, 0.96)),
 }
 # gli occhi arrivano prima della bocca: tratto del passaggio in cui ogni gruppo compie la sua corsa
 TEMPI = {"sorriso": dict(occhi=(0.0, 0.7), bocca=(0.25, 1.0)), "gioia": dict(occhi=(0.0, 0.75), bocca=(0.2, 1.0))}

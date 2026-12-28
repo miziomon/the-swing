@@ -3,6 +3,7 @@
     ob = leonardo.costruisci(); espressioni.prepara(ob)
     pelle.testa(ob)                    # dopo prepara, se c'e': cosi' trova anche denti, gengive e lingua
     pelle.corpo(ob_corpo)              # il dizionario di corpo.costruisci(): pelle e unghie
+    pelle.riempi_viso(ob, camera, "oro")   # la luce morbida sul viso, con un livello per ogni luce del parco
     pelle.luce_occhi(ob, camera)       # il riflesso negli occhi; da rifare quando cambiano inquadratura o sguardo
 
 Le macchie larghe (rossore, labbra, palpebre) sono colori per vertice calcolati qui; lentiggini, neo e grana stanno nello
@@ -22,10 +23,12 @@ from natura import Nodi, fbm
 LATI = (("sx", 1), ("dx", -1))
 SCALA = 1.3                                # quanto corpo.py ingrandisce la testa in montaggio
 NEO = (5.95, -3.75)                        # x e z in cm della testa: sotto l'occhio, verso lo zigomo
+RIEMPI = {                                 # colore e livello (W/m2 sul viso) per ogni luce di parco.LUCI
+    "giorno": ("#f4eee4", 0.35), "ombra": ("#f4eee4", 0.35), "ritmo": ("#eef0ea", 0.5), "oro": ("#dcebf2", 1.1)}
 SSS = dict(scala=0.0040, raggio=(1.0, 0.36, 0.20))      # metri: cammino medio nel rosso, poi verde e blu in proporzione
 COLORI = dict(
     base="#eb9d72", chiara="#efb28a", fredda="#dfa482", rossa="#d85c3a", labbra="#c4584a", riga="#7d322b", bocca="#5c1f1c",
-    rima="#d58474", ciglia="#4a2a20", cuoio="#2a1a14", ombra_ciglio="#8a5a41", narice="#4e1f18", neo="#4a281b", lentiggine="#a0522f")
+    rima="#d58474", ciglia="#4a2a20", cuoio="#2a1a14", ombra_ciglio="#8a5a41", narice="#4e1f18", neo="#4a281b", lentiggine="#ad4a2b")
 
 
 def _rgb(h):
@@ -89,7 +92,8 @@ def mappe_testa(t, capelli=True):
         I = t.toppe["orecchio", s][0]
         k = np.zeros(n)
         k[I] = (np.interp(np.arange(len(I)), [0, 6, 15, 20, 26, 33], [0, 0.10, 0.20, 0.13, 0.18, 0.24]))[:, None]
-        sss[I] = np.interp(np.arange(len(I)), [0, 7], [1, 0.15])[:, None]      # sottili: con il cammino pieno in controluce diventano lampadine
+        # sottili: con il cammino pieno in controluce diventano lampadine; la conca meno dell'orlo, che e' il primo a prendere luce
+        sss[I] = np.interp(np.arange(len(I)), [0, 7, 18, 26, 33], [1, 0.10, 0.10, 0.06, 0.055])[:, None]
         _verso(C, "rossa", k * (0.65 + 0.35 * r))
 
     # labbra: il bordo sfuma nella pelle, agli angoli il colore si perde
@@ -175,7 +179,7 @@ def mappe_corpo(V, N, lato):
         d = np.linalg.norm(V - p, axis=1)
         k[:] = np.maximum(k, peso * campana(d, raggio) * gradino(N @ np.asarray(verso, float), -0.15, 0.6))
     for nome in c.NOMI_DITA:
-        for j, (raggio, peso) in enumerate(((1.15, 0.40), (0.95, 0.36), (0.80, 0.26))):
+        for j, (raggio, peso) in enumerate(((1.15, 0.42), (0.95, 0.40), (0.80, 0.30))):
             a, b, _, B = c.OSSA[f"{nome}_{j + 1}"]
             giuntura(a + 0.6 * B[2], B[2], raggio, peso)
         k[:] = np.maximum(k, 0.34 * campana(np.linalg.norm(V - b, axis=1), 1.25))                       # polpastrelli
@@ -209,8 +213,8 @@ def materiale_pelle(neo=None, sottile=False):
     caso = N.nodo("ShaderNodeSeparateColor", vor.outputs["Color"]).outputs
     accesa = N.m("LESS_THAN", caso[0], N.m("MULTIPLY", lenti, 0.46))
     raggio = N.mappa(caso[1], 0, 1, 0.085, 0.165, liscio=False)
-    bordo = N.m("ADD", vor.outputs["Distance"], N.m("MULTIPLY", N.m("SUBTRACT", N.rum(P, 14.0), 0.5), 0.05))
-    macchia = N.m("MULTIPLY", N.m("SUBTRACT", 1.0, N.mappa(N.m("DIVIDE", bordo, raggio), 0.35, 1.0)), accesa)
+    bordo = N.m("ADD", vor.outputs["Distance"], N.m("MULTIPLY", N.m("SUBTRACT", N.rum(P, 9.0, 3.0), 0.5), 0.22))
+    macchia = N.m("MULTIPLY", N.m("SUBTRACT", 1.0, N.mappa(N.m("DIVIDE", bordo, raggio), 0.15, 1.05)), accesa)
     col = N.mix(N.m("MULTIPLY", macchia, N.mappa(caso[2], 0, 1, 0.35, 0.75)), col, COLORI["lentiggine"])
     altezza = N.rum(P, 9.0, 3.0, 0.65)
     if neo is not None:
@@ -225,7 +229,7 @@ def materiale_pelle(neo=None, sottile=False):
     N.metti(b.inputs["Subsurface Weight"], N.mappa(sss, 0.0, 0.10))
     N.metti(b.inputs["Subsurface Scale"], N.m("MULTIPLY", sss, SSS["scala"]))
     r = SSS["raggio"]                      # nei fogli sottili passa anche un po' di verde: in controluce arancio, non rosso puro
-    N.metti(b.inputs["Subsurface Radius"], N.v("ADD", (r[0], r[1], r[2]), N.v("SCALE", (0.0, 0.34, 0.10), scala=N.mappa(sss, 0.6, 0.2))))
+    N.metti(b.inputs["Subsurface Radius"], N.v("ADD", (r[0], r[1], r[2]), N.v("SCALE", (0.0, 0.50 if sottile else 0.34, 0.16 if sottile else 0.10), scala=N.mappa(sss, 0.6, 0.2))))
     rug = N.m("ADD", N.mappa(lucida, 0, 1, 0.56, 0.38, liscio=False), N.m("MULTIPLY", N.m("SUBTRACT", N.rum(P, 5.0, 3.0), 0.5), 0.16))
     N.metti(b.inputs["Roughness"], N.mappa(umida, 0, 1, rug, 0.12, liscio=False))
     b.inputs["Specular IOR Level"].default_value = 0.42
@@ -338,14 +342,16 @@ def _ciglia(t, testa, s, lato, mat):
     k = 9
     u = np.linspace(0, 1, k)
     pezzi = []
-    for sotto, n in ((False, 120), (True, 46)):
+    for sotto, n in ((False, 155), (True, 46)):
         # f = 0 angolo esterno, 1 interno
-        f = np.sort(rng.beta(1.15, 1.45, n)) * 0.84 + 0.05
+        # sopra si fermano prima dell'angolo interno, dove due peli isolati sembrano un granello di sporco;
+        # un pelo per ogni fetta della distribuzione: a caso resterebbero dei buchi
+        f = np.quantile(rng.beta(1.15, 1.45, 20000), (np.arange(n) + rng.random(n)) / n) * (0.84 if sotto else 0.72) + 0.05
         ciuffo = np.round(f * n / 3.2)
         th = np.where(sotto, 2 * np.pi - f * np.pi, f * np.pi)
         lung = np.interp(f, [0, .15, .4, .75, 1], [.30, .40, .36, .24, .15]) * rng.uniform(0.7, 1.12, n) * (0.42 if sotto else 1)
         centro = np.array([f[ciuffo == c].mean() for c in ciuffo])
-        ventaglio = np.radians(np.interp(f, [0, .4, 1], [38, 12, -22]) + rng.normal(0, 6, n)) + (centro - f) * -6.0
+        ventaglio = np.radians(np.interp(f, [0, .4, 1], [38, 12, -22]) + rng.normal(0, 6, n)) + (centro - f) * -4.0
         a0 = np.radians((2 if not sotto else 25) + rng.normal(0, 6, n))
         curl = np.radians((62 if not sotto else 25) + rng.normal(0, 9, n))
         # integrazione della curva nel piano raggio-fuori, poi il ventaglio la inclina verso la tempia
@@ -469,9 +475,12 @@ def materiale_iride(t):
         n = N.v("NORMALIZE", N.v("SUBTRACT", (0.0, -1.0, 0.0), N.v("SCALE", giro, scala=N.m("MULTIPLY", rho, k))))
         n = N.nodo("ShaderNodeVectorTransform", n, vector_type="NORMAL", convert_from="OBJECT", convert_to="WORLD").outputs[0]
         return N.v("NORMALIZE", n)
-    base = N.nodo("ShaderNodeBsdfDiffuse", col, 0.0, conca(0.3)).outputs[0]
+    # la cornea vera concentra sull'iride la luce dell'ambiente, che viene dall'alto, nella meta' bassa: qui e' la diffusa a
+    # rendere piu' di quanto direbbe il colore
+    resa = N.mappa(N.m("MULTIPLY", gz, N.mappa(rho, pup, 1.0)), 0.45, -0.45, 0.6, 3.4)
+    base = N.nodo("ShaderNodeBsdfDiffuse", N.v("SCALE", col, scala=resa), 0.0, conca(0.3)).outputs[0]
     # non e' un vero riflesso: un lobo largo sulla conca mette la macchia di luce dal lato giusto anche a tre quarti
-    luce = N.nodo("ShaderNodeBsdfAnisotropic", N.v("SCALE", N.mix(1.0, col, "#ffc270", "MULTIPLY"), scala=1.25), 0.44).outputs[0]
+    luce = N.nodo("ShaderNodeBsdfAnisotropic", N.v("SCALE", N.mix(1.0, col, "#ffc270", "MULTIPLY"), scala=0.4), 0.44).outputs[0]
     N.metti(luce.node.inputs["Normal"], conca(0.62))
     somma = N.nodo("ShaderNodeAddShader", base, luce).outputs[0]
     N.metti(out.inputs[0], somma)
@@ -479,8 +488,8 @@ def materiale_iride(t):
 
 
 def materiale_pellicola(nome="Pellicola", sferica=True):
-    """Cornea e velo di lacrima: vetro per la camera, trasparente per ombre e luce diffusa (senza caustiche l'occhio dietro
-    resterebbe al buio). Con la normale di una sfera il riflesso e' tondo dovunque cada, anche sul bordo della cornea."""
+    """Cornea e velo di lacrima: vetro per la camera, trasparente per tutti gli altri raggi (senza caustiche l'occhio dietro
+    resterebbe al buio, e l'iride perderebbe la luce del cielo appena si esce dallo studio). Con la normale di una sfera il riflesso e' tondo dovunque cada, anche sul bordo della cornea."""
     m, N, b, out = _materiale(nome)
     m.node_tree.nodes.remove(b)
     ior, normale = 1.38, None
@@ -494,9 +503,8 @@ def materiale_pellicola(nome="Pellicola", sferica=True):
     fuori = N.nodo("ShaderNodeBsdfAnisotropic", "#ffffff", 0.05).outputs[0]
     N.metti(fuori.node.inputs["Normal"], normale)
     vetro = N.nodo("ShaderNodeMixShader", f, dentro, fuori).outputs[0]
-    lp = N.nodo("ShaderNodeLightPath").outputs
-    k = N.m("MAXIMUM", lp["Is Shadow Ray"], lp["Is Diffuse Ray"])
-    N.metti(out.inputs[0], N.nodo("ShaderNodeMixShader", k, vetro, N.nodo("ShaderNodeBsdfTransparent").outputs[0]).outputs[0])
+    camera = N.nodo("ShaderNodeLightPath").outputs["Is Camera Ray"]
+    N.metti(out.inputs[0], N.nodo("ShaderNodeMixShader", camera, N.nodo("ShaderNodeBsdfTransparent").outputs[0], vetro).outputs[0])
     return m
 
 
@@ -527,11 +535,15 @@ def _sopracciglio(ob, t, s, lato, mat):
     D = np.linalg.norm(q[:, None] - arco[None], axis=2)
     i = D.argmin(1)
     f = i / 199
+    # un decimo piu' spesse: ogni pelo si allontana dall'arco in proporzione a quanto gia' ne dista
+    sposta = 0.12 * (q - arco[i])
+    P += np.stack([s * sposta[:, 0], 0 * sposta[:, 0], sposta[:, 1]], 1)[:, None]
+    me.attributes["position"].data.foreach_set("vector", leonardo._metri(P).astype(np.float32).ravel())
     larg = np.interp(f, [0, .10, .35, .7, 1], [.17, .28, .34, .23, .05])
     centro = 1 - gradino(D.min(1) / larg, 0.35, 1.15)
     testa_ = gradino(f, 0.0, 0.22)                               # l'attacco verso il naso e' il punto piu' rado
     pieno = np.clip(0.25 + 0.75 * centro, 0, 1) * (0.55 + 0.45 * testa_)
-    tieni = rng.random(nc) < 0.30 + 0.70 * centro * (0.45 + 0.55 * testa_)
+    tieni = rng.random(nc) < 0.16 + 0.84 * centro * (0.45 + 0.55 * testa_)
     r = np.empty(nc * k, np.float32)
     me.attributes["radius"].data.foreach_get("value", r)
     r = r.reshape(nc, k) * (pieno * tieni * 1.2)[:, None]
@@ -563,8 +575,10 @@ def _sopracciglio(ob, t, s, lato, mat):
 
 def _denti():
     m, N, b, _ = _materiale("Smalto")
-    P = N.nodo("ShaderNodeTexCoord").outputs["Object"]
-    N.metti(b.inputs["Base Color"], N.mix(N.mappa(N.rum(P, 90.0, 1.0), 0.35, 0.65), "#eccfae", "#f3dec4"))
+    # avorio appena diverso da un dente all'altro, piu' scuro verso il fondo: bianchi e uguali sembrano una dentiera
+    x = N.m("ABSOLUTE", N.xyz(N.nodo("ShaderNodeTexCoord").outputs["Object"])[0])
+    col = N.mix(N.nodo("ShaderNodeNewGeometry").outputs["Random Per Island"], "#e6cba9", "#eed8b9")
+    N.metti(b.inputs["Base Color"], N.mix(N.mappa(x, 0.009, 0.034, 0, 0.7), col, "#8f6a4c"))
     for k, v in {"Roughness": 0.28, "Subsurface Weight": 0.5, "Subsurface Scale": 0.0005, "Subsurface Radius": (1.0, 0.75, 0.5),
                  "Coat Weight": 0.35, "Coat Roughness": 0.08}.items():
         b.inputs[k].default_value = v
@@ -601,7 +615,7 @@ def testa(ob, scala=SCALA, capelli=True):
         _scrivi(te.data, "p_rima_" + l, "FLOAT", k)
 
     sclera, iride, pellicola, lacrima = materiale_sclera(t, te), materiale_iride(t), materiale_pellicola(), materiale_pellicola("Lacrima", False)
-    pelo, ciglia = materiale_pelo("Sopracciglia definitive", "#34201a", "#7a4c33"), materiale_pelo("Ciglia", "#1c110d", "#4a2e22")
+    pelo, ciglia = materiale_pelo("Sopracciglia definitive", "#50352b", "#966649"), materiale_pelo("Ciglia", "#2f1d16", "#5f4030")
     for l, s in LATI:
         bulbo = ob["occhio_" + l]
         bulbo.data.materials[0], bulbo.data.materials[1] = sclera, iride
@@ -699,4 +713,38 @@ def luce_occhi(ob, camera, dove=(-10.0, 10.5), energia=1.0, misura=13.0):
     for x in bpy.context.scene.objects:
         if x.type == "LIGHT" and x is not o and x.light_linking.receiver_collection is None:
             x.light_linking.receiver_collection = tranne
+    return o
+
+
+def riempi_viso(ob, camera, luce, oggetti=(), livello=None, gradi=35.0, alto=14.0):
+    """Pannello grande e morbido dal lato della camera, spostato di `gradi` verso dove guarda il viso e poco sopra gli occhi.
+    Illumina solo Leonardo: `ob` (testa) e gli `oggetti` in piu' (corpo, ricci, vestiti). Pellicola e menisco restano fuori,
+    altrimenti il pannello sarebbe un secondo riflesso negli occhi. Richiamata, sposta la stessa luce."""
+    from mathutils import Matrix, Vector
+    bpy.context.view_layer.update()
+    colore, base = RIEMPI[luce]
+    M = ob["testa"].matrix_world
+    c = M @ Vector((0, 0, leonardo.QUOTA_OCCHI))
+    v = camera.matrix_world.translation - c
+    v.z = 0
+    v.normalize()
+    avanti = M.to_3x3() @ Vector((0, -1, 0))
+    v = max((Matrix.Rotation(k * np.radians(gradi), 3, "Z") @ v for k in (1, -1)), key=avanti.dot)
+    verso = (v + Vector((0, 0, np.tan(np.radians(alto))))).normalized()
+    dist, lato = 1.6, 1.3
+    o = bpy.data.objects.get("Riempi viso")
+    if o is None:
+        o = bpy.data.objects.new("Riempi viso", bpy.data.lights.new("Riempi viso", "AREA"))
+        bpy.context.scene.collection.objects.link(o)
+        o.visible_camera = False
+        o.light_linking.receiver_collection = bpy.data.collections.new("Solo Leonardo")
+    o.data.shape, o.data.size = "DISK", lato
+    o.data.color = bl.rgb(colore)[:3]
+    o.data.energy = (base if livello is None else livello) * np.pi * dist ** 2
+    o.location = c + verso * dist
+    o.rotation_euler = verso.to_track_quat("Z", "Y").to_euler()
+    solo = o.light_linking.receiver_collection
+    for x in (*ob.values(), *oggetti):
+        if isinstance(x, bpy.types.Object) and not x.name.startswith(("cornea", "menisco")) and x.name not in solo.objects:
+            solo.objects.link(x)
     return o

@@ -131,7 +131,7 @@ CENTRALI = ("bacino", "colonna", "petto", "collo", "testa")
 CRESCE_GOMITO, SMAGRA_GOMITO = 2.4, .25
 K_ASCELLA = 3.4
 SCALA_TESTA = 1.3              # la testa di leonardo.py e' piccola per questo corpo: il concept sta sulle 3,2 teste
-COLLO_R = [4.20, 3.92, 3.66, 3.20, 3.00]      # il moncone ingrandito va da z 76,4 in su con raggio 3,57: il collo lo copre all'orlo e in cima ci sparisce dentro
+COLLO_R = [4.20, 3.92, 3.68, 3.60, 3.42]      # il moncone ingrandito va da z 76,4 in su con raggio 3,57: il collo lo copre all'orlo e ci sparisce dentro quasi tangente, senza riga
 
 
 def contatto(f, g, aria=0.0, k=0.06):
@@ -289,11 +289,11 @@ class Forma:
         f = smin(f, ellissoide(m("colonna"), (0, .55, 49.0), (8.3, 6.5, 9.5)), 4.5)      # pancia di bambino
         q = m("petto")
         f = smin(f, ellissoide(q, (0, 1.2, 61.5), (8.4, 6.0, 12.0)), 4.5)
-        f = smin(f, tubo(q, [(0, 1.2, 74.6), (5.4, 1.4, 73.0)], [3.1, 2.8]), 3.2)         # trapezio
-        f = smin(f, tubo(m("clavicola"), [(2.5, 1.1, 72.0), (6.0, 1.2, 72.8), (9.6, 1.2, 71.6)], [3.0, 3.2, 3.4]), 3.2)
+        f = smin(f, tubo(q, [(0, 1.2, 74.6), (5.4, 1.4, 73.5)], [3.1, 2.8]), 3.2)         # trapezio
+        f = smin(f, tubo(m("clavicola"), [(2.5, 1.1, 72.3), (6.0, 1.2, 73.4), (9.6, 1.2, 72.3)], [3.0, 3.2, 3.4]), 3.2)
         # il collo parte dal petto e finisce nel moncone, che si muove con la testa
         c = []
-        for osso, p in (("collo", (0, 1.3, 72.0)), ("collo", (0, .75, 74.4)), ("testa", (0, .47, 76.3)), ("testa", (0, .46, 77.4)), ("testa", (0, .45, 80.5))):
+        for osso, p in (("collo", (0, 1.3, 72.0)), ("collo", (0, .75, 74.4)), ("testa", (0, .47, 76.3)), ("testa", (0, .46, 78.2)), ("testa", (0, .45, 80.5))):
             M = np.linalg.inv(self.M[osso][0])
             c.append(M[:3, :3] @ p + M[:3, 3])
         return smin(f, tubo(P, c, COLLO_R), 3.4)                    # raccordo largo: stretto lascia un solco davanti al trapezio
@@ -715,7 +715,7 @@ def pieghe(m, V):
     # fossette al posto delle nocche: e' la mano di un bambino
     for nome, d in DITA.items():
         r = np.hypot(q[:, 0] - d["base"][0], q[:, 1] - d["base"][1] - .15)
-        dentro += (m["parte"] < 5) * gradino(q[:, 2], .2, .7) * .17 * campana(r, .50)
+        dentro += (m["parte"] < 5) * gradino(q[:, 2], .2, .7) * .30 * campana(r, .46)
     return dentro, letto
 
 
@@ -1061,6 +1061,12 @@ def correggi(campo, V, W, m, D, liberi, giri=4):
             grinze[E[grinze[E].any(1)]] = True
         P = distendi(P, E, grinze, 3)
         P[mezzeria, 0] = 0
+    # l'incavo del ginocchio scavalca lo spigolo davanti dell'asse: i vertici stanno oltre il suo smusso a 45 gradi, altrimenti
+    # le facce fra uno e l'altro lo tagliano
+    centro, mezze = ALTALENA["seduta"]
+    su, fuori = P[:, 2] - ALTALENA["sopra"], centro[1] - mezze[1] - P[:, 1]
+    k = (np.abs(P[:, 0]) < mezze[0]) & (su < 0) & (fuori > su)
+    P[:, 1] -= k * np.maximum(-su - fuori, 0) * (1 - gradino(-su, .7, 1.6))
     return P, np.einsum("nji,nj->ni", R, P - t)
 
 
@@ -1145,7 +1151,9 @@ def numero_fase(fase):
 def fasi_vere(fase, ampiezza=1.0, asimmetria=0.0, verso=0.0, lato=1):
     """Fasi di (corpo, testa, gamba): la testa e la gamba destra arrivano in ritardo, e la destra non fa tutto il gesto."""
     t = 1 + ampiezza * (numero_fase(fase) - 1)
-    gamba = t if lato > 0 else t + asimmetria * (.06 - .24 * t - .16 * verso)
+    # a gambe raccolte il polpaccio e' gia' contro l'asse: li' il piede non puo' restare indietro
+    ritardo = .16 * verso * gradino(t, .3, 1.2)
+    gamba = t if lato > 0 else t + asimmetria * (.06 - .39 * t + .15 * t * t - ritardo)
     return t, float(np.clip(t - .30 * asimmetria * verso, 0, 2)), float(np.clip(gamba, 0, 2))
 
 
@@ -1175,7 +1183,7 @@ def posa_altalena(fase, dita, corda, ampiezza=1.0, asimmetria=0.0, verso=0.0, la
     posa["testa"] = _rot((0, 1, 0), 4 * asimmetria * lato) @ posa["testa"]
     posa.update(coscia=_rx(p["coscia"] - p["bacino"]), stinco=_rx(p["stinco"] - p["coscia"]), piede=_rx(p["piede"] - p["stinco"]), **dita)
     posa["piede"] = posa["piede"] @ _rot(OSSA["stinco"][3][1], asimmetria * (22 if lato < 0 else 14))
-    posa["clavicola"] = _rot((0, 1, 0), -6 - 9 * asimmetria * abs(t - 1))
+    posa["clavicola"] = _rot((0, 1, 0), -6 - 7 * asimmetria * abs(t - 1))
     radice = np.eye(4)
     # quota del bacino: si appoggia la pelle, non un numero scritto a mano
     D = muovi(posa, radice)
@@ -1559,14 +1567,14 @@ def calzino():
     for z in np.r_[np.linspace(4.6, 11.2, 56), np.linspace(11.3, 13.6, 24)]:
         # tre grinze morbide dove il calzino si siede sulla scarpa: ognuna corre storta e sfuma su un lato
         molle = .06 * gradino(z, 7.0, 10.0)
-        for h, a, inclina, alto in ((7.7, -1.3, .25, .15), (8.65, -1.9, -.30, .17), (9.6, -.9, .22, .11)):
+        for h, a, inclina, alto in ((7.7, -1.3, .25, .22), (8.65, -1.9, -.30, .25), (9.6, -.9, .22, .17)):
             d = z - h - inclina * np.sin(th - a)
             molle = molle + alto * (.45 + .55 * np.cos(th - a)) * (campana(d, .42) - .6 * campana(d - .50, .30))
         # il bordo elastico e' appena piu' spesso e tira un filo la maglia sotto di se'
-        molle = molle - .04 * campana(z - 11.1, .5) + .13 * gradino(z, 11.42, 11.62)
+        molle = molle - .04 * campana(z - 11.1, .5) + .10 * gradino(z, 11.42, 11.62)
         righe.append(anello(z, molle, .040))
     # l'orlo gira tondo e muore dentro la gamba: niente fessura fra calzino e pelle
-    righe += [anello(z, h, c) for z, h, c in ((13.82, .16, .034), (13.95, .08, .022), (14.0, -.03, .01), (13.96, -.14, .0), (13.80, -.23, .0), (13.3, -.27, .0))]
+    righe += [anello(z, h, c) for z, h, c in ((13.78, .11, .034), (13.92, .03, .022), (14.0, -.07, .01), (14.02, -.17, .0), (13.90, -.24, .0), (13.3, -.27, .0))]
     A = np.array(righe)
     return A.reshape(-1, 3), _griglia(len(A), n)
 

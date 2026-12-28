@@ -6,6 +6,7 @@ bash src/gpu.sh src/lookdev_pelle.py [viste] [w=600 spp=32 suff=_x]        bozze
     testa e del corpo presi da una copia, mentre altri li modificano), grezzo (senza denoiser)
 bash src/gpu.sh src/lookdev_pelle.py finale                                consegne senza capelli: fronte, tre quarti, macro dell'occhio, mani
 bash src/gpu.sh src/lookdev_pelle.py finale ricci                          consegne con i ricci: luci del film, espressioni, confronto
+bash src/gpu.sh src/lookdev_pelle.py cliente                               le sette espressioni con pelle e ricci, di fronte e a tre quarti
 bash src/gpu.sh src/lookdev_pelle.py tempi [ricci]                         secondi a 1920x804 con e senza questi materiali
 .venv/Scripts/python.exe src/lookdev_pelle.py                              compone foglio, mani e confronto
 """
@@ -38,6 +39,11 @@ VISTE = {
 }
 MANI = {"dorso": ("riposo", (69, 12), .175), "presa": ("seduto", (62, 8), .165)}
 CONSEGNA = ("fronte", "trequarti", "occhio")
+CLIENTE = {"neutro": "neutro", "curiosita": "curiosità", "sforzo": "sforzo", "delusione": "delusione", "concentrazione": "concentrazione", "sorriso": "sorriso", "gioia": "gioia"}
+for n in CLIENTE:
+    VISTE["f_" + n] = (0, 2, 1.0, (0, 0, 2.2), "studio", n, None)
+    VISTE["t_" + n] = (34, 2, 1.0, (0, 0, 2.2), "studio", n, None)
+VISTE["d_angolo"] = (28, 0, 4.2, (3.4, -9, -4.9), "studio", "gioia", None)
 FOGLIO = ("e_neutro", "e_delusione", "e_sorriso", "e_gioia", "e_bocca", "e_chiusi")
 DISTANZA = 0.84
 
@@ -73,6 +79,50 @@ def film(sc, nome):
     return luci + [prato]
 
 
+def misura(sc, ob, cam, file):
+    """Stampa tinta media (sRGB) e V, S in percento in punti fissi del volto, letti dall'immagine salvata."""
+    import bpy
+    import numpy as np
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+    t, te = ob["testa_dati"], ob["testa"]
+    viva = te.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    im = bpy.data.images.load(file)
+    w, h = im.size
+    A = np.empty(w * h * 4, np.float32)
+    im.pixels.foreach_get(A)
+    A = A.reshape(h, w, 4)[..., :3]
+    bpy.data.images.remove(im)
+
+    def pelle_(*p):
+        return te.matrix_world @ viva.data.vertices[int(np.linalg.norm(t.V - p, axis=1).argmin())].co
+    P = {}
+    for l, k in (("sx", 1), ("dx", -1)):
+        P["guancia " + l] = [pelle_(k * 5.2, -9.0, -2.9)]
+        P["rossore " + l] = [pelle_(k * 6.2, -9.0, -4.0)]
+        q, R = ob["occhio_" + l], t.p["raggio"] * 0.01
+        a = np.radians(t.p["iride"] * 0.68)
+        P["iride bassa " + l] = [q.matrix_world @ Vector((R * np.sin(a) * np.cos(g), -R * np.cos(a), R * np.sin(a) * np.sin(g))) for g in np.radians(np.arange(-150, -29, 10))]
+        I = t.toppe["orecchio", k][0]
+        for nome, righe in (("orlo ", (14, 15, 16)), ("conca ", (28, 30, 32))):
+            P[nome + l] = [te.matrix_world @ viva.data.vertices[i].co for i in I[list(righe)][:, ::12].ravel()]
+        h_ = ob["sopracciglio_" + l]
+        co = np.array([x.position for x in list(h_.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.points)[::97]])
+        P["sopracciglio " + l] = [h_.matrix_world @ Vector(x) for x in co]
+    for nome, X in P.items():
+        c = []
+        for x in X:
+            u = world_to_camera_view(sc, cam, x)
+            i, j = int(u.x * w), int(u.y * h)
+            if 2 < i < w - 3 and 2 < j < h - 3:
+                c.append(A[j - 2:j + 3, i - 2:i + 3].reshape(-1, 3).mean(0))
+        if c:
+            c = np.array(c)
+            # dell'orecchio conta il punto piu' acceso, del resto la tinta tipica
+            c = c[np.argsort(c.max(1))[int(len(c) * 0.95)]] if nome[:4] in ("orlo", "conc") else np.median(c, 0)
+            print(f"  {nome:16} {'%3d %3d %3d' % tuple(c * 255)}   V {100 * c.max():.0f}  S {100 * (1 - c.min() / c.max()):.0f}", flush=True)
+
+
 def stacca(oggetti):
     import bpy
     for o in oggetti:
@@ -95,9 +145,12 @@ def main(arg):
     import espressioni
     import pelle
 
+    cliente = "cliente" in arg
+    if cliente:
+        arg = arg + ["ricci"] + [k + n for k in ("f_", "t_") for n in CLIENTE]
     finale, tempi, argilla = "finale" in arg, "tempi" in arg, "argilla" in arg
     viste = [a for a in arg if a in VISTE] or (list(("controluce", "ombra", "con_ricci") + FOGLIO if "ricci" in arg else CONSEGNA) if finale else [] if tempi or any(m in arg for m in MANI) else ["fronte"])
-    w, spp = int(opz.get("w", 1400 if finale else 600)), int(opz.get("spp", 160 if finale else 40))
+    w, spp = int(opz.get("w", 1400 if finale else 800 if cliente else 600)), int(opz.get("spp", 160 if finale or cliente else 40))
     s = float(opz.get("scala", pelle.SCALA))
     sc = reset()
     imposta_render(sc, spp, w, w, blur=False)
@@ -130,9 +183,11 @@ def main(arg):
         if not argilla and not tempi:
             pelle.testa(ob, s, capelli="ricci" in arg)
         print(f"COSTRUZIONE testa {t1 - t0:.1f}s, materiali {time.time() - t1:.1f}s", flush=True)
+        ricci_ob = []
         if "ricci" in arg:
             import ricci
-            for o in ricci.costruisci(ricci.Ricci(ob["testa_dati"])).values():
+            ricci_ob = list(ricci.costruisci(ricci.Ricci(ob["testa_dati"])).values())
+            for o in ricci_ob:
                 o.parent = monta
 
     accesa, luci = None, []
@@ -161,12 +216,20 @@ def main(arg):
         esp = opz.get("esp", esp)
         espressioni.espressione(ob, esp if esp in espressioni.ESPRESSIONI else "neutro", float(opz.get("k", 1)), **({} if chiusi is None else dict(sx=chiusi, dx=chiusi)))
         if "ciglia_sx" in ob:
+            if luce_ != "studio" and "riempi" in opz:
+                pelle.riempi_viso(ob, cam, luce_, ricci_ob, float(opz["riempi"]))
             pelle.luce_occhi(ob, cam)
         return cam
 
     for nome in viste:
-        inquadra(nome)
-        render(sc, ("" if finale and not nome.startswith("e_") else "v_" if finale else "bozza_") + nome + opz.get("suff", ""), opz.get("dove", "render/pelle"))
+        cam = inquadra(nome)
+        render(sc, ("" if finale and not nome.startswith("e_") else "v_" if finale or cliente else "bozza_") + nome + opz.get("suff", ""), opz.get("dove", "render/pelle"))
+        if cliente and nome[2:] in ("neutro", "sorriso", "gioia") and nome[0] == "t":
+            sc.render.resolution_x = sc.render.resolution_y = 1400
+            render(sc, nome[2:], "render/pelle")
+            sc.render.resolution_x = sc.render.resolution_y = w
+        if "misura" in arg:
+            misura(sc, ob, cam, sc.render.filepath)
 
     if tempi:
         # stessa sessione, stessa vista: il primo render di ogni versione prepara i kernel, conta il secondo
@@ -234,6 +297,16 @@ def tavole():
     for i, n in enumerate(FOGLIO):
         im.paste(ap("v_" + n).resize((l, l), Image.LANCZOS), (i % 3 * l, i // 3 * l))
     im.save(f"{CARTELLA}/foglio.jpg", quality=94)
+    from PIL import ImageDraw, ImageFont
+    carattere = ImageFont.truetype("segoeui.ttf", 34)
+    for k, file in (("f_", "espressioni"), ("t_", "espressioni_trequarti")):
+        im = Image.new("RGB", (l * 4, (l + 70) * 2), "#f3efe9")
+        for i, (n, titolo) in enumerate(CLIENTE.items()):
+            # quattro sopra e tre sotto, centrate
+            x, y = (i * l, 0) if i < 4 else ((i - 4) * l + l // 2, l + 70)
+            im.paste(ap("v_" + k + n).resize((l, l), Image.LANCZOS), (x, y))
+            ImageDraw.Draw(im).text((x + l // 2, y + l + 32), titolo, "#3a2c24", carattere, "mm")
+        im.save(f"{CARTELLA}/{file}.jpg", quality=94)
     im = Image.new("RGB", (2000, 1000))
     for i, n in enumerate(MANI):
         im.paste(ap("v_mano_" + n).resize((1000, 1000), Image.LANCZOS), (i * 1000, 0))

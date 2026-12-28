@@ -275,3 +275,66 @@ Controllo interno sui quattro ritocchi, valori misurati dal modellatore.
 **Difetti accettati per le bozze**: ciuffi sotto i lobi ancora un po' separati, soprattutto a destra; il lato destro del concept resta più pieno.
 **Prossimo passo sui ricci**: dinamica e prova di un'oscillazione completa, dopo lo stop 2.
 
+## 14. Espressioni, giro 2 (28/12/2026)
+Lettura cieca fatta fare dal modellatore a un agente senza etichette. **Manca ancora la revisione indipendente**: si fa sul foglio con pelle e ricci.
+| Espressione | Lettura | Intensità (1-10) |
+|---|---|---|
+| Gioia | gioia, entusiasmo | 8 |
+| Sorriso | contento, «il più naturale» | 6 |
+| Curiosità | meraviglia | 6 |
+| Delusione | tristezza | 6 |
+| Sforzo | broncio, oppure trattiene il fiato | 5 |
+| Concentrazione | furbetto, sta pensando | 4 |
+| Neutro | sereno | 3 |
+
+**Età letta**: 6-8 anni sulla testa calva; da rileggere con i ricci.
+**Accettato**: apertura dell'occhio nel neutro al 18,2% invece di 18,5%. Per salire servirebbe un'iride più grande, cioè riaprire la forma bloccata.
+**Aperti**: sforzo ambiguo senza il corpo, denti della gioia ancora un po' da dentiera, angoli della bocca a punta.
+
+## 15. Corpo, giro 3: forma chiusa (28/12/2026)
+Controllo interno sulle immagini, con i valori misurati dal modellatore. Le correzioni erano quelle chieste dal revisore del giro 2.
+| Voce | Risultato |
+|---|---|
+| Polso, palmo, ginocchio, stinco | fra 0,94 e 1,07 del concept |
+| Avambraccio di profilo | 0,94 del concept (6,9% contro 7,5% chiesto) |
+| Spalle | più alte del 2,8% (chiesto 2-2,5%) |
+| Presa | palmo a contatto, dita entro 0,9 mm dalla corda |
+| Spinta | busto a 45 gradi, ginocchia a 13-18 gradi |
+| Raccolte | stinchi a 46 gradi, busto avanti di 19 gradi |
+| Verifica geometrica | 26 casi su 28; nei 2 restanti una faccia rovesciata di circa 1 cm accanto al collo |
+
+**Accettato**: piega netta all'ascella e faccia rovesciata, se felpa e scollo le coprono (da verificare sui vestiti); ginocchio che si gonfia fino al 21% quando è piegato.
+**Aperto**: da seduto, di profilo, la corda copre il bordo dell'orecchio e parte della guancia. Si risolve con la camera.
+
+## 16. Pelle e occhi: ritocchi e prova nel parco (28/12/2026)
+Valori misurati dal modellatore; immagini riguardate a piena risoluzione da chi coordina.
+| Voce | Obiettivo | Risultato |
+|---|---|---|
+| Iride nel parco in ombra, senza riempimento | V almeno 25 | V24-26 |
+| Iride nel parco, con riempimento | viva | V32-46 |
+| Guancia in ombra | V62-65 | V63-65 |
+| Guancia in oro | circa 180,110,75 con S fino a 65 | 191,107,73 con S62-63 |
+| Orecchio in oro | V fino a 75 | **non raggiunto**: conca V73-79, orlo V80-87 |
+
+**Causa dell'iride spenta**: la cornea bloccava la luce del cielo.
+**Deciso**: l'iride resta com'è. In studio è più chiara e aranciata di quella approvata, ma nelle luci del film è giusta.
+**Aperti**: orecchio ancora un po' acceso, lentiggini che da lontano sembrano puntini, segno sottile oltre gli angoli della bocca nella gioia (geometria).
+**Tempi nel parco**: circa 11 s a fotogramma con la GPU a 60 W, 40 s quando scende a 32 W; VRAM 1,95 GB, senza corpo, vestiti e mosso.
+
+## 17. Espressioni con pelle e ricci: approvate con ritocchi (28/12/2026)
+Revisore nuovo, solo immagini; lettura cieca prima di vedere etichette e concept.
+| Espressione | Lettura cieca | Leggibilità | Naturalezza | Concept |
+|---|---|---|---|---|
+| Neutro | speranza, sorriso timido | 4 | 4 | 4 |
+| Curiosità | meraviglia, stupore | 5 | 4 | 5 |
+| Sforzo | scetticismo di fronte, determinazione a tre quarti | 3 | 3 | 2 |
+| Delusione | tristezza | 5 | 4 | 4 |
+| Concentrazione | furbetto, **non riconosciuta** | 2 | 4 | 2 |
+| Sorriso | contentezza affettuosa | 5 | 5 | 4 |
+| Gioia | allegria, gioia entusiasta | 4 | 3 | 3 |
+
+**Complessivi**: fascino 4, sguardo 4, bocca e denti 3, continuità 5, età 4 (letta 5, la gioia sale a 6-7 per i denti), resa nel parco 4 (viste solo delusione e sorriso), effetto inquietante 4.
+**Prima delle bozze**: sopracciglia dello sforzo, sopracciglia e bocca della concentrazione, denti e angoli della bocca della gioia.
+**Differenza dal concept da dire a Maurizio**: nello sforzo il concept digrigna i denti, il modello stringe le labbra e gonfia le guance. Il revisore le terrebbe.
+**Prima di animare**: escursione delle code delle sopracciglia, chiusura degli occhi, passaggio da delusione a idea nella scena 4, bordi biancastri su alcuni ricci in studio.
+
