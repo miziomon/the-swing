@@ -182,3 +182,18 @@ Non ancora rivisto da un agente indipendente: prima vanno corretti i difetti gi�
 - Da rifinire: pieghe ad anello sulle dita, gomito che si gonfia, suola alta, lacci sospesi, risvolto del calzino.
 - Da verificare: passaggi intermedi fra le pose.
 
+## 9. Ricci, primo giro (28/12/2026)
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Silhouette | 3 | Lati, orecchie, nuca, retro | 3 |
+| Morbidezza e volume | 3 | Materiale e colore | 4 |
+| Leggibilità dei riccioli | 3 | Controluce | 4 |
+| Varietà | 3 | Tenuta in movimento | 3 |
+| Attaccatura e radici | **2** | Coerenza con il concept | 3 |
+| Frangia e ricciolo | 3 | Difetti tecnici | 3 |
+
+**Verdetto**: approvati dopo correzioni. Profilo e retro sono davvero ricci; di fronte si legge un'onda pettinata a bande.
+**Bloccanti**: calotta frontale da rifare, fronte destra e attaccatura, lati più pieni sopra le orecchie.
+**Nello stesso giro**: nuca, ricciolo e punte, ciocche chiare sul retro, fori che lampeggerebbero in movimento.
+**Da fare prima dell'animazione**: un'oscillazione completa animata; tre pose ferme non dicono se le ciocche sfarfallano o si attraversano.
+
