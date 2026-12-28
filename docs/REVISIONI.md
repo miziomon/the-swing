@@ -35,3 +35,96 @@ Le prime tre immagini sono prati, non parchi giochi: aggiunti panchina, steccato
 - **Soffio di vento** nell'inquadratura 4: confermato.
 - Per B sono state generate anche le viste e le espressioni (`leonardo-B-viste`, `leonardo-B-espressioni`).
 
+## 2. Parco 3D, primo giro (28/12/2026)
+| | Composizione | Luce e colore | Materiali | Coerenza | Tecnica |
+|---|---|---|---|---|---|
+| largo_giorno | 4 | 3 | 4 | 4 | 4 |
+| largo_oro | 3 | 4 | 3 | 4 | 3 |
+| laterale_giorno | **2** | 3 | 4 | 3 | 3 |
+| dettaglio_altalena | 4 | 3 | 4 | 4 | 4 |
+
+**Verdetto**: pronto dopo le correzioni. I modelli non vanno rifatti.
+
+**Da correggere**
+- Laterale da reimpostare: i montanti (21° per lato) coincidono con l'oscillazione a 22°, perno e trave sono fuori quadro, la testa a riposo cade sullo steccato. Verifica con una sagoma del bambino in tutte le pose.
+- Ombre troppo blu ovunque; le margherite in ombra sembrano azzurre.
+- Oro: piazzola simile a un cumulo di terra, nuvole con contorno da ritaglio, alone del sole troppo largo.
+
+**Rimandabili**: alberi dietro la corda destra nel finale (da rivedere con Leonardo a 40°), nuvola di largo_giorno, panchina tagliata, usura e venatura della seduta.
+
+**Non toccare**: disegno dell'altalena, corde, erba, albero principale, composizione di largo_giorno, atmosfera di largo_oro.
+
+### Dopo il primo giro di correzioni
+- Risolti (controllo interno, non ancora del revisore): ombre blu, piazzola, cielo dorato, margherite, panchina.
+- **Laterale non risolta**: nessuna camera fissa libera testa e busto dai montanti in tutte le pose, e nascondere il cavalletto vicino lascia la trave nel vuoto. Decisione: allargare il cavalletto da 21° a 27-30° per lato e tenerlo tutto visibile, con verifica sulla sagoma a 0°, ±8° e ±22°.
+
+## 3. Testa in argilla, primo giro (28/12/2026)
+| Voce | Voto |
+|---|---|
+| Proporzioni infantili | 3 |
+| Silhouette | 3 |
+| Fascino | 3 |
+| Occhi vivi | 3 |
+| Naso e bocca | 3 |
+| Orecchie | **2** |
+| Palpebre | 3 |
+| Coerenza con il concept | 3 |
+| Effetto inquietante (5 = nessuno) | 4 |
+| Difetti tecnici | 3 |
+
+**Verdetto**: forma da bloccare dopo le correzioni, non da rifare. Di fronte coincide quasi tutta con il concept.
+
+**Obbligatorie prima del blocco** (percentuali sulla larghezza del viso)
+1. Viso piatto di profilo: cornea arretrata almeno del 3%, angolo esterno dell'occhio dal 4% al 10-12%.
+2. Orecchie strette e adulte: altezza da 34% a 31%, sporgenza da 11/13% a 15/17%, più tonde.
+3. Sguardo assonnato: apertura da 16,8% a 17,5%, iride da 16% a 15%.
+4. Bocca incisa su un piano: angoli arretrati del 4-5% invece dell'1%.
+
+**Nello stesso giro**: sopracciglia più basse, raccordo del naso, pulizia della mesh, palpebra arcuata a metà corsa.
+
+### Parco, secondo giro: laterale risolta
+- Cavalletto a 28° per lato dalla verticale (prima 19,4° con la stessa misura; i «21°» del revisore erano presi dal perno). Tutta la struttura è visibile.
+- Sagoma: testa e busto liberi da tutti i montanti a 0°, ±8° e ±22°. Margine minimo 1 cm nella scena 3 a -22°, ampiezza che quella scena non raggiunge.
+- Ultimi ritocchi prima della revisione finale: tinta dei montanti in ombra, camera del dettaglio.
+
+**Tempi**: lo stesso fotogramma richiede 13 s con la GPU a 60 W e oltre 20 s a 33 W. Per 600 fotogrammi, senza Leonardo né motion blur: da 2,2 a 6,7 ore.
+
+## 4. Parco, secondo revisore (28/12/2026)
+| | Composizione | Luce e colore | Materiali | Coerenza | Tecnica |
+|---|---|---|---|---|---|
+| largo_giorno | 4 | 4 | 4 | 4 | 4 |
+| largo_oro | 4 | 3 | 4 | 3 | 3 |
+| laterale_giorno | 4 | 3 | 4 | 3 | 4 |
+| laterale_ritmo | 3 | 3 | 4 | 3 | 4 |
+| dettaglio_altalena | 4 | 4 | 4 | 4 | 4 |
+
+**Verdetto**: `largo_giorno` e `dettaglio_altalena` pronti; le altre tre dopo le correzioni. Nulla da rifare.
+
+**Da correggere**
+- Oro: sole simile a un faretto, controluce debole, particelle che sembrano neve.
+- Laterali: manca l'arco di luce della guida di stile (fresca nei tentativi, più calda quando trova il ritmo).
+- Scena 5b: a -22° gamba e scarpa si confondono con i montanti. Camera da spostare e stringere.
+
+**Rimandate al render finale**: nuvola a sinistra e tinta dei montanti in largo_giorno, varietà del prato, grana della piazzola, usura di seduta e corda, simmetria degli alberi in laterale_ritmo.
+
+## 5. Parco, terzo revisore (28/12/2026)
+| | Composizione | Luce e colore | Materiali | Coerenza | Tecnica |
+|---|---|---|---|---|---|
+| laterale_giorno (3) | 4 | **3** | 4 | 4 | 4 |
+| laterale_ritmo (5b) | 4 | 4 | 4 | 4 | 4 |
+| largo_oro (7) | 4 | 4 | 4 | 4 | 4 |
+
+**Verdetto**: pronto dopo una sola correzione, l'ombra dell'albero nella scena 3, ancora troppo assolata.
+
+**Camera della 5b**: scelto il profilo e confermato dal revisore. Il viso è sempre libero; a -22° la gamba incrocia il montante lontano. L'alternativa a 38° copriva la testa per circa metà del tempo.
+
+**Prima dell'animazione**: prova con la sagoma a ±40° in largo_oro.
+
+**Rimandate al render finale**: stringere la 5b di circa il 10%, dominante ocra uniforme e foschia simile a un lago in largo_oro, scivolo e steccato color salmone nella 5b, fiori più ricchi in primo piano.
+
+### Parco chiuso come ambiente (28/12/2026)
+- Scena 3: ombra della chioma estesa a tutta la zona dell'altalena. Controllo interno positivo, non rivista di nuovo da un revisore.
+- Le cinque immagini approvate sono in `bozze/parco/`.
+
+**Aperto, da risolvere con Leonardo in scena: camera della scena 7.** La sagoma in largo_oro non passa: a -22° le gambe e a -40° anche il busto si confondono con il montante destro. La camera proposta dal modellatore (`render/parco/sagoma_finale_proposta.jpg`) libera la figura, ma la lascia piccola e contro lo steccato. Da provare: camera bassa (circa 0,35 m) e più vicina, così a 40° il bambino si staglia sul cielo sopra lo steccato, con i fiori sfocati in primo piano.
+
