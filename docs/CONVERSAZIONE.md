@@ -17,3 +17,6 @@ Alle 12:39 Maurizio approva il piano: `docs/PIANO.md`.
 
 ## 28/12/2026, 12:49. Scelta dei concept
 > Leonardo, versione B, felpa verde e ricci morbidi. Per il parco giochi va bene la versione 4, ma anche qualcosa di leggermente più moderno. 3 ok tieni
+
+## 29/12/2026, 07:45. Dopo le bozze 3D
+> la direzione mi sembra andare, vorrei che mi preparassi un storyboard più preciso con qualche tavolta in più. quando hai finito mandami via mail sia lo storyboard completo in formato pdf ad anche  le cose che hai scritto qui in chat, (cgiudizio, cose da sistemare, cose ti serve e proposte per passi successivi.

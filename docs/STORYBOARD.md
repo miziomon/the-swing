@@ -1,15 +1,26 @@
-# Storyboard approvato (25 s, 600 fotogrammi a 24 fps)
+# Storyboard (25 s, 600 fotogrammi a 24 fps)
 
-| # | Secondi | Fotogrammi | Inquadratura | Azione | Emozione |
-|---|---|---|---|---|---|
-| 1 | 0-4 | 1-96 | Campo largo, 35 mm, lento avvicinamento | Parco al sole. L'altalena vuota si muove appena nell'aria. Leonardo entra di lato e si ferma | curiosità |
-| 2 | 4-7 | 97-168 | Mezzo primo piano, 50 mm | Guarda l'altalena dal basso in alto, afferra le corde. Stacco: è già seduto, i piedi non toccano terra | attesa |
-| 3 | 7-12 | 169-288 | Laterale fissa, 50 mm | Scalcia tre volte fuori tempo. L'altalena trema, si torce, resta lì | sforzo |
-| 4 | 12-14,5 | 289-348 | Primo piano, 85 mm | Si ferma, guarda in basso, sospira. Un soffio di vento muove i ricci e dondola appena l'altalena. Lui se ne accorge | delusione, poi idea |
-| 5a | 14,5-17 | 349-408 | Dettaglio gambe, 65 mm | Distende le gambe in avanti, le raccoglie indietro: ampiezza 8 gradi | concentrazione |
-| 5b | 17-19,5 | 409-468 | Laterale, 50 mm | Stesso gesto, più sciolto: ampiezza 20 gradi, il corpo si inclina all'indietro | scoperta |
-| 6 | 19,5-22 | 469-528 | Primo piano solidale con l'altalena, 85 mm | Si accorge che sta andando: occhi, poi sorriso | gioia |
-| 7 | 22-25 | 529-600 | Campo largo in controluce, 35 mm | Sale alto (40 gradi) fra luce, petali e polline | libertà |
+**Versione 2, 29/12/2026: 22 tavole**, in `bozze/storyboard-leonardo-altalena.pdf`. Tempi, camere, angoli e testi di ogni tavola stanno in `src/tavole.py` (fonte unica); immagini da `src/storyboard.py`, PDF da `src/storyboard_pdf.py`.
+I tempi delle scene sono quelli approvati il 28/12. In attesa del sì di Maurizio: le voci «da confermare» del PDF.
+
+| # | Secondi | Fotogrammi | Tavole | Camera |
+|---|---|---|---|---|
+| 1 | 0-4 | 1-96 | 1A 1B 1C | 35 mm, avanzamento di circa 1 m |
+| 2 | 4-7 | 97-168 | 2A 2B 2C | 60, 100 e 50 mm, tre stacchi |
+| 3 | 7-12 | 169-288 | 3A 3B 3C 3D | 72 mm laterale |
+| 4 | 12-14,5 | 289-348 | 4A 4B 4C | 85 mm sul viso |
+| 5a | 14,5-17 | 349-408 | 5A 5B | 64 mm laterale, gambe |
+| 5b | 17-19,5 | 409-468 | 5C 5D | 50 mm laterale |
+| 6 | 19,5-22 | 469-528 | 6A 6B | 85 mm, segue la testa senza ruotare |
+| 7 | 22-25 | 529-600 | 7A 7B 7C | 51 mm quasi frontale |
+
+## Novità della versione 2
+- **Fase continua**: dal soffio di vento (fotogramma 311) l'oscillazione non perde il tempo. Tutto avanti a 323, 391, 459, 527 e 595, tutto indietro a 357, 425, 493 e 561. Agli stacchi cambia solo l'ampiezza: 3, 8, 17, 28, 40 gradi. Il vento quindi arriva da dietro e spinge avanti.
+- **Scena 6**: la camera solidale con l'altalena non regge. Sta 2,9 m davanti al perno e a 24 gradi indietro finisce sotto terra: segue la testa senza ruotare.
+- **Scena 6, lato**: spostata a -19 gradi (nella bozza era a +19): dall'altro lato lo stacco 5D-6A invertiva la direzione sullo schermo.
+- **Dopo la revisione alla cieca** (sezione 24 di `REVISIONI.md`): nella 3B pedala invece di raccogliere le gambe; gambe sfalsate di profilo in 5B e 5D; 5a inquadrata sotto il collo, con una luce intermedia («primo sole», in `storyboard.prepara`).
+- **Per l'animazione**: le bozze di 5b e 6 in `bozze/` mostrano la posa e il lato di prima, valgono le tavole.
+- **A 40 gradi** il periodo si allunga del 3% (70 fotogrammi invece di 68): spostare di 1-2 fotogrammi gli apici della 7.
 
 ## Perché regge
 - **Fisica**: con corde di 2 m il periodo è di circa 2,8 s (68 fotogrammi). L'altalena non accelera mai per comodità: la crescita passa dagli stacchi, ognuno con un'ampiezza maggiore.

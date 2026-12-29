@@ -431,3 +431,21 @@ La soglia del piano (tutto almeno a 4) **non è raggiunta** su ricci, coerenza, 
 **Attenuato, non risolto**: strisce bianche bruciate sul montante sinistro della 7.
 **Da chiudere prima dell'animazione**: ricci dello stesso castano in tutte le luci, ciocche tubolari e a punta sotto la mascella; incisivi separati; sopracciglia della concentrazione; arancio sul mento nella 7 e nella 6; spigolo sulle spalle; pollici ripiegati accanto alla corda; occhio di profilo nella 3; età (mascella, occhi, collo).
 
+## 24. Storyboard in 22 tavole: lettura alla cieca (29/12/2026)
+Revisore nuovo, solo le immagini in ordine, senza testi. La storia è stata ricostruita bene, vento e idea compresi («piega e stende le gambe insieme al busto e l'altalena parte»).
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Chiarezza della storia | 4 | Continuità | 3 |
+| Chiarezza della svolta | 3 | Arco emotivo | 4 |
+| Composizione | 4 | Difetti evidenti (5 = nessuno) | 3 |
+
+**Da fermare secondo il revisore, corretti dopo il voto (controllo interno, non rivotati)**
+- 3B: gambe raccolte come nel gesto giusto. Ora pedala, una gamba per volta.
+- 5B e 5D: di profilo si vedeva una gamba sola. Ora sono sfalsate.
+- 5A e 5B: il quadro tagliava il viso alla bocca. Ora taglia sotto il collo.
+- Stacco 4C-5A: luce da fredda a calda di colpo. Luce intermedia nella 5a ed ellissi dichiarata.
+- Stacco 5D-6A: direzione invertita. Camera della 6 spostata dal lato delle altre.
+- 7A: felpa color petrolio. Ridotto il pannello freddo, che in quella posa era troppo vicino.
+
+**Ritoccati anche**: 2C (guarda i piedi, prima lo sguardo non aveva bersaglio), 1B e 1C (più curiosità).
+**Restano**: «il vento si vede, ma non che cosa gli insegni» (da verificare nell'anteprima); 2B giudicata superflua (decide Maurizio); albero, scivolo e panchina fuori campo nella 7; schiena dritta nella 3D; sorriso un po' rigido nella 7. Ritmo e sincronia si giudicano solo in movimento.
