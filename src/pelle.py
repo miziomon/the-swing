@@ -529,7 +529,7 @@ def _sopracciglio(ob, t, s, lato, mat):
     k = len(me.points) // nc
     P = np.empty(len(me.points) * 3, np.float32)
     me.attributes["position"].data.foreach_get("vector", P)
-    P = ((P.reshape(nc, k, 3) - [0, 0, leonardo.QUOTA_OCCHI]) * 100)
+    P = leonardo._cm(P.reshape(nc, k, 3))
     arco = curva(leonardo.arco_ciglio(t.p["ciglio_" + lato]), 200)
     q = np.stack([s * P[:, 0, 0], P[:, 0, 2]], 1)
     D = np.linalg.norm(q[:, None] - arco[None], axis=2)
@@ -539,7 +539,7 @@ def _sopracciglio(ob, t, s, lato, mat):
     sposta = 0.12 * (q - arco[i])
     P += np.stack([s * sposta[:, 0], 0 * sposta[:, 0], sposta[:, 1]], 1)[:, None]
     me.attributes["position"].data.foreach_set("vector", leonardo._metri(P).astype(np.float32).ravel())
-    larg = np.interp(f, [0, .10, .35, .7, 1], [.17, .28, .34, .23, .05])
+    larg = np.interp(f, [0, .10, .35, .7, 1], [.17, .28, .34, .23, .05]) * (leonardo.cinque_anni.FOLTO if leonardo.VARIANTE else 1)
     centro = 1 - gradino(D.min(1) / larg, 0.35, 1.15)
     testa_ = gradino(f, 0.0, 0.22)                               # l'attacco verso il naso e' il punto piu' rado
     pieno = np.clip(0.25 + 0.75 * centro, 0, 1) * (0.55 + 0.45 * testa_)

@@ -42,6 +42,10 @@ PAR = dict(
     # sopracciglia: quota
     ciglio_sx=3.70, ciglio_dx=3.50,
 )
+VARIANTE = os.environ.get("LEONARDO", "")      # "cinque" = il Leonardo piu' piccolo di cinque_anni.py; vuoto = questo
+if VARIANTE:
+    import cinque_anni
+    PAR.update(cinque_anni.PAR)
 CHIUSURE = (20, 45, 66, 84, 100)     # piu' fitte verso la fine, dove la palpebra corre di piu'
 POSE = (("spalanca", -1.0), ("spalanca_meta", -0.5), *((str(k), k / 100) for k in CHIUSURE))      # shape key di ogni palpebra
 # posizione di occhi e bocca con cui si scelgono i vertici dei fori: non segue PAR, altrimenti cambierebbe la topologia
@@ -598,7 +602,7 @@ def testa_pronta(**par):
     """Testa con le pose delle shape key, da cache se codice e parametri non sono cambiati (il calcolo dura qualche minuto)."""
     codice = [inspect.getsource(x) for x in (geo, Testa, _specchio, _versore)]
     firma = hashlib.sha1(repr((codice, M, POSE, FORI, NARICE, NARICE_R, PIENO, RAGGIO_ORBITA, sorted({**PAR, **par}.items()))).encode())
-    cartella = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render", ".cache")
+    cartella = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render", ".cache", VARIANTE)
     file = os.path.join(cartella, f"testa_{firma.hexdigest()[:12]}.pkl")
     if os.path.exists(file):
         with open(file, "rb") as h:
@@ -620,7 +624,13 @@ def testa_pronta(**par):
 
 
 def _metri(V):
-    return np.asarray(V) * 0.01 + [0, 0, QUOTA_OCCHI]
+    return (cinque_anni.viso(V) if VARIANTE else np.asarray(V)) * 0.01 + [0, 0, QUOTA_OCCHI]
+
+
+def _cm(P):
+    """L'inverso di `_metri`."""
+    P = (P - [0, 0, QUOTA_OCCHI]) * 100
+    return cinque_anni.viso_inverso(P) if VARIANTE else P
 
 
 def _tinta(ob, C):
@@ -692,6 +702,8 @@ def _occhio(testa, s, mat):
     cornea = bl.mesh("cornea_" + lato_n, Vc * 0.01, Fc, mat["cornea"])
     cornea.parent = bulbo
     bulbo.location = _metri(testa.E[s])
+    if VARIANTE:
+        bulbo.scale = [cinque_anni.INGRANDISCE] * 3
     d = testa.sguardo[s]
     bulbo.rotation_euler = (0, 0, np.arctan2(d[0], -d[1]))
     return bulbo, cornea
@@ -719,6 +731,8 @@ def _mat_cornea():
 
 
 def arco_ciglio(q):
+    if VARIANTE:
+        return cinque_anni.arco_ciglio(q)
     return [(2.05, q + 0.36), (3.2, q + 0.47), (4.6, q + 0.25), (5.9, q - 0.22), (6.9, q - 0.90)]
 
 
@@ -729,7 +743,7 @@ def _sopracciglio(testa, s, mat):
     arco = curva(arco_ciglio(q), 200)
     n, k = 3200, 8
     t = np.clip(rng.beta(1.8, 1.3, n), 0.0, 0.97)            # radi all'attacco: niente bordo squadrato
-    larg = np.interp(t, [0, .10, .35, .7, 1], [.17, .28, .34, .23, .05])
+    larg = np.interp(t, [0, .10, .35, .7, 1], [.17, .28, .34, .23, .05]) * (cinque_anni.FOLTO if VARIANTE else 1)
     d = np.gradient(arco, axis=0)
     d /= np.linalg.norm(d, axis=1, keepdims=True)
     i = (t * 199).astype(int)
@@ -781,6 +795,8 @@ def costruisci(mat=None, **par):
     _tinta(te, C)
     te.shape_key_add(name="Base")
     for nome, V in pose.items():
+        if VARIANTE:
+            V = cinque_anni.sfuma_orbita(t, V)
         te.shape_key_add(name=nome).data.foreach_set("co", _metri(V).astype(np.float32).ravel())
     m = te.modifiers.new("Suddivisione", "SUBSURF")
     m.levels = m.render_levels = 1
@@ -788,7 +804,7 @@ def costruisci(mat=None, **par):
         ob["occhio_" + n], ob["cornea_" + n] = _occhio(t, s, mat)
         ob["sopracciglio_" + n] = _sopracciglio(t, s, mat["ciglia"])
         # il bulbo rientra insieme alla palpebra che si chiude: seguendo le chiavi non serve animarlo a parte
-        dietro = -t.asse[s][2] * 0.01
+        dietro = -t.asse[s][2] * 0.01 * (cinque_anni.INGRANDISCE if VARIANTE else 1)
         for i, x in enumerate(ob["occhio_" + n].location):
             d = ob["occhio_" + n].driver_add("location", i).driver
             for nome, c in (("a", CHIUSURE[-2]), ("b", CHIUSURE[-1])):

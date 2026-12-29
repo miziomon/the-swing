@@ -323,7 +323,7 @@ def chiavi_pronte(t):
     """Come chiavi(), da cache se testa e codice sono gli stessi."""
     codice = [inspect.getsource(x) for x in (_lembi, _maniglie, _cotangenti, _distendi, _mela, sorrisi, aggrotta, palpebra_ride, campi, _scorri, chiavi)]
     firma = hashlib.sha1(repr((codice, APRE)).encode() + t.V.tobytes()).hexdigest()[:12]
-    cartella = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render", ".cache")
+    cartella = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render", ".cache", leonardo.VARIANTE)
     file = os.path.join(cartella, f"espressioni_{firma}.pkl")
     if os.path.exists(file):
         with open(file, "rb") as h:
@@ -436,7 +436,7 @@ def _aggancia_peli(ob, t, K):
         h = ob["sopracciglio_" + l]
         P = np.empty(len(h.data.points) * 3, np.float32)
         h.data.attributes["position"].data.foreach_get("vector", P)
-        P = (P.reshape(-1, 3) - [0, 0, leonardo.QUOTA_OCCHI]) * 100
+        P = leonardo._cm(P.reshape(-1, 3))
         vicini = np.array([[(j, dist) for _, j, dist in pelle.find_n(p, 8)] for p in P])
         i, w = vicini[..., 0].astype(int), 1 / (vicini[..., 1] ** 2 + 1e-4)
         w /= w.sum(1, keepdims=True)
