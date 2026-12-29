@@ -1,5 +1,7 @@
 # Storyboard (25 s, 600 fotogrammi a 24 fps)
 
+**Versione 3, 29/12/2026**: le stesse 22 tavole in `bozze/storyboard-v3-leonardo-altalena.pdf`, con le sette differenze affiancate allo storyboard approvato il 28 dicembre, le sei correzioni, le prove di sorriso e una pagina che mostra dove si vede lo sforzo. Le differenze aspettano il sì o il no di Maurizio. Il movimento si vede in `bozze/animatic-leonardo-altalena.mp4`.
+
 **Versione 2, 29/12/2026: 22 tavole**, in `bozze/storyboard-leonardo-altalena.pdf`. Tempi, camere, angoli e testi di ogni tavola stanno in `src/tavole.py` (fonte unica); immagini da `src/storyboard.py`, PDF da `src/storyboard_pdf.py`.
 I tempi delle scene sono quelli approvati il 28/12. In attesa del sì di Maurizio: le voci «da confermare» del PDF.
 

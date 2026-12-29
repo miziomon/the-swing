@@ -4,7 +4,16 @@ Corto animato muto generato da codice con Blender 5.2 (Cycles). Leonardo ha cinq
 
 ![Il volo](bozze/scena-7-volo.png)
 
-**Stato (29/12/2026)**: bozze 3D e storyboard in 22 tavole consegnati, direzione approvata. In corso: prove di stile, un Leonardo più piccolo, storyboard con le differenze a confronto, animatic. Animazione e render finale non sono cominciati.
+**Stato (29/12/2026)**: pronte le prove di stile, il Leonardo di cinque anni, il sorriso, lo storyboard con le differenze a confronto e l'animatic. Si aspettano le scelte di Maurizio. Animazione e render finale non sono cominciati.
+
+| Da guardare | File |
+|---|---|
+| I tre stili a confronto | [`bozze/confronto-stili.jpg`](bozze/confronto-stili.jpg) |
+| Leonardo di oggi e a cinque anni | [`bozze/confronto-leonardo.jpg`](bozze/confronto-leonardo.jpg) |
+| Storyboard, versione 3 | [`bozze/storyboard-v3-leonardo-altalena.pdf`](bozze/storyboard-v3-leonardo-altalena.pdf) |
+| Animatic, senza audio | [`bozze/animatic-leonardo-altalena.mp4`](bozze/animatic-leonardo-altalena.mp4) |
+| Tutte le prove | [`bozze/prove/`](bozze/prove/) |
+| 25 secondi o di più? | [`docs/DURATA.md`](docs/DURATA.md) |
 
 ## Il prompt iniziale
 Parole di Maurizio, 28/12/2026, riportate alla lettera. Tutta la conversazione è in [`docs/CONVERSAZIONE.md`](docs/CONVERSAZIONE.md), il piano approvato in [`docs/PIANO.md`](docs/PIANO.md).
@@ -25,6 +34,10 @@ Parole di Maurizio, 28/12/2026, riportate alla lettera. Tutta la conversazione �
 | 29/12 | La direzione va bene, serve uno storyboard più preciso | Maurizio |
 | 29/12 | Prove di stile (alla *Flow* e pittorico) e un Leonardo più vicino ai cinque anni, senza toccare quello di oggi | Maurizio |
 | 29/12 | Sforzo a labbra strette: decisione rimandata | Maurizio |
+| 29/12 | Il sorriso a denti scoperti e bocca semiaperta piace: altre prove, verso la risata | Maurizio |
+| 29/12 | Le prove cambiano una cosa per volta: gli stili sul Leonardo di oggi, i cinque anni nello stile di oggi | Claude |
+| 29/12 | Durata: consigliati 31-33 secondi. Il primo parere, 45-50, è cambiato dopo la lettura alla cieca dell'animatic | Claude |
+| Aperte | Stile, quale Leonardo, quale sorriso, le sette differenze dello storyboard, la durata | Maurizio |
 
 Ogni passo ha avuto un revisore indipendente che vedeva solo le immagini. Voti e difetti, anche quelli rimasti aperti, sono in [`docs/REVISIONI.md`](docs/REVISIONI.md).
 
@@ -46,9 +59,16 @@ bash src/gpu.sh src/bozze.py -- NOME       # una bozza da zero (nomi in testa a 
 bash src/gpu.sh src/bozze.py -- tempi NOME # secondi a 64 e 128 campioni
 bash src/tavole.sh [w=960 spp=32 dove=render/storyboard/prova] [1A 2B ...]   # tavole dello storyboard; testi e tempi in src/tavole.py
 .venv/Scripts/python.exe src/storyboard_pdf.py   # PDF dello storyboard
+blender -b --factory-startup -P src/animatic.py -- 1 3 4 5a 5b 6 7   # pose dell'animatic; riprendi=1 salta quelle fatte
+.venv/Scripts/python.exe src/animatic_video.py   # monta l'animatic
+.venv/Scripts/python.exe src/confronto.py        # fogli di confronto degli stili e dei due Leonardo
 bash src/gpu.sh src/lookdev_PARTE.py ...   # prove di una parte: testa, corpo, ricci, pelle, vestiti, parco, camere
 python src/concept.py [nome ...]          # concept 2D mancanti, circa 0,10 $ l'uno
 ```
+Le prove si accendono con due variabili davanti a qualsiasi comando di Blender: `LEONARDO=cinque` per la variante più piccola, `DENTI=latte` per i denti nuovi e le espressioni `scoperta`, `felice`, `risata`. Senza, tutto resta com'era. I due stili hanno uno script ciascuno: `src/stile_flow.py` e `src/stile_pittorico.py` con `src/finitura_pittorica.py`. Dettagli e limiti in `docs/STILE-FLOW.md`, `docs/STILE-PITTORICO.md`, `docs/CINQUE-ANNI.md`, `docs/SORRISO.md`.
+
+**Da risolvere prima dei render lunghi**: la scena 7 esce a caso in due versioni un po' diverse da un avvio all'altro di Blender, soprattutto sui bordi illuminati dei pali. La causa non è stata trovata; con fotogrammi resi in più avvii darebbe uno sfarfallio.
+
 `.venv` (Python 3.12: numpy, scipy, opencv, scikit-image, pillow) serve per la finitura: il Python di Blender ha solo numpy.
 
 ## Cartelle
