@@ -1,7 +1,7 @@
 """Prova di stile «disegnato»: monta una tavola come lo storyboard, ne ricava le passate e le ridipinge finitura_pittorica.py.
 
     GPU_LOCK=C:/.../render/.gpu blender -b --factory-startup -P src/stile_pittorico.py -- [w=1600 spp=48 dove=bozze/prove/pittorico] 1C 4B 5D 6B 7C
-    ... -- movimento w=960 [vento=0.3]     12 fotogrammi attorno alla 5D, in render/pittorico/mov_NN.png
+    ... -- movimento w=960 [vento=0.3 quanti=12]     12 fotogrammi attorno alla 5D, in render/pittorico/mov_NN.png
     con solo=1 si ferma alle passate, che poi finitura_pittorica.py ridipinge senza Blender
 
 Due render: `colore` (la luce di oggi, senza sfocatura e senza riflessi) e `guida` (un campione, bordi netti, risoluzione doppia), con
@@ -27,6 +27,7 @@ CLASSI = {
     "metallo": ("corallo", "acciaio", "zinco"), "sabbia": ("anticaduta", "sass"), "terreno": ("terreno",), "erba": ("erba", "steli"),
     "foglie": ("foglie",), "tronco": ("corteccia",), "fiori": ("petal", "bottone"), "granelli": ("polline",),
 }
+PIANTE = [list(CLASSI).index(k) for k in ("erba", "foglie", "fiori")]
 NOMI = {"7C": "scena-7-volo"}
 LAVORO = "render/pittorico"
 _ricci = []                                              # l'ultima chioma costruita: bozze.monta non la restituisce
@@ -67,6 +68,8 @@ def segna():
             if nome == "ancora":
                 a = N.new("ShaderNodeAttribute")
                 a.attribute_name = "ancora"
+                if classe(m.name) in PIANTE:             # erba, chiome e fiori sono istanze: con il vento la pennellata segue il suo ciuffo
+                    a.attribute_type, a.attribute_name = "INSTANCER", "tinta"
                 L.new(a.outputs["Vector"], o.inputs["Color"])
             else:
                 c, a = N.new("ShaderNodeCombineColor"), N.new("ShaderNodeAttribute")
@@ -140,7 +143,8 @@ def passate(nome, w, spp, scala=2):
     M = np.array(cam.matrix_world.inverted())
     W = np.array(cam.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=w, y=h)) @ M
     np.savez(base + ".npz", vista=M, proietta=W, ciocche=ciocche(), occhi=occhi(), classi=list(CLASSI), esposizione=sc.view_settings.exposure,
-             **{k: v.astype(np.float32 if k in ("posto", "z") else np.float16) for k, v in {**C, **G}.items()})
+             vento=bpy.data.node_groups["Semina"].nodes["Vento"].outputs[0].default_value,
+             **{k: v.astype(np.float32 if k in ("posto", "z", "ancora") else np.float16) for k, v in {**C, **G}.items()})
     print(f"PASSATE {nome} colore {t1:.1f}s guida {t2:.1f}s", flush=True)
     return base + ".npz"
 
@@ -202,7 +206,7 @@ def finisci(*coppie):
     subprocess.run([f"{bozze.ROOT}/.venv/Scripts/python.exe", f"{bozze.ROOT}/src/finitura_pittorica.py", *coppie], check=True)
 
 
-def movimento(w, spp, vento):
+def movimento(w, spp, vento, quanti):
     """Dodici fotogrammi della 5D fino al punto piu' avanti, con angolo e fase del film: passate in LAVORO/mov_NN.npz."""
     import bpy
     import lookdev_vestiti
@@ -212,8 +216,8 @@ def movimento(w, spp, vento):
     sc, cam, ob, te, alt, s, c = monta("5D", {"w": w, "spp": spp})
     natura.vento(vento)
     chioma = [bpy.data.objects[n] for n in ("ricci", "ricci_corti")]
-    coppie = []
-    for i, f in enumerate(range(448, 460)):
+    coppie, nome = [], "mov_vento" if vento else "mov"
+    for i, f in enumerate(range(460 - quanti, 460)):
         t = time.time()
         sc.frame_set(f)
         fase = 1 - math.cos(2 * math.pi * (f - 357) / tavole.T)
@@ -222,8 +226,16 @@ def movimento(w, spp, vento):
         lookdev_vestiti.riflesso(te, cam)
         pelle.riempi_viso(te, cam, c["luce"], [*chioma, *(o for o in ob.values() if isinstance(o, bpy.types.Object) and o.type in ("MESH", "CURVES"))])
         print(f"f {f} fase {fase:.2f} altalena {math.degrees(alt['perno'].rotation_euler.x):+.1f} previsto {tavole.angolo(f):+.1f}, posa {time.time() - t:.1f}s", flush=True)
-        coppie += [passate(f"mov{'_vento' if vento else ''}_{i:02d}", w, spp), f"{bozze.ROOT}/{LAVORO}/mov{'_vento' if vento else ''}_{i:02d}.png"]
+        coppie += [passate(f"{nome}_{i:02d}", w, spp), f"{bozze.ROOT}/{LAVORO}/{nome}_{i:02d}.png"]
     return coppie
+
+
+def filmato(quadri, uscita, giri=6):
+    """Andata e ritorno a 24 fps: all'apice l'altalena torna davvero sui suoi passi, quindi il giro e' credibile."""
+    lista = os.path.splitext(quadri[0])[0] + "_lista.txt"
+    with open(lista, "w") as f:
+        f.writelines(f"file '{os.path.basename(q)}'\nduration {1 / 24:.6f}\n" for q in (quadri + quadri[-2:0:-1]) * giri)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-i", lista, "-r", "24", "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", uscita], check=True)
 
 
 def main(arg):
@@ -233,8 +245,11 @@ def main(arg):
     w, spp = int(opz.get("w", 1600)), int(opz.get("spp", 48))
     storyboard.prepara()
     if "movimento" in nomi:
-        coppie = movimento(w, spp, float(opz.get("vento", 0)))
-        return "solo" in opz or finisci(*coppie)
+        coppie = movimento(w, spp, float(opz.get("vento", 0)), int(opz.get("quanti", 12)))
+        if "solo" not in opz:
+            finisci(*coppie)
+            filmato(coppie[1::2], os.path.join(bozze.ROOT, dove, "movimento.mp4"))
+        return
     for n in nomi:
         monta(n, {"w": w, "spp": spp})
         f = passate(n, w, spp)
