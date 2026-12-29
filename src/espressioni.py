@@ -26,6 +26,7 @@ from geo import *
 LATI = (("sx", 1), ("dx", -1))
 APRE = 1.25            # cm fra le labbra con `apertura` a 1
 CARDINE = np.array([0.0, 1.0, -2.5])      # la mandibola ruota attorno all'asse x che passa di qui
+LATTE = os.environ.get("DENTI") == "latte"      # denti da latte e le tre gioie di sorriso.py; senza, tutto resta com'era
 
 
 # --- campi di spostamento ---------------------------------------------------------------------------
@@ -496,6 +497,9 @@ def prepara(ob, mat=None):
     import bl
     t, te = ob["testa_dati"], ob["testa"]
     K = chiavi_pronte(t)
+    if LATTE:
+        import sorriso
+        K = {**K, **sorriso.chiavi_pronte(t)}
     for nome, D in K.items():
         k = te.shape_key_add(name=nome)
         k.data.foreach_set("co", leonardo._metri(t.V + D).astype(np.float32).ravel())
@@ -515,7 +519,17 @@ def prepara(ob, mat=None):
     rosa = mat.get("gengiva") or bl.principled("Gengiva", "#8f5d55", Roughness=0.5)
     r = lambda V: V - CARDINE
     ang = APRE / 10.0
-    for nome, V, F, mobile in denti_e_lingua(t):
+    for nome, V, F, ombra, spostati in sorriso.pezzi(t) if LATTE else ():
+        o = ob[nome] = bl.mesh(nome, leonardo._metri(V), F, smalto if "denti" in nome else rosa)
+        o.parent = te
+        o.data.attributes.new("ombra", "FLOAT", "POINT").data.foreach_set("value", ombra.astype(np.float32))
+        o.shape_key_add(name="Base")
+        for chiave, G in spostati.items():
+            k = o.shape_key_add(name=chiave)
+            k.slider_max = 1.5
+            k.data.foreach_set("co", leonardo._metri(G).astype(np.float32).ravel())
+            _pilota(k, 0, te.data.shape_keys, chiave)
+    for nome, V, F, mobile in () if LATTE else denti_e_lingua(t):
         o = ob[nome] = bl.mesh(nome, leonardo._metri(V), F, smalto if "denti" in nome else rosa)
         o.parent = te
         if mobile:
@@ -573,6 +587,23 @@ ESPRESSIONI = {
 }
 # gli occhi arrivano prima della bocca: tratto del passaggio in cui ogni gruppo compie la sua corsa
 TEMPI = {"sorriso": dict(occhi=(0.0, 0.7), bocca=(0.25, 1.0)), "gioia": dict(occhi=(0.0, 0.75), bocca=(0.2, 1.0))}
+if LATTE:                  # le bocche stanno in sorriso.py
+    ESPRESSIONI |= {
+        # capisce: occhi grandi ma con la palpebra di sotto gia' tirata su, altrimenti sarebbe spavento
+        "scoperta": dict(
+            chiusura=(-0.36, -0.28), sguardo=(2, 5), ciglio_dentro=(0.75, 0.55), ciglio_centro=(1.35, 1.05), ciglio_fuori=(1.15, 0.85),
+            palpebra_ride=(0.42, 0.46), apertura=0.38, bocca_scoperta=(1.0, 0.92)),
+        # la guancia sinistra tira piu' della destra
+        "felice": dict(
+            chiusura=(-0.16, -0.12), sguardo=(0, 2), palpebra_dentro=(-0.15, -0.35), palpebra_fuori=(-0.1, -0.3), ciglio_dentro=(0.30, 0.12), ciglio_centro=(1.00, 0.72), ciglio_fuori=(1.15, 0.85),
+            palpebra_luna=(0.72, 0.78), apertura=0.16, bocca_felice=(1.0, 0.90), angolo_alto=(0.18, 0.0)),
+        "risata": dict(
+            chiusura=(-0.10, -0.08), sguardo=(0, 0), palpebra_dentro=(-0.85, -0.95), palpebra_fuori=(-0.60, -0.75), palpebra_luna=(1.12, 1.05), ciglio_dentro=(0.32, 0.22), ciglio_centro=(1.00, 0.85), ciglio_fuori=(0.95, 0.80),
+            apertura=0.95, bocca_risata=(1.0, 0.95)),
+    }
+    TEMPI |= {"scoperta": dict(occhi=(0.0, 0.65), bocca=(0.25, 1.0)), "felice": dict(occhi=(0.0, 0.75), bocca=(0.2, 1.0)), "risata": dict(occhi=(0.0, 0.8), bocca=(0.1, 1.0))}
+# gradi della testa che accompagnano l'espressione: X (negativo = mento su) e Y (inclina verso una spalla). Li applica la scena
+TESTA = {"scoperta": (-3, 0), "felice": (-2, 4), "risata": (-6, -4)}
 DELLA_BOCCA = ("angolo", "labbra", "bocca", "denti", "apertura", "mento")
 UNICHE = ("corruga", "bocca_lato", "bocca_o", "apertura", "denti", "mento_su", "labbra_strette", "labbra_avanti")
 
