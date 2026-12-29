@@ -575,10 +575,8 @@ def _sopracciglio(ob, t, s, lato, mat):
 
 def _denti():
     m, N, b, _ = _materiale("Smalto")
-    # avorio appena diverso da un dente all'altro, piu' scuro verso il fondo: bianchi e uguali sembrano una dentiera
-    x = N.m("ABSOLUTE", N.xyz(N.nodo("ShaderNodeTexCoord").outputs["Object"])[0])
-    col = N.mix(N.nodo("ShaderNodeNewGeometry").outputs["Random Per Island"], "#e6cba9", "#eed8b9")
-    N.metti(b.inputs["Base Color"], N.mix(N.mappa(x, 0.009, 0.034, 0, 0.7), col, "#8f6a4c"))
+    # un solo bianco caldo: i laterali scuriscono gia' per l'ombra delle guance, tinti sembrano grigi o gialli
+    N.metti(b.inputs["Base Color"], "#fbead2")
     for k, v in {"Roughness": 0.28, "Subsurface Weight": 0.5, "Subsurface Scale": 0.0005, "Subsurface Radius": (1.0, 0.75, 0.5),
                  "Coat Weight": 0.35, "Coat Roughness": 0.08}.items():
         b.inputs[k].default_value = v

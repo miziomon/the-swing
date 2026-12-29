@@ -73,6 +73,15 @@ def stacca(ob, materiale):
     return (set(bpy.data.objects) - prima).pop()
 
 
+def ritocco_oro(sc, alt):
+    """Filo di luce radente sul fianco dell'altalena, e corallo che nel controluce virerebbe al rosso."""
+    # il corallo lo prende senza la componente X, che sbianca le facce di piastra e staffe
+    corallo = [alt["trave"], stacca(alt["dx"], "Corallo")]
+    ritocco(sc, [alt["sx"], alt["dx"], *alt["mobili"]], (-0.22, 0.93, 0.30), 11.0, "#ffcc7c", 2, True)
+    ritocco(sc, corallo, (0.0, 0.93, 0.30), 11.0, "#ffcc7c", 2, True)
+    ritocco(sc, corallo, (-3.0, -7.15, 2.0), 1.05, "#ffeae0", 40)
+
+
 def main():
     a = argomenti()
     luce, pos, mira, focale, fstop, fuoco, licenze = VISTE[a.vista]
@@ -99,12 +108,7 @@ def main():
         # in ombra il cavalletto vicino prende il rimbalzo verde del prato e sembrerebbe un altro legno
         ritocco(sc, [alt["sx"]], (-10, 0.7, 1.7), 0.17, "#ff8a4a", 60)
     if luce == "oro":
-        # filo di luce radente sul fianco dell'altalena, e corallo che nel controluce virerebbe al rosso
-        # il corallo lo prende senza la componente X, che sbianca le facce di piastra e staffe
-        corallo = [alt["trave"], stacca(alt["dx"], "Corallo")]
-        ritocco(sc, [alt["sx"], alt["dx"], *alt["mobili"]], (-0.22, 0.93, 0.30), 11.0, "#ffcc7c", 2, True)
-        ritocco(sc, corallo, (0.0, 0.93, 0.30), 11.0, "#ffcc7c", 2, True)
-        ritocco(sc, corallo, (-3.0, -7.15, 2.0), 1.05, "#ffeae0", 40)
+        ritocco_oro(sc, alt)
     if a.argilla:
         bpy.context.view_layer.material_override = bl.principled("Argilla", "#b8b2a8", Roughness=0.8)
     bl.camera(sc, pos, mira, focale, fstop, fuoco).data.clip_end = 5000     # colline e nuvole stanno oltre i 100 m
@@ -120,4 +124,5 @@ def main():
     bl.render(sc, a.nome or a.vista, "render/parco")
 
 
-main()
+if __name__ == "__main__":
+    main()

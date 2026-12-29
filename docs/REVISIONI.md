@@ -374,3 +374,42 @@ Valori misurati dal modellatore; revisione indipendente in corso.
 **Aperti**: due pieghe sottili ai lati del collo in primo piano, pieghe della manica meno marcate del concept.
 **Per il corpo**: da seduto le cosce toccano già l'asse, 2-3 mm in più darebbero spazio alla stoffa; piccoli segni scuri sotto la suola.
 
+## 21. Figura vestita: approvata con ritocchi (29/12/2026)
+Revisore nuovo, solo immagini. A colpo d'occhio: «un bambino riccioluto di 5-6 anni con le orecchie grandi, dolce e un po' malinconico»; va in altalena, «si capisce subito».
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Silhouette | 4 | Gesto sull'altalena | 3,5 |
+| Proporzioni ed età | 4,5 | Peso e contatto | 3,5 |
+| Felpa | 3 | Integrazione nella luce | 4 |
+| Pantaloncini | 3,5 | Coerenza con il concept | 4 |
+| Scarpe e calzini | 3,5 | Fascino | 4 |
+| Vestiti nelle pose | 3 | Effetto inquietante (5 = nessuno) | 3,5 |
+| Mani e presa | 4,5 | Difetti tecnici (5 = nessuno) | 3,5 |
+
+**In correzione prima delle bozze**: busto della felpa troppo liscio e rigido, riflessi su occhio e bocca nei profili in studio, gesto e colore della felpa nella 5b, scollo, cavallo dei pantaloncini.
+**Prima dell'animazione** (riguardano `corpo.py`): punta bianca delle scarpe da ridurre del 25-30% con la riga blu tutto intorno, piega scura dietro il ginocchio a gambe raccolte.
+**Facoltativi**: ginocchia più arrossate, fessura fra gli incisivi visibile, spigolo nella cucitura della spalla.
+
+## 22. Bozze: si possono mostrare con ritocchi (29/12/2026)
+Revisore nuovo, immagini con nomi neutri e in ordine casuale. Nessun difetto bloccante. Più forte la scena 6, più debole la 3.
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Silhouette | 4 | Coerenza fra le immagini | 3 |
+| Fascino | 4 | Coerenza con il concept | 4 |
+| Occhi vivi | 4 | Parco e luce | 4 |
+| Pelle non plastica | 3 | Composizione | 3 |
+| Mani e presa | 4 | Effetto inquietante (5 = nessuno) | 4 |
+| Ricci | 4 | Difetti tecnici (5 = nessuno) | 3 |
+| Vestiti | 3 | | |
+
+**Lettura alla cieca**: delusione 85%, gioia 85%, curiosità 85%, sorriso 90%, sforzo 50% (rabbia 40%), concentrazione 50% (broncio 35%). La scena 3 non si capiva come tentativo.
+
+**Corretto dopo il voto (rivotato nella sezione 23)**
+- Scena 3: inquadratura più stretta, busto in avanti e gambe che scalciano; espressione mista sforzo e delusione.
+- Pelle e felpa troppo scure in 3 e 4, ombre arancio in 5b e 6: luce di riempimento più forte.
+- Vuoti neri nello scollo, sotto la felpa e nei pantaloncini: ora c'è l'interno della stoffa. Pelle fuori dalla felpa 0,0 mm con la testa girata fino a 14 gradi.
+- Scena 7: manica non più gialla, niente polline davanti a viso e mani.
+- Lingua visibile nella «curiosità», seduta senza chiazza bianca, ombra a terra nelle quattro viste.
+
+**Restano, da chiudere prima dell'animazione**: denti della gioia come fascia unica, collo nascosto nella 7 (con il mento più alto si perde il viso), dita sovrapposte nella 5b, foro fra pollice e dita e suole gialle nella 7, punta scura della palpebra nella delusione, più quelli della sezione 21.
+

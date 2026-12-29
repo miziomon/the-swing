@@ -54,6 +54,19 @@ LUCI = {
 }
 
 
+# Camere scelte con Leonardo in posa: le voci della posa (ampiezza, gesto, testa, gambe) sono spiegate in lookdev_camere.metti.
+# scena_5b: 10 gradi dal profilo verso il viso. Di piu' e il montante vicino copre gambe e poi viso; di meno e la corda copre la guancia.
+# Con 22 gradi di altalena la punta della scarpa tocca il montante vicino, con 20 resta staccata.
+# scena_7: quasi di fronte e in controluce, sole dietro i ricci all'apice. Lontana e con focale lunga: da vicino e dal basso si vedono suole,
+# seduta e mento. fuoco: alle fasi 0, 1 e 2, segue il viso. quinte=-25 porta l'albero fuori dal cielo dietro di lui.
+CAMERE = {
+    "scena_5b": dict(luce="ritmo", pos=(-4.43, -0.78, 0.45), mira=(0.0, -0.2, 0.8), focale=50, fstop=1.0, fuoco=4.4, ampiezza=20, gesto=(0.6, 0.6),
+                    licenze=dict(sgombra=True, nebbia=800.0, quinte=-5.0)),
+    "scena_7": dict(luce="oro", pos=(-0.87, -5.67, 0.55), mira=(0.08, -0.4, 0.90), focale=51, fstop=1.4, fuoco=(6.5, 5.65, 4.8), ampiezza=40, gesto=(0.6, 0.4),
+                    testa=(-25, 0, 28), gambe=(8, 25), espressione="gioia", licenze=dict(quinte=-25.0)),
+}
+
+
 # --- terreno ----------------------------------------------------------------
 
 def _ovale(x, y):

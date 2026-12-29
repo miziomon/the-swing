@@ -115,33 +115,35 @@ def sorrisi(t):
     davanti = gradino(-t.V[:, 1], 0.5, 5.0) * sciolto
     f = lambda P: t._volto(P, True)
     out = {}
-    for nome, larga, zc, za, su, giu in (("sorriso", 3.80, -6.14, -4.92, 0.0, 0.0), ("gioia", 4.25, -6.00, -4.58, 0.16, 0.90)):
+    for nome, larga, zc, za, su, giu in (("sorriso", 3.80, -6.14, -4.92, 0.0, 0.0), ("gioia", 4.36, -6.00, -4.58, 0.20, 1.00)):
         u = np.linspace(-1, 1, 15)
         riga = [(L * a, t._bocca_z(L * a), (larga - L) * a, zc + (za - zc) * abs(a) ** 2.2 + 0.05 * a - t._bocca_z(L * a)) for a in u]
         if nome == "gioia":                                      # verso l'angolo la riga smette di salire: niente punta all'insu'
             riga = [(a, b, c, e - 0.17 * gradino(abs(a) / L, 0.70, 1.0)) for a, b, c, e in riga]
-        k = (larga - L) / 1.9
+        k = min((larga - L) / 1.9, 1.0)
         # oltre l'angolo lo spostamento cala piano piano: senza, la pelle si ammucchierebbe a meta' guancia
         riga += [(s * a, b, s * c * k, e * k) for s in (1, -1) for a, b, c, e in ((3.0, -4.1, 0.55, 0.42), (4.6, -3.7, 0.30, 0.35), (6.2, -4.3, 0.22, 0.32), (3.2, -5.65, 1.70, 1.12), (4.5, -5.6, 1.05, 0.70), (5.8, -5.7, 0.55, 0.45), (3.0, -7.1, 0.95, 0.45), (4.8, -7.3, 0.60, 0.28), (6.6, -7.0, 0.25, 0.15))]
         m = np.flatnonzero(davanti > 1e-4)
         w = _maniglie(t, riga)(t.V[m]) * davanti[m, None]
-        q = np.clip(1 - (x / L) ** 2, 0, 1) ** 0.62              # aperta fino all'angolo: nessuna riga chiusa di lato
+        q = np.clip(1 - np.abs(x / L) ** 3, 0, 1) ** 0.85             # alta quasi uguale per due terzi, poi si chiude fino all'angolo
         apre = np.where(sopra, su * np.exp(-np.abs(d) / 0.9), -giu * np.exp(-np.abs(d) / 1.7)) * q
         scorre = np.zeros_like(t.V)
         scorre[m, 0], scorre[m, 2] = w[:, 0], w[:, 1] + apre[m] * davanti[m]
+
+        # la spinta della guancia si ferma prima del bordo della palpebra, che altrimenti mostrerebbe il risvolto
+        lontano = np.min([gradino(np.hypot(x - t.E[s][0], z - t.E[s][2]), 3.0, 4.2) for s in (1, -1)], 0)
 
         def rilievo(P):
             a, b = np.abs(P[:, 0]), P[:, 2]
             Q = np.stack([a, b, 0 * a], 1)
             piega = tubo(Q, [(larga - 0.9, za + 0.95, 0), (larga - 0.1, za + 0.62, 0), (larga + 0.38, za + 0.12, 0), (larga + 0.38, za - 0.45, 0)], [0, 0, 0, 0])
-            r = -(0.10 if nome == "sorriso" else 0.16) * campana(piega, 0.55) * gradino(a, larga - 1.4, larga)
-            r -= (0.17 if nome == "sorriso" else 0.12) * campana(np.hypot(a - larga - 0.12, b - za), 0.55)          # l'angolo si infossa nella guancia
+            r = -(0.10 if nome == "sorriso" else 0.22) * campana(piega, 0.55) * gradino(a, larga - 1.4, larga)
+            r -= (0.17 * campana(np.hypot(a - larga - 0.12, b - za), 0.55) if nome == "sorriso"
+                  else 0.26 * campana(np.hypot(a - larga - 0.30, b - za - 0.10), 0.85))          # l'angolo si infossa nella guancia
+            if nome == "gioia":          # la guancia sale a premere sotto la palpebra
+                return r + 1.45 * k * _mela(a, b) + lontano[np.abs(scorre).max(1) > 1e-5] * (0.35 * _mela(a, b - 0.5) + 0.16 * np.exp(-((a - 4.7) / 1.9) ** 2 - ((b + 2.6) / 0.8) ** 2))
             return r + 1.45 * k * _mela(a, b)          # la guancia raccolta sopra l'angolo
         scorre = _distendi(t, scorre, 25, davanti > 0)
-        if nome == "gioia":                                      # l'angolo finisce tondo; dopo la lisciatura, che lo richiuderebbe a punta
-            u = np.clip((L - np.abs(x)) / 0.28, 0, 1)
-            tondo = 0.17 * np.sqrt(1 - (1 - u) ** 2) * campana(np.abs(x) - L + 0.24, 0.45) * davanti
-            scorre[:, 2] += np.where(sopra, 1, -1) * tondo * np.exp(-np.abs(d) / 0.6)
         D = _scorri(t, scorre, lambda P: rilievo(P) * davanti[np.abs(scorre).max(1) > 1e-5], 0 * t.V, (1, 1, 1, 0.95, 0.85))
         for l, s in LATI:
             out[f"bocca_{nome}_{l}"] = D * gradino(s * x, -1.6, 1.6)[:, None]
@@ -171,6 +173,12 @@ def aggrotta(t, s):
     scorre = np.zeros_like(t.V)
     scorre[m[:, None], [0, 2]] = w(t.V[m]) * peso[m, None]
     scorre = _distendi(t, scorre, 25, peso > 1e-4)
+    # fra sopracciglio e palpebra lo spostamento cala in modo uniforme: dove cala di colpo la pelle si scavalca e fa un taglio
+    I = t.toppe["occhio", s][0]
+    scorre[I[14:]] = 0          # bordo e risvolto della palpebra fermi, altrimenti il risvolto spunta sull'iride
+    x, z = s * t.V[:, 0], t.V[:, 2]
+    cala = (t.V[:, 1] < -3) & (x > 0.9) & (x < 7.6) & (z > -0.6) & (z < q - 0.45 + np.interp(x, *np.transpose(leonardo.arco_ciglio(0))))
+    scorre = _distendi(t, scorre, 900, cala)
 
     def rilievo(P):
         a, b = s * P[:, 0], P[:, 2] - q + 1.0
@@ -332,9 +340,8 @@ def chiavi_pronte(t):
 
 # --- denti e lingua ---------------------------------------------------------------------------------
 # (larghezza, altezza) dal centro verso il fondo, in cm
-SOPRA = ((.96, .84), (.83, .77, .07), (.80, .78), (.86, .73, .04), (.92, .68), (.88, .61))          # il terzo numero alza la punta: bordo non allineato
+SOPRA = (.96, .83, .80, .86, 1.05)          # larghezza dei denti di sopra dal centro: una fascia sola, i solchi appena accennati
 SOTTO = ((.54, .62), (.56, .62), (.60, .62), (.70, .56))
-FESSURA = 0.07         # fra i due incisivi di sopra
 INCASSO = 0.42         # dalla pelle delle labbra alla faccia dei denti
 
 
@@ -347,14 +354,13 @@ def denti_e_lingua(t):
     ys = ys + INCASSO + 0.004 * xs ** 2          # l'arcata curva un po' piu' delle labbra
     arco = np.r_[0, np.cumsum(np.hypot(np.diff(xs), np.diff(ys)))]
     S, FS = sfera_quad(8)
-    # superellissoide: squadrato alla gengiva, dove i denti si toccano, tondo in punta, dove si separano
-    dente = {v: S / (np.abs(S) ** e).sum(1, keepdims=True) ** (1 / e) for v in (1, -1) for e in [2.5 + 5.5 * gradino(v * S[:, 2:], -0.45, 0.45)]}
+    S = S / (np.abs(S) ** 8).sum(1, keepdims=True) ** (1 / 8)      # superellissoide: mattoncino dai bordi tondi
 
     def fila(misure, fessura, taglio, verso, dietro):
-        V, F, u, S = [], [], fessura / 2, dente[verso]
-        for largo, alto, *alza in misure:
+        V, F, u = [], [], fessura / 2
+        for largo, alto in misure:
             c = u + largo / 2
-            u += largo - 0.05                 # appena sovrapposti: fra un dente e l'altro resta un solco, non un vuoto
+            u += largo - 0.08                 # appena sovrapposti: fra un dente e l'altro resta un solco, non un vuoto
             p = np.array([np.interp(c, arco, xs), np.interp(c, arco, ys)])
             q = np.array([np.interp(c + .05, arco, xs), np.interp(c + .05, arco, ys)]) - p
             q /= np.linalg.norm(q)
@@ -364,10 +370,27 @@ def denti_e_lingua(t):
                 b[:, 1] += 0.17 + dietro - 0.05 * S[:, 0] ** 2 * -1
                 a = p[0] + b[:, 0] * q[0]
                 P = np.stack([s * (a - b[:, 1] * q[1]), p[1] + b[:, 0] * q[1] + b[:, 1] * q[0],
-                              taglio + sum(alza) + 0.085 * a ** 2 + verso * alto / 2 + b[:, 2]], 1)      # l'arcata sale verso i lati, come il sorriso, senza gradini
+                              taglio + 0.085 * a ** 2 + verso * alto / 2 + b[:, 2]], 1)      # l'arcata sale verso i lati, come il sorriso, senza gradini
                 F.append((FS if s > 0 else FS[:, ::-1]) + sum(map(len, V)))
                 V.append(P)
         return np.vstack(V), np.vstack(F)
+
+    def fascia(misure, alto, taglio):
+        """I denti di sopra in un pezzo solo: contati uno a uno sembrano una dentiera. Il bordo segue il labbro di sotto della gioia."""
+        fine = sum(misure)
+        c = np.linspace(-fine, fine, 401)
+        x, a = np.sign(c) * np.interp(np.abs(c), arco, xs), np.abs(c)
+        solco = 0.022 * np.exp(-(c / 0.030) ** 2) + sum(0.007 * np.exp(-((a - u) / 0.035) ** 2) for u in np.cumsum(misure)[:-1])
+        th = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+        sez = np.stack([np.cos(th), np.sin(th)], 1)
+        sez /= (np.abs(sez) ** 5).sum(1, keepdims=True) ** (1 / 5)
+        punta = np.sqrt(np.clip(1 - ((a - fine + 0.75) / 0.75).clip(0) ** 2, 0.01, 1))             # le due estremita' si chiudono tonde
+        P = np.stack([x, np.interp(a, arco, ys) + 0.17 + solco, taglio + 0.068 * x ** 2 + 0.0030 * x ** 4 + alto / 2], 1)
+        T = np.gradient(P, axis=0)
+        N = np.stack([T[:, 1], -T[:, 0], 0 * x], 1) / np.linalg.norm(T[:, :2], axis=1, keepdims=True)
+        V = P[:, None] + 0.17 * (punta[:, None] * sez[None, :, 0])[..., None] * N[:, None] + alto / 2 * (punta[:, None] * sez[None, :, 1])[..., None] * np.array([0, 0, 1.0])
+        I = np.arange(401 * 40).reshape(401, 40)
+        return V.reshape(-1, 3), np.vstack([np.stack([p, np.roll(p, -1), np.roll(q, -1), q], 1) for p, q in zip(I[:-1], I[1:])])
 
     def gengiva(quota, dietro):
         """Cordone lungo l'arcata, sopra o sotto i denti."""
@@ -384,7 +407,7 @@ def denti_e_lingua(t):
     lingua = B * [1.35, 1.8, 0.28]
     lingua[:, 2] -= 0.12 * campana(B[:, 0], 0.18) * (B[:, 2] > 0)                # solco al centro
     lingua += [0, ys[0] + 2.45, zb - 0.50]
-    return [("denti_sopra", *fila(SOPRA, FESSURA, zb - 0.52, 1, 0.0), False), ("gengiva_sopra", *gengiva(zb + 0.66, 0.0), False),
+    return [("denti_sopra", *fascia(SOPRA, 1.30, zb - 0.52), False), ("gengiva_sopra", *gengiva(zb + 0.66, 0.0), False),
             ("denti_sotto", *fila(SOTTO, 0.02, sotto, -1, 0.26), True), ("gengiva_sotto", *gengiva(sotto - 0.40, 0.42), True),
             ("lingua", lingua, FB, True)]
 
@@ -510,8 +533,9 @@ def prepara(ob, mat=None):
         else:
             # con le labbra a «o» i denti di sopra si ritirano: lo spazio dietro il labbro si accorcia
             o.shape_key_add(name="Base")
-            # nella gioia scendono di un soffio, meta' per lato: sotto le punte resta poco nero
-            for nome_k, dietro, su in (("labbra_avanti", 0.25, 0.6), ("bocca_o", 0.25, 0.7), ("bocca_gioia_sx", 0, -0.06), ("bocca_gioia_dx", 0, -0.06)):
+            # nella gioia scendono, meta' per lato, fin quasi a toccare il labbro di sotto: resta solo una riga d'ombra
+            giu = (-6.92 - (t.p["bocca_z"] - 0.52)) / 2
+            for nome_k, dietro, su in (("labbra_avanti", 0.25, 0.6), ("bocca_o", 0.25, 0.7), ("bocca_gioia_sx", 0, giu), ("bocca_gioia_dx", 0, giu)):
                 k = o.shape_key_add(name=nome_k)
                 k.data.foreach_set("co", leonardo._metri(V + [0, dietro, su]).astype(np.float32).ravel())
                 _pilota(k, 0, te.data.shape_keys, nome_k)
@@ -529,7 +553,7 @@ ESPRESSIONI = {
         chiusura=(-0.50, -0.35), sguardo=(5, 13), ciglio_dentro=(0.70, 0.45), ciglio_centro=(1.15, 0.75), ciglio_fuori=(0.75, 0.40),
         apertura=0.45, labbra_avanti=0.55, bocca_o=0.75, angolo_alto=(-0.50, -0.60)),
     "sforzo": dict(
-        chiusura=(0.0, 0.05), sguardo=(0, 0), corruga=1.0, aggrotta=(1.0, 1.0),
+        chiusura=(0.0, 0.05), sguardo=(0, 0), corruga=1.0, aggrotta=(0.70, 0.76),
         palpebra_ride=(0.93, 1.0), guancia_gonfia=(1.0, 0.85), labbra_strette=0.9, labbra_avanti=0.85,
         angolo_alto=(-0.55, -0.45), mento_su=0.8),
     "delusione": dict(

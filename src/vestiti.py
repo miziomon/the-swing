@@ -31,7 +31,9 @@ FELPA = np.array([
     (43.0, 11.5, -9.0, 8.3), (44.0, 11.6, -9.3, 8.6), (45.6, 11.9, -9.7, 8.9), (46.7, 12.1, -10.0, 9.1), (47.8, 12.55, -10.5, 9.5), (49.5, 12.75, -10.7, 9.6),
     (52.0, 12.55, -10.6, 9.4), (55.0, 11.95, -10.3, 9.1), (58.0, 11.45, -9.95, 8.9), (62.0, 11.2, -9.2, 8.85), (66.0, 11.3, -8.3, 8.75),
     (70.0, 11.4, -7.1, 8.4), (72.0, 11.3, -6.4, 8.05), (74.0, 10.75, -5.45, 7.6), (76.0, 9.3, -4.5, 6.95), (77.5, 7.3, -3.95, 6.4), (79.0, 5.4, -3.6, 5.9), (82.0, 4.8, -3.4, 5.5)])
-SCOLLO = dict(centro=(0, .95), mezzi=(5.45, 4.75), alto=78.15, davanti=2.15, coste=1.55)       # giro cucito del collo; le coste salgono da li'
+# giro cucito del collo; da li' le coste salgono di `coste` e rientrano verso il collo di `chiude` (quota di ogni semiasse): stese
+# sulle spalle, non in piedi
+SCOLLO = dict(centro=(0, .95), mezzi=(5.3, 4.8), alto=77.9, davanti=1.9, coste=.80, chiude=(.195, .085))
 ORLO_FELPA, ALTE_COSTE = 43.8, 3.0
 MANICA_R = [(0, 5.85), (4.0, 5.4), (8.0, 4.95), (12.0, 4.65), (15.0, 4.6), (18.0, 4.3), (22, 4.2)]      # raggio lungo il braccio, da spalla
 POLSINO = (18.7, 21.3)                    # cm dalla spalla: dove comincia e dove finisce
@@ -205,7 +207,8 @@ def felpa():
     base = V[idx[rc]]
     for j in range(1, RIGHE_COLLO + 1):
         t = j / RIGHE_COLLO
-        V[idx[rc + j]] = base * [1 - .085 * t, 1, 1] + np.c_[np.zeros(n), -(base[:, 1] - SCOLLO["centro"][1]) * .085 * t, np.full(n, SCOLLO["coste"] * t * .72)]
+        kx, ky = SCOLLO["chiude"]
+        V[idx[rc + j]] = base * [1 - kx * t, 1, 1] + np.c_[np.zeros(n), -(base[:, 1] - SCOLLO["centro"][1]) * ky * t, np.full(n, SCOLLO["coste"] * t)]
     # sbuffo sopra le coste in fondo: meno regolare, con la stoffa che ricade a onde larghe
     P = V[parte == 0]
     a = np.arctan2(P[:, 1], P[:, 0])
@@ -235,11 +238,11 @@ def felpa():
 
 
 # --- pantaloncini ---------------------------------------------------------------------------------
-BACINO = np.array([(28.0, 11.4, -7.4, 6.6), (34.0, 11.8, -7.5, 7.3), (38.0, 11.95, -7.9, 8.1), (40.0, 11.85, -8.2, 8.4), (42.0, 11.6, -8.3, 8.4), (44.0, 11.05, -8.2, 8.25), (46.0, 10.4, -7.9, 7.9),
+BACINO = np.array([(28.0, 11.4, -7.4, 6.6), (34.0, 11.8, -7.0, 6.7), (38.0, 11.95, -7.4, 7.6), (40.0, 11.85, -7.9, 8.1), (42.0, 11.6, -8.3, 8.4), (44.0, 11.05, -8.2, 8.25), (46.0, 10.4, -7.9, 7.9),
                    (48.6, 9.8, -7.4, 7.5), (52, 9.6, -7.2, 7.4)])
 # gamba: quota, centro x, mezza larghezza, davanti, dietro
-GAMBA = np.array([(26.0, 6.85, 6.15, -6.8, 6.3), (30.0, 6.80, 6.10, -6.8, 6.3), (33.0, 6.62, 6.02, -7.0, 6.7), (36.0, 6.30, 5.85, -7.3, 7.3), (40.0, 5.6, 5.4, -7.4, 7.4), (48.0, 5.2, 5.0, -7.2, 7.4)])
-ORLO_PANT, VITA, CAVALLO, ALTO_RISVOLTO = 29.55, 48.4, 35.4, 2.1
+GAMBA = np.array([(26.0, 6.85, 6.15, -6.7, 6.1), (30.0, 6.80, 6.10, -6.7, 6.1), (33.0, 6.62, 6.02, -6.75, 6.25), (36.0, 6.30, 5.85, -6.95, 6.6), (40.0, 5.6, 5.4, -7.1, 7.1), (48.0, 5.2, 5.0, -7.2, 7.4)])
+ORLO_PANT, VITA, CAVALLO, ALTO_RISVOLTO = 29.55, 48.4, 35.7, 2.1
 MEZZO_GIRO, RIGHE_BACINO, PONTE, RIGHE_GAMBA = 52, 22, 12, 13
 
 
@@ -491,6 +494,11 @@ class Stoffa:
         self.teso = np.zeros(n)
         if quale == "pantaloncini":
             self.teso = gradino(V[:, 2], 32.5, 35.5) * (1 - gradino(V[:, 2], 44.0, 48.0)) * (1 - gradino(V[:, 1], 1.0, 6.0))
+        # il cavallo: in piedi il peso della stoffa lo farebbe calare di tre centimetri e la pelle lo spingerebbe giu' (li' si
+        # ritira, vedi la chiave "Cavallo" in `costruisci`)
+        self.cavallo = np.zeros(n)
+        if quale == "pantaloncini":
+            self.cavallo = (1 - gradino(np.abs(V[:, 0]), 1.2, 4.5)) * (1 - gradino(np.abs(V[:, 1] - .5), 2.5, 6.0)) * (1 - gradino(V[:, 2], 38.0, 41.0)) * gradino(V[:, 2], 31.0, 34.0)
         self.quanto = 0.0                              # in piedi 0, da seduti 1
         self.molle = []
         coste = capo.get("coste", np.zeros(n, int))
@@ -634,11 +642,14 @@ def rilassa_capo(st, W, sagoma, sotto=None, gravita=.016, giri=10, smorza=.86, r
         if s > .9 and not felpa_:
             poggia = gradino(X[:, 2], 42.35, 43.3)
             poggia[np.abs(X[:, 1]) > 10.6] = 1
+        elif not felpa_:
+            poggia = 1 - (1 - st.quanto) * st.cavallo
+        fermo = st.fermo + .4 * (1 - st.quanto) * st.cavallo
         for giro in range(giri):
             st.elastico(X, st.molle)
             if giro % 2 == 0:
                 st.curva(X, Nx)
-            X += st.fermo[:, None] * (casa - X)
+            X += fermo[:, None] * (casa - X)
             if giro % 3 == 2 or giro == giri - 1:
                 for u, margine in urti:
                     _spingi(X, u, margine, .8, peso=poggia)
@@ -692,12 +703,50 @@ def _calcola(racconta=False):
     Pp, film = rilassa_capo(sp, Wp, sagoma, racconta=racconta)
     sf.F_sotto = pant["F"]
     Pf, _ = rilassa_capo(sf, Wf, sagoma, film, racconta=racconta)
-    for W, P, capo, quale in ((Wp, Pp, pant, "pantaloncini"), (Wf, Pf, fel, "felpa")):
-        _liscia_nel_tempo(W, P, capo, quale, sagoma)
+    _liscia_nel_tempo(Wp, Pp, pant, "pantaloncini", sagoma)
+    _liscia_nel_tempo(Wf, Pf, fel, "felpa", sagoma, (Pp, pant["F"]))
     return dict(pantaloncini=dict(capo=pant, W=Wp, P=Pp), felpa=dict(capo=fel, W=Wf, P=Pf))
 
 
-def _liscia_nel_tempo(W, P, capo, quale, sagoma):
+# Pieghe del busto da seduto, sulla forma a riposo (cm). In grembo: lato (-1 davanti, 1 dietro), centro x, z, mezza lunghezza,
+# pendenza, altezza, larghezza. Dall'ascella: lato, punto di partenza, punto in cui muore, altezza, larghezza. Nessuna e' simmetrica.
+GREMBO = [(-1, -2.6, 49.9, 6.5, .10, .78, 1.15), (-1, 3.8, 53.0, 5.5, -.17, .66, 1.15), (-1, -4.8, 56.2, 4.0, .24, .40, 1.2),
+          (1, 2.2, 50.4, 7.0, -.07, .55, 1.25), (1, -4.0, 54.2, 5.0, .15, .35, 1.2)]
+ASCELLA = [(-1, (10.4, 65.5), (2.6, 57.2), .42, 1.0), (-1, (-10.4, 66.0), (-3.8, 61.2), .34, .95), (-1, (-10.8, 62.0), (-6.2, 53.5), .34, 1.0),
+           (1, (9.8, 65.0), (3.4, 58.4), .34, 1.0), (1, (-9.8, 64.0), (-5.2, 56.0), .34, 1.0)]
+
+
+def _busto_seduto(capo, t):
+    """Scostamento (nel riferimento dello scheletro) che da' al busto il peso del seduto: meno campana davanti, reni appena rientrate,
+    pieghe in grembo e dall'ascella. Le pieghe stanno ferme sulla stoffa e cambiano solo di altezza con la fase, quindi non corrono;
+    a gambe raccolte (0) la stoffa e' gia' accumulata e non si tocca niente, in spinta (2) sul davanti tira e si spianano."""
+    V, N = capo["V"], corpo._normali(capo["V"], capo["F"])
+    x, y, z = V.T
+    busto = (capo["parte"] == 0) * (1 - gradino(z, 66.0, 71.0))
+    k = float(gradino(t, .1, .8))
+    tira = 1 - .45 * float(gradino(t, 1.2, 2.0))
+    D = np.zeros_like(V)
+    c = (_tab(z, 2) + _tab(z, 3)) / 2
+    ny = _direz(np.c_[x, y - c])[:, 1]
+    D[:, 1] += 2.3 * gradino(-ny, .0, .8) * (1 - gradino(z, 49.0, 67.0))
+    D[:, 1] -= 1.2 * gradino(ny, .0, .8) * campana(z - 54.0, 5.0)
+    onda = lambda d: campana(d, 1.0) - .60 * campana(d + 1.5, .8) - .25 * campana(d - 1.6, .8)
+    alto = np.zeros(len(V))
+    for lato, x0, z0, mezza, pende, alta, larga in GREMBO:
+        d = (z - z0 - pende * (x - x0) - .018 * (x - x0) ** 2) / larga
+        alto += alta * (tira if lato < 0 else 1) * onda(d) * campana(x - x0, mezza * .62) * gradino(ny * lato, .05, .55)
+    for lato, a, b, alta, larga in ASCELLA:
+        a, b = np.array(a), np.array(b)
+        L = np.linalg.norm(b - a)
+        u = (b - a) / L
+        q = np.c_[x, z] - a
+        s, d = q @ u / L, (q @ [-u[1], u[0]]) / larga
+        alto += alta * onda(d - .5 * s ** 2) * gradino(s, -.08, .18) * (1 - gradino(s, .45, 1.1)) * gradino(ny * lato, -.15, .35)
+    alto *= gradino(z, 46.8, 48.4)                     # le coste in fondo restano lisce
+    return k * busto[:, None] * (D + alto[:, None] * N)
+
+
+def _liscia_nel_tempo(W, P, capo, quale, sagoma, sotto=None):
     """Una piega che scatta da un lato all'altro in un ottavo di fase si vede: le tappe si mediano con le vicine nel riferimento
     dello scheletro, poi si rimette fuori dalla pelle quel poco che ci e' rientrato."""
     moti = [_muovi(W, _pose(t)) for t in TAPPE]
@@ -706,6 +755,8 @@ def _liscia_nel_tempo(W, P, capo, quale, sagoma):
         q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
     felpa_ = quale == "felpa"
     A = _vicini_grafo(spigoli(capo["F"]), len(capo["V"]))
+    if felpa_:
+        q += np.array([_busto_seduto(capo, t) for t in TAPPE])
     for t, x, (R, T) in zip(TAPPE, q, moti):
         X = np.einsum("nij,nj->ni", R, x) + T
         Ps, Ns = sagoma.posa(_pose(t), sagoma.in_fase(t))
@@ -716,7 +767,18 @@ def _liscia_nel_tempo(W, P, capo, quale, sagoma):
         zone = [(np.flatnonzero(capo["parte"] > 0), sagoma.braccio), (np.flatnonzero(capo["parte"] == 0), sagoma.busto)] if felpa_ else [(np.arange(len(X)), slice(None))]
         for i, z in zone:
             _spingi(X, _vicini(X, i, Ps[z], Ns[z]), MARGINE[quale], .8, peso=poggia)
-        if not felpa_:
+        if felpa_:
+            # il busto si e' mosso: lo si riappoggia su pancia, grembo e asse, stendendo la spinta sui vicini per non fare gobbe
+            i, Y = zone[1][0], sotto[0][t]
+            Ny = corpo._normali(Y, sotto[1])
+            for _ in range(8):
+                Z = X.copy()
+                _spingi(X, _vicini(X, i, Ps[zone[1][1]], Ns[zone[1][1]]), MARGINE[quale], .6)
+                _spingi(X, _vicini(X, i, Y, Ny, 5.0), SOPRA_PANT, .6)
+                X = Z + .5 * (X - Z) + .5 * (A @ (X - Z))
+            _spingi(X, _vicini(X, i, Y, Ny, 5.0), SOPRA_PANT)
+            _seduta(X)
+        else:
             # a filo dell'asse la pelle non ha spinto: l'interno della coscia sporgerebbe dall'orlo. Qui spinge, ma solo di lato
             for _ in range(5):
                 q_, j, w, n, S = _vicini(X, zone[0][0], Ps, Ns)
@@ -1212,9 +1274,9 @@ def _peluria(ob, f, quanti=30, lunga=.17):
 
 def costruisci(ob, scarpe=True, peluria=True):
     """Veste il dizionario di corpo.costruisci(): aggiunge "felpa", "pantaloncini", "pantaloncini_filo", "pantaloncini_tasche",
-    nasconde la pelle coperta e mette i tessuti a scarpe e calzini. Il corpo non viene deformato, tranne il collo: rientra di due
-    millimetri con la chiave "Sotto lo scollo" e gola e nuca si ritirano con "Testa indietro" e "Testa avanti"; corpo.applica_posa le azzera, `segui` le
-    riaccende."""
+    nasconde la pelle coperta e mette i tessuti a scarpe e calzini. Il corpo si deforma solo dove i vestiti lo coprono, con cinque
+    chiavi: "Sotto lo scollo" (il collo rientra sotto quello della testa), "Testa indietro", "Testa avanti" e "Testa di lato" (gola, nuca e trapezi si ritirano),
+    "Cavallo" (in piedi rientra l'attacco delle cosce). corpo.applica_posa le azzera, `segui` le riaccende."""
     import bl
     d = pronti()
     f, p = d["felpa"], d["pantaloncini"]
@@ -1243,12 +1305,13 @@ def costruisci(ob, scarpe=True, peluria=True):
     x = _oggetto(ob, "pantaloncini_tasche", d["pantaloncini_tasche"], _materiale_twill("Twill tasche", False), 1)
     _attr(x.data, "p_riposo", d["pantaloncini_tasche"]["V"])
     c = ob["corpo"]
-    # il collo del corpo rientra di due millimetri: quello della testa gli passa davanti e la giunzione scende sotto lo scollo
+    # il collo del corpo rientra di due millimetri, poi di sei: quello della testa gli passa davanti e la giunzione scende sotto lo
+    # scollo, anche quando la mandibola aperta («curiosita'») tira indietro la gola
     k = c.shape_key_add(name="Sotto lo scollo", from_mix=False)
     P = np.empty(len(c.data.vertices) * 3, np.float32)
     k.data.foreach_get("co", P)
     P = P.reshape(-1, 3)
-    w = gradino(P[:, 2], .764, .772)[:, None] * .0022
+    w = (gradino(P[:, 2], .764, .772) * .0022 + gradino(P[:, 2], .761, .772) * .0040)[:, None]
     P[:, :2] -= w * _direz(P[:, :2] - [0, .0095])
     k.data.foreach_set("co", P.ravel())
     # con la testa indietro la gola esce dallo scollo: sotto il bordo si ritira, mentre la felpa cede in avanti
@@ -1263,6 +1326,19 @@ def costruisci(ob, scarpe=True, peluria=True):
     P = P.reshape(-1, 3)
     P += (gradino(P[:, 2], .715, .745) * gradino(P[:, 1], -.005, .012))[:, None] * [0, -.021, -.011]
     k.data.foreach_set("co", P.ravel())
+    # girandola di lato i trapezi si sollevano anche ai fianchi del collo: scendono e si stringono verso il collo
+    k = c.shape_key_add(name="Testa di lato", from_mix=False)
+    k.data.foreach_get("co", P := np.empty(len(c.data.vertices) * 3, np.float32))
+    P = P.reshape(-1, 3)
+    dietro = gradino(P[:, 1], -.005, .012)
+    P += (gradino(P[:, 2], .710, .742) * gradino(P[:, 1], -.028, -.008))[:, None] * np.c_[-.012 * np.tanh(P[:, 0] / .02), -.021 * dietro, np.full(len(P), -.014)]
+    k.data.foreach_set("co", P.ravel())
+    # in piedi il cavallo dei pantaloncini sta piu' su di quello del corpo, che non si vede: l'attacco delle cosce rientra
+    k = c.shape_key_add(name="Cavallo", from_mix=False)
+    k.data.foreach_get("co", P := np.empty(len(c.data.vertices) * 3, np.float32))
+    P = P.reshape(-1, 3)
+    P[:, 2] += .017 * (1 - gradino(np.abs(P[:, 0]), .008, .04)) * gradino(P[:, 2], .315, .347) * (1 - gradino(P[:, 2], .36, .42))
+    k.data.foreach_set("co", P.ravel())
     # pelle coperta
     n, gemelli = len(d["scoperta"]), ob["dati"]["gemelli"]
     tieni = np.r_[d["scoperta"], d["scoperta"][gemelli]]
@@ -1275,17 +1351,48 @@ def costruisci(ob, scarpe=True, peluria=True):
     return ob
 
 
+SOLE_FELPA = {"ritmo": ("#e4d59b", 1.12)}     # luce di parco.LUCI: colore del sole sulla felpa, quanto piu' forte
+
+
+def sole_felpa(ob, luce):
+    """Nella luce calda del «ritmo» il salvia al sole diventa oliva e si perde nel prato. Il colore della stoffa non cambia: la felpa
+    prende un sole suo, uguale all'altro ma meno arancione e appena piu' forte (il bordo in controluce). L'ombra resta com'e'.
+    Da chiamare dopo parco.costruisci e prima di pelle.luce_occhi; nelle altre luci non fa niente."""
+    import bl
+    import bpy
+    if luce not in SOLE_FELPA:
+        return
+    colore, forza = SOLE_FELPA[luce]
+    sole = bpy.data.objects["Sole"]
+    suo = sole.copy()
+    suo.data = sole.data.copy()
+    suo.name = "Sole felpa"
+    suo.data.color, suo.data.energy = bl.rgb(colore)[:3], sole.data.energy * forza
+    bpy.context.scene.collection.objects.link(suo)
+    stoffa = [ob[k] for k in ("felpa", "felpa_peluria") if k in ob]
+    solo, tranne = (bpy.data.collections.new(n) for n in ("Sole felpa", "Sole senza felpa"))
+    for x in stoffa:
+        solo.objects.link(x)
+    # anche le cornee: pelle.luce_occhi le toglie solo alle luci che non hanno gia' una lista loro
+    for x in (*stoffa, ob["testa"]["cornea_sx"], ob["testa"]["cornea_dx"]):
+        tranne.objects.link(x)
+    for x in tranne.collection_objects:
+        x.light_linking.link_state = "EXCLUDE"
+    suo.light_linking.receiver_collection, sole.light_linking.receiver_collection = solo, tranne
+
+
 # Gradi della testa rispetto al collo (positivi = indietro) fra cui scollo e nuca si adattano. Nelle pose del solo corpo si resta fra
 # -10 e -2 e non serve quasi niente; le inquadrature del film (parco.CAMERE, voce "testa") vanno molto oltre.
 INDIETRO, AVANTI = (2.0, 20.0), (-8.0, -33.0)
+DI_LATO = (4.0, 18.0)                      # testa girata o piegata di lato, in tutti e due i versi: anche cosi' il trapezio buca la schiena
 
 
-def _testa_indietro(ob):
-    """Gradi di cui la testa e' reclinata all'indietro rispetto al collo."""
+def _testa(ob):
+    """Gradi della testa rispetto al collo: quanto e' reclinata all'indietro, quanto e' girata e piegata di lato."""
     p = ob["scheletro"].pose.bones
     asse = lambda n: (p[n].matrix @ p[n].bone.matrix_local.inverted()).to_3x3()
     M = asse("collo").inverted() @ asse("testa")
-    return float(np.degrees(np.arctan2(-M[2][1], M[2][2])))
+    return np.degrees(np.arctan2(-M[2][1], M[2][2])), np.degrees(np.hypot(np.arctan2(M[1][0], M[0][0]), np.arcsin(M[2][0])))
 
 
 CAPI = ("felpa", "pantaloncini", "pantaloncini_filo", "pantaloncini_tasche")
@@ -1302,10 +1409,14 @@ def segui(ob, fase="riposo", **modo):
     ampiezza. Le rotazioni aggiunte a mano alle ossa le segue lo scheletro."""
     import bpy
     ob["corpo"].data.shape_keys.key_blocks["Sotto lo scollo"].value = 1            # il corpo azzera le chiavi che non conosce
+    ob["corpo"].data.shape_keys.key_blocks["Cavallo"].value = fase == "riposo"
     bpy.context.view_layer.update()
-    gradi = _testa_indietro(ob)
+    gradi, di_lato = _testa(ob)
     for x, chiave, (da, a) in (("felpa", "Testa indietro", INDIETRO), ("corpo", "Testa indietro", INDIETRO), ("corpo", "Testa avanti", AVANTI)):
         ob[x].data.shape_keys.key_blocks[chiave].value = np.clip((gradi - da) / (a - da), 0, 1)
+    chiavi = ob["corpo"].data.shape_keys.key_blocks
+    chiavi["Testa di lato"].value = gradino(di_lato, *DI_LATO)
+    chiavi["Testa avanti"].value *= 1 - chiavi["Testa di lato"].value               # la nuca rientra gia' con l'altra
     pesi = np.zeros(len(TAPPE))
     if fase != "riposo":
         # curva di Catmull-Rom fra le quattro tappe attorno: passa per tutte e non cambia velocita' di colpo

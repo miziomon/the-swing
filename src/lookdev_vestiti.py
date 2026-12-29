@@ -2,7 +2,7 @@
 
 .venv/Scripts/python.exe src/vestiti.py                      prima di tutto (e corpo.py, leonardo.py, ricci.py se sono cambiati): niente GPU
 bash src/gpu.sh src/lookdev_vestiti.py [gruppi] [scala=.5 spp=32 suff=_x]     bozze (nomi in GRUPPI)
-    altre opzioni: calvo (senza ricci), argilla (corpo e testa senza materiali), liscia (senza peluria), vista=trequarti, asimmetria=1 verso=-1
+    altre opzioni: calvo (senza ricci), liscia (senza peluria), vista=trequarti, asimmetria=1 verso=-1
 bash src/gpu.sh src/lookdev_vestiti.py finale [gruppi]       consegne a piena risoluzione
 bash src/gpu.sh src/lookdev_vestiti.py scena_7 [finale fase=0,2]           inquadratura di parco.CAMERE con il personaggio completo (anche scena_5b)
 bash src/gpu.sh src/lookdev_vestiti.py tempi                 secondi a 1920x804 e VRAM, con e senza vestiti
@@ -44,54 +44,131 @@ CONSEGNE = ("foglio", "seduto", "spinta", "raccolte", "dettaglio_felpa", "dettag
 FASI = [k / 4 for k in range(9)]
 
 
-def scena(nome, opz, finale):
-    """Un'inquadratura del film (parco.CAMERE) con il personaggio completo, nella posa di lookdev_camere."""
+def completo(peluria=True, capelli=True):
+    """Leonardo intero e montato: corpo, vestiti, testa con espressioni, pelle e ricci. Ritorna (corpo, testa, [ricci])."""
     import bpy
-    import altalena
-    import bl
     import corpo
     import espressioni
-    import lookdev_camere
-    import lookdev_parco
-    import parco
     import pelle
     import ricci
     import vestiti
-    c = parco.CAMERE[nome]
+    ob = corpo.costruisci()
+    te = ob["testa"]
+    vestiti.costruisci(ob, peluria=peluria)
+    espressioni.prepara(te)
+    chioma = list(ricci.costruisci(ricci.Ricci(te["testa_dati"])).values()) if capelli else []
+    for x in [*te.values(), *chioma]:
+        if isinstance(x, bpy.types.Object) and x.parent is None:
+            x.parent = ob["Testa"]
+    pelle.testa(te, capelli=capelli)
+    pelle.corpo(ob)
+    espressioni.espressione(te, "neutro")
+    return ob, te, chioma
+
+
+def ingrandisci(cam, zoom):
+    """Controllo da vicino: stessa camera, centrata sul punto x,y (0-1) dell'inquadratura. zoom = "z,x,y"."""
+    z, x, y = map(float, zoom.split(","))
+    cam.data.shift_x, cam.data.shift_y = (x - .5) * z, (.5 - y) * z * 804 / 1920
+    cam.data.lens *= z
+    cam.data.dof.use_dof = False
+
+
+def scena(nome, opz, finale):
+    """Un'inquadratura del film (parco.CAMERE) con il personaggio completo, nella posa di lookdev_camere. All'apice (fase 2)
+    posa, espressione e sguardo sono quelli della bozza con la stessa camera (bozze.SCENE), cosi' le due immagini non si contraddicono."""
+    import bpy
+    import altalena
+    import bl
+    import bozze
+    import espressioni
+    import lookdev_parco
+    import parco
+    import pelle
+    import vestiti
+    s = next(v for v in bozze.SCENE.values() if v.get("camera") == nome)
+    c = dict(parco.CAMERE[nome], **s.get("cambia", {}))
     w = int(opz.get("w", 1920 if finale else 960))
     sc = bl.reset()
     bl.imposta_render(sc, int(opz.get("spp", 192 if finale else 48)), w, round(w * 804 / 1920), blur=False)
     parco.costruisci(c["luce"], camera=(c["pos"], c["mira"], c["focale"]), **c["licenze"])
     alt = altalena.costruisci()
-    ob = corpo.costruisci()
-    te = ob["testa"]
-    vestiti.costruisci(ob)
-    espressioni.prepara(te)
-    chioma = list(ricci.costruisci(ricci.Ricci(te["testa_dati"])).values())
-    for x in [*te.values(), *chioma]:
-        if isinstance(x, bpy.types.Object) and x.parent is None:
-            x.parent = ob["Testa"]
-    pelle.testa(te)
-    pelle.corpo(ob)
-    espressioni.espressione(te, c.get("espressione", "sorriso"))
+    ob, te, chioma = completo()
+    espressioni.espressione(te, *s["esp"], **({"sguardo": s["sguardo"]} if "sguardo" in s else {}))
     if c["luce"] == "oro":
         lookdev_parco.ritocco_oro(sc, alt)
     fuoco = c["fuoco"] if isinstance(c["fuoco"], (tuple, list)) else [c["fuoco"]] * 3
     cam = bl.camera(sc, c["pos"], c["mira"], c["focale"], c["fstop"], fuoco[2])
     cam.data.clip_start, cam.data.clip_end = .05, 5000
-    if "zoom" in opz:                                      # controllo da vicino: stessa camera, centrata sul punto x,y dell'inquadratura
-        z, x, y = map(float, opz["zoom"].split(","))
-        cam.data.shift_x, cam.data.shift_y = (x - .5) * z, (.5 - y) * z * 804 / 1920
-        cam.data.lens *= z
-        cam.data.dof.use_dof = False
+    if "zoom" in opz:
+        ingrandisci(cam, opz["zoom"])
+    vestiti.sole_felpa(ob, c["luce"])
     pezzi = [o for o in ob.values() if isinstance(o, bpy.types.Object) and o.type in ("MESH", "CURVES")]
     for f in map(float, opz.get("fase", "2").split(",")):
-        lookdev_camere.metti(ob, alt, f, c)
-        vestiti.segui(ob, f, ampiezza=c["gesto"][f > 1], asimmetria=.4)
+        bozze.posa(ob, alt, s if f == 2 else {"gira": []}, c, f)
         cam.data.dof.focus_distance = float(np.interp(f, (0, 1, 2), fuoco))
-        pelle.luce_occhi(te, cam)
+        riflesso(te, cam)
         pelle.riempi_viso(te, cam, c["luce"], [*chioma, *pezzi])
         bl.render(sc, nome + opz.get("suff", "") + ("" if f == 2 else f"_fase{f:g}"), "render/vestiti" if finale else "render/vestiti/viste")
+
+
+def in_studio(spp, scala=1.0, peluria=True, capelli=True):
+    """Leonardo completo nella luce da studio: ritorna (scena, corpo, testa, altalena, inquadra). `inquadra` mette posa, camera, luci e riflesso."""
+    import bpy
+    from mathutils import Vector
+    import altalena
+    import vestiti
+    from bl import camera, imposta_render, mondo, reset
+    t0 = time.time()
+    sc = reset()
+    imposta_render(sc, spp, blur=False)
+    sc.view_settings.exposure = 0.35
+    mondo(sc, "#cfc8c2", 0.45)
+    alt = altalena.costruisci()
+    ob, te, _ = completo(peluria, capelli)
+    print(f"COSTRUZIONE {time.time() - t0:.0f}s", flush=True)
+    prima = set(bpy.data.objects)
+    punta = lookdev_corpo.studio(sc)
+    giro = bpy.data.objects["Giro"]
+    # le due luci da dietro, di profilo e a tre quarti, strisciano sul viso: sotto l'occhio sembrano una lacrima e accendono palpebra
+    # e angolo delle labbra. Restano su ricci e vestiti, non sulla testa
+    fuori = bpy.data.collections.new("Senza luci da dietro")
+    for x in te.values():
+        if isinstance(x, bpy.types.Object) and x.type == "MESH":
+            fuori.objects.link(x)
+    for o in set(bpy.data.objects) - prima:
+        if o.type == "LIGHT" and o.location.y > 0:
+            o.light_linking.receiver_collection = fuori
+    for x in fuori.collection_objects:
+        x.light_linking.link_state = "EXCLUDE"
+    pezzi_alt = [o for v in alt.values() for o in (v if isinstance(v, list) else [v])]
+
+    def inquadra(posa, modo, az, el, mira, alto, w, h):
+        vestiti.applica_posa(ob, posa, alt if posa != "riposo" else None, **modo)
+        for x in pezzi_alt:
+            x.hide_render = posa == "riposo" or x not in alt["mobili"]
+        sc.render.resolution_x, sc.render.resolution_y = round(w * scala), round(h * scala)
+        a, e = math.radians(az), math.radians(el)
+        d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+        cam = camera(sc, Vector(mira) + d * alto * 85 / 36 * max(w, h) / h, mira, 85)
+        cam.data.clip_start = .01
+        punta(mira, a, max(alto * 1.9, .55) if alto > .5 else alto * 2.4)
+        if az < -60:                 # di profilo guarda a destra: la luce principale passa dalla parte del viso, il bordo sulla nuca
+            giro.scale.x *= -1
+            giro.rotation_euler.z -= math.radians(22)            # piu' frontale, o striscia e fa una riga bianca sul labbro
+        riflesso(te, cam)
+        return cam
+    return sc, ob, te, alt, inquadra
+
+
+def riflesso(te, cam):
+    """pelle.luce_occhi, ma di profilo il riflesso si fa piccolo e sale: l'iride li' e' una fetta e quello normale la coprirebbe."""
+    from mathutils import Vector
+    import pelle
+    o = te["occhio_sx"].matrix_world
+    guarda, v = o.to_3x3() @ Vector((0, -1, 0)), cam.matrix_world.translation - o.translation
+    k = float(np.clip((math.degrees(guarda.angle(v)) - 35) / 35, 0, 1))
+    pelle.luce_occhi(te, cam, dove=(-10.0, 10.5 + 7 * k), misura=13.0 - 8 * k)
 
 
 def collo(ob, alt):
@@ -113,72 +190,43 @@ def collo(ob, alt):
                 vestiti.segui(ob, f, ampiezza=c["gesto"][f > 1], asimmetria=.4)
                 felpa = albero(ob["felpa"])
                 print("COLLO", nome, f, {n: len(albero(o).overlap(felpa)) for n, o in (("testa", ob["testa"]["testa"]), ("corpo", ob["corpo"]))})
+    # testa girata di lato: la pelle della nuca e delle spalle non deve bucare la schiena della felpa
+    esterne = 8 * len(vestiti.pronti()["felpa"]["F"])
+    for f in np.linspace(0, 2, 9).tolist():
+        for gradi in (-14, -7, 7, 14):
+            corpo.applica_posa(ob, f, alt, asimmetria=1.0)
+            lookdev_camere.gira(ob, "testa", "Z", gradi)
+            vestiti.segui(ob, f, asimmetria=1.0)
+            mm, dove = vestiti._buca(*corpo._valutata(ob["corpo"]), *corpo._valutata(ob["felpa"]), esterne)
+            print(f"TESTA GIRATA fase {f:g} {gradi:+d} gradi: pelle fuori {mm * 10:.1f} mm", dove or "")
 
 
 def main(arg):
     import bpy
-    from mathutils import Vector
     import altalena
     import corpo
     import vestiti
-    from bl import camera, imposta_render, mondo, render, reset
+    from bl import render, reset
 
     opz = dict(a.split("=") for a in arg if "=" in a)
     finale, misure = "finale" in arg, "misure" in arg
     for a in arg:
         if a.startswith("scena_"):
             return scena(a, opz, finale)
-    scala = float(opz.get("scala", 1 if finale else .5))
-    t0 = time.time()
-    sc = reset()
-    imposta_render(sc, int(opz.get("spp", 160 if finale else 40)), blur=False)
-    sc.view_settings.exposure = 0.35
-    mondo(sc, "#cfc8c2", 0.45)
-    alt = altalena.costruisci()
-    ob = corpo.costruisci()
-    vestiti.costruisci(ob, peluria=not misure and "liscia" not in arg)
     if misure:
+        reset()
+        alt, ob = altalena.costruisci(), corpo.costruisci()
+        vestiti.costruisci(ob, peluria=False)
         vestiti.verifica(ob, alt)
         return collo(ob, alt)
-    te, chioma = ob["testa"], []
-    if "argilla" not in arg:
-        import espressioni
-        import pelle
-        espressioni.prepara(te)
-        pelle.testa(te, capelli="calvo" not in arg)
-        pelle.corpo(ob)
-        espressioni.espressione(te, "neutro")
-        if "calvo" not in arg:
-            import ricci
-            chioma = list(ricci.costruisci(ricci.Ricci(te["testa_dati"])).values())
-    for x in [*te.values(), *chioma]:
-        if isinstance(x, bpy.types.Object) and x.parent is None:
-            x.parent = ob["Testa"]
-    print(f"COSTRUZIONE {time.time() - t0:.0f}s", flush=True)
-    punta = lookdev_corpo.studio(sc)
-    pezzi_alt = [o for v in alt.values() for o in (v if isinstance(v, list) else [v])]
-
-    def inquadra(posa, modo, az, el, mira, alto, w, h):
-        vestiti.applica_posa(ob, posa, alt if posa != "riposo" else None, **modo)
-        for x in pezzi_alt:
-            x.hide_render = posa == "riposo" or x not in alt["mobili"]
-        sc.render.resolution_x, sc.render.resolution_y = round(w * scala), round(h * scala)
-        a, e = math.radians(az), math.radians(el)
-        d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
-        cam = camera(sc, Vector(mira) + d * alto * 85 / 36 * max(w, h) / h, mira, 85)
-        cam.data.clip_start = .01
-        punta(mira, a, max(alto * 1.9, .55) if alto > .5 else alto * 2.4)
-        if "argilla" not in arg:
-            pelle.luce_occhi(te, cam)
-        return cam
-
+    scala = float(opz.get("scala", 1 if finale or "tempi" in arg else .5))
+    sc, ob, _, alt, inquadra = in_studio(int(opz.get("spp", 160 if finale else 40)), scala, "liscia" not in arg, "calvo" not in arg)
     if "tempi" in arg:
         def cronometra(nome):
             for _ in range(2):                          # il primo render prepara i kernel, conta il secondo
                 t = time.time()
                 bpy.ops.render.render()
             print(f"TEMPO {nome}: {time.time() - t:.1f}s", flush=True)
-        scala = 1
         sc.cycles.samples = int(opz.get("spp", 64))
         for posa, modo, vista in (("seduto", dict(asimmetria=.6), (-35, 6, (0, -.03, .72), .72)), ("riposo", {}, (-14, 14, (.01, -.03, .735), .16))):
             inquadra(posa, modo, *vista, 1920, 804)
