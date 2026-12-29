@@ -360,3 +360,17 @@ Revisore nuovo, solo immagini; lettura cieca prima di vedere etichette e concept
 **Regola**: nei primi piani (scena 6) sorriso a bocca chiusa o appena socchiusa (`espressione(ob, "gioia", 0.5, da="sorriso")`, da rivedere); gioia piena solo nella 7.
 **Nota**: i bozzi sulle guance segnalati dal lettore sono stati corretti dopo la lettura, non riletti.
 
+## 20. Vestiti: consegna (29/12/2026)
+Valori misurati dal modellatore; revisione indipendente in corso.
+| Voce | Risultato |
+|---|---|
+| Silhouette della felpa | larghezza fra +1,2% e +4,2% del concept; singole righe oltre il 5% |
+| Silhouette dei pantaloncini | entro 1,2%, di profilo +5,3% |
+| Compenetrazioni con la felpa | nessuna visibile; corde a 55 mm |
+| Pelle fuori dai pantaloncini | fino a 6,4 mm all'interno coscia, nascosti nelle inquadrature controllate |
+| Tempo in più a fotogramma | 0,2-0,5 s |
+| Scene 7 e 5b nel parco | 16 e 19 s a fotogramma, picco 2,07 GB |
+
+**Aperti**: due pieghe sottili ai lati del collo in primo piano, pieghe della manica meno marcate del concept.
+**Per il corpo**: da seduto le cosce toccano già l'asse, 2-3 mm in più darebbero spazio alla stoffa; piccoli segni scuri sotto la suola.
+
