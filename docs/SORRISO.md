@@ -14,10 +14,11 @@ Si accende con `DENTI=latte`. Senza la variabile denti ed espressioni restano qu
 
 **Difetti rimasti**
 - `risata`: con la testa indietro, in studio, si vede una linea sottile sul collo sopra lo scollo. Nella 7C non si vede.
-- `felice`: la palpebra di sotto è un po' piatta, soprattutto da vicino.
+- `risata`: molto da vicino, un segno rosa sottile sotto un occhio e una macchia tenue sopra l'altro.
+- `felice`: la palpebra di sotto è un po' piatta e a tre quarti lo sguardo resta un filo furbetto.
 - `gioia` con i denti nuovi: si intravedono i denti di sotto, a tre quarti come un punto chiaro.
 - `scoperta`: le sopracciglia sono un filo malinconiche.
 
 **Verifica senza `DENTI`, sulla 7C**: codice nuovo e codice di `7f1dccf` danno la stessa immagine (differenza media 0,02 su 255, massima 2).
-Attenzione: la scena, anche con il codice di prima, esce a caso in due versioni diverse (media 1,02, massima 223, soprattutto sui bordi dei pali). La causa non è stata trovata; nel film darebbe uno sfarfallio.
+Attenzione: la scena, anche con il codice di prima, esce a caso in due versioni diverse (media 1,02, massima 223, soprattutto sui bordi dei pali). La causa non è stata trovata; nel film potrebbe dare uno sfarfallio.
 Prove: `src/prove_sorriso.py -- scena 7C risata` dentro Blender; `sorriso.py` prepara la cache, `prove_sorriso.py scene denti espressioni transizione` compone i fogli.
