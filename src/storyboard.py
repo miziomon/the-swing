@@ -155,7 +155,7 @@ def prepara():
 def in_esclusiva(rendi):
     """Lo stesso lock di gpu.sh, preso solo per la durata del render."""
     import time
-    lock = os.path.join(bozze.ROOT, "render", ".gpu")
+    lock = os.environ.get("GPU_LOCK") or os.path.join(bozze.ROOT, "render", ".gpu")
     while True:
         try:
             os.mkdir(lock)
