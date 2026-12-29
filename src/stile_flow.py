@@ -203,9 +203,14 @@ def _sopracciglio(N, p):
 
 
 def _pelle(m, L, p):
+    # il neo e' un tratto di Leonardo: resta, un po' piu' largo; il posto lo sa il materiale di pelle.py
+    neo = next((tuple(n.inputs[1].default_value) for n in m.node_tree.nodes if n.type == "VECT_MATH" and n.operation == "DISTANCE"), None)
+
     def colore(N, caso):
         c = N.nodo("ShaderNodeHueSaturation", .5, .82, 1.10, 1.0, N.attr("p_colore", uscita="Color")).outputs[0]
         c = N.mix(N.mappa(caso, .6, .75, 0, .10), c, "#c98a6c")
+        if neo:
+            c = N.mix(N.mappa(N.v("DISTANCE", N.attr("p_riposo", uscita="Vector"), neo), .17, .12, 0, .85), c, "#6a3d29")
         return N.mix(_sopracciglio(N, p), c, "#3d2a22")
     dipingi(m, L, colore, _riposo((2.4, 2.4, 3.4)), rottura=.20, morbido=.05, varia=.06, caldo=True, contatto=.035, controluce=0, setola=.12)      # sul viso le setole sembrano barba e il bordo acceso disegna il naso
 
@@ -229,7 +234,9 @@ def _occhio(m, L, p):
         cam = lambda v: N.nodo("ShaderNodeVectorTransform", v, vector_type="NORMAL", convert_from="OBJECT", convert_to="CAMERA").outputs[0]
         dx, dy, _ = N.xyz(N.v("SUBTRACT", N.v("NORMALIZE", cam(q)), N.v("NORMALIZE", cam((0.0, -1.0, 0.0)))))
         punto = N.v("LENGTH", N.vet(N.m("ADD", dx, .36 * math.sin(ang)), N.m("SUBTRACT", dy, .36 * math.sin(ang)), 0.0))
-        return N.mix(N.mappa(punto, .20 * math.sin(ang), .16 * math.sin(ang)), c, (2.2, 2.1, 1.95, 1))
+        # solo sull'iride: di profilo finirebbe sul bianco e l'occhio parrebbe vuoto
+        punto = N.m("MULTIPLY", N.mappa(punto, .20 * math.sin(ang), .16 * math.sin(ang)), N.mappa(r, 1.0, .92))
+        return N.mix(punto, c, (2.2, 2.1, 1.95, 1))
     dipingi(m, L, colore, _oggetto((.006, .006, .006)), rottura=0, varia=0, morbido=.12, controluce=0)
 
 
@@ -309,19 +316,23 @@ def _nuvola(m, L):
     im = next(n.image for n in m.node_tree.nodes if n.type == "TEX_IMAGE")
     m.node_tree.nodes.clear()
     N = Nodi(m.node_tree)
-    uv = N.v("MULTIPLY", N.nodo("ShaderNodeTexCoord").outputs["UV"], (2, 1, 1))
-    v = N.nodo("ShaderNodeTexVoronoi", N.v("ADD", uv, N.v("SCALE", N.nodo("ShaderNodeTexNoise", N.v("SCALE", uv, scala=2.0)).outputs["Color"], scala=.16)))
+    cartone = N.nodo("ShaderNodeTexCoord").outputs["UV"]
+    uv = N.v("MULTIPLY", cartone, (2, 1, 1))
+    # due rumori: quello largo piega le macchie, quello fine ne rompe i lati, che altrimenti sul contorno sono tagli dritti
+    p = uv
+    for scala, forza in ((2.0, .16), (7.0, .08)):
+        rumore = N.nodo("ShaderNodeTexNoise", N.v("SCALE", uv, scala=scala)).outputs["Color"]
+        p = N.v("ADD", p, N.v("SCALE", N.v("SUBTRACT", rumore, (.5, .5, .5)), scala=forza))
+    v = N.nodo("ShaderNodeTexVoronoi", p)
     v.inputs["Scale"].default_value = 13.0
-    centro = N.v("DIVIDE", N.mix(.45, v.outputs["Position"], N.v("ADD", uv, (.05, .05, .05))), (2, 1, 1))
-    t = N.nodo("ShaderNodeTexImage", centro, image=im, interpolation="Cubic", extension="CLIP")
-    r, _, b = N.nodo("ShaderNodeSeparateColor", t.outputs[0]).outputs
-    # la macchia vicina al bordo del cartone pesca dentro la nuvola: senza l'opacita' del punto vero resterebbe un taglio dritto
-    qui = N.nodo("ShaderNodeSeparateColor", N.nodo("ShaderNodeTexImage", N.nodo("ShaderNodeTexCoord").outputs["UV"], image=im, extension="CLIP").outputs[0]).outputs[2]
-    b = N.m("MINIMUM", b, N.m("MULTIPLY", qui, 3.0))
-    # e in cima, dove la nuvola di cielo.py tocca il cartone, la si smussa a cupola
-    x, y, _ = N.xyz(uv)
-    cupola = N.m("ADD", N.m("ADD", y, N.m("MULTIPLY", N.m("POWER", N.m("ABSOLUTE", N.m("SUBTRACT", x, 1.0)), 2.0), .8)), N.m("MULTIPLY", v.outputs["Distance"], .25))
-    b = N.m("SUBTRACT", b, N.mappa(cupola, .62, 1.0, 0, .9))
+    centro = N.v("DIVIDE", N.mix(.45, v.outputs["Position"], p), (2, 1, 1))
+    legge = lambda dove: N.nodo("ShaderNodeSeparateColor", N.nodo("ShaderNodeTexImage", dove, image=im, interpolation="Cubic", extension="CLIP").outputs[0]).outputs
+    r, _, b = legge(centro)
+    # la sagoma vera pesa per meta': da sole le macchie squadrano i cumuli
+    b = N.mix(.5, b, legge(N.v("DIVIDE", p, (2, 1, 1)))[2])
+    # la base finisce a pochi centesimi dal lato del cartone: sfuma prima
+    y = N.xyz(cartone)[1]
+    b = N.m("MULTIPLY", b, N.mappa(N.m("ADD", y, N.m("MULTIPLY", N.m("SUBTRACT", N.xyz(p)[1], y), 1.5)), .02, .10))
     chiara, media, scura = L["nuvole"]
     col = N.mix(N.mappa(r, .10, .22), scura, N.mix(N.mappa(r, .34, .50), media, chiara))
     em = N.nodo("ShaderNodeEmission", col)
