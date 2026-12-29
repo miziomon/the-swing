@@ -503,5 +503,5 @@ Sceglie i cinque anni: «più vulnerabile, meno derivativo». Chiede iridi un po
 - Occhio di profilo quasi bianco nella 1C, in tutti gli stili.
 - Denti di `scoperta` ancora un po' da adulto: meno e più tondi.
 - Ombra verticale della corda sulla felpa nella 6, sembra una macchia.
-- Pittorico: ricci troppo incisi, tratteggio sul viso, orecchio destro che si fonde con la guancia (giro di ritocchi in corso).
+- Pittorico: ricci troppo incisi, tratteggio sul viso, orecchio destro che si fonde con la guancia. **Corretti dopo il voto** (controllo interno, non rivotati); nella 6B la zona in ombra dei ricci resta piatta.
 - Vicino a Flow: sopracciglia tagliate di netto, capelli a scaglie, neo che sembra sporco.
