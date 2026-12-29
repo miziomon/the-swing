@@ -548,3 +548,25 @@ Revisore nuovo, tre pose al secondo, senza didascalie. Ha visto la versione da 4
 - Luce: la 4 si scalda verso la fine e la 5b è già a due terzi della strada verso il tramonto.
 - 8: la camera si ferma prima della dissolvenza.
 - 7: la risata cresce e scoppia nel punto più alto.
+
+## 29. Secondo animatic corretto: seconda lettura alla cieca (29/12/2026)
+Revisore nuovo, tre pose al secondo, senza didascalie né audio.
+| Voce | 28 | 29 |
+|---|---|---|
+| Chiarezza della storia | 4 | 4 |
+| Chiarezza della svolta | 3 | 2,5 |
+| Composizione | 4 | 4 |
+| Continuità | 3 | 3 |
+| Arco emotivo | 4 | 4 |
+| Ritmo e durate | 3 | 3 |
+| Apertura | 4 | 4 |
+| Chiusura | 3 | 4 |
+| Assenza di errori | 3 | 3,5 |
+
+La chiusura è migliorata, **la svolta no**. Prima di animare:
+1. 19,3-22,7: guarda in basso e non si vede che cosa. Dettaglio di un secondo su gambe e sedile spinti dal vento, poi di nuovo il volto.
+2. 12-15 e 23-26: i due tentativi si somigliano. Il primo più scomposto, il secondo con pose estreme più nette, meglio dalla stessa inquadratura di profilo.
+3. 27,0: salto di luce dall'azzurro all'oro, ancora presente. Va scaldata anche la 5a.
+4. 27,3-32,7: due dondolii troppo simili. Accorciare, o far crescere di più l'ampiezza e anticipare un primo sorriso.
+
+Minori: altalena di colpo ferma a 5,0; passaggi saltati a 8,7 e 10,3; di fronte sembra in piedi (36,7 e 41). L'anello scuro vicino al gomito nella scena 3 è l'interno della manica, controllato: non è un difetto. Visto da noi: scivolo tagliato a destra nella 2a.
