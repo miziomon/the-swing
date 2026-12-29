@@ -663,3 +663,10 @@ Revisore nuovo, tre pose al secondo più ogni stacco e le due dissolvenze da vic
 **Misure nostre**: nessun salto fuori dagli stacchi. Corretto uno scatto della testa a 34,0 s. Resta un lieve cambio di velocità quando il gesto passa dalla posa centrale (25,4 s): le pose sono interpolate a tratti dritti.
 
 **Priorità per l'animazione vera**: 1) altalena e gambe, 2) peso e vita del corpo, 3) volto.
+
+## 34. Animazione vera, revisione per gruppi (notte fra il 29 e il 30/12/2026)
+Revisore nuovo a ogni giro, strisce ogni 2-4 fotogrammi più i fotogrammi singoli e le misure degli scatti. Verdetto secco: pronta per il finale o da rifare.
+
+**Gruppo 1, altalena e gambe: tutto pronto.** Calci 4 (era 2,5), folata 4 (4), gambe mosse dal vento 4,5 (3), prima spinta 4,5 (3,5), dondolio largo 4 (3,5). Aggiunti dopo: un sospiro quando si arrende e il calcio della gamba vicina un po' più alto.
+
+**Gruppo 2, camminata e mano, primo giro.** Camminata 4 (2,5): pronta. Mano sulla corda 2,5 (2): da rifare, la mano partiva già sovrapposta alla corda e l'esitazione non si leggeva. Rifatta: parte a 21 cm, si ferma a 15 con un piccolo ritiro, va col palmo dietro la corda, tocca, stringe, la corda cede; gli occhi si alzano solo dopo la presa.

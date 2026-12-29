@@ -1,6 +1,6 @@
 """Pose dell'animatic, sei al secondo (o di piu' con passo minore). Tempi e didascalie in taglio.py, il video lo monta animatic_video.py.
 
-blender -b --factory-startup -P src/animatic.py -- [w=1280 spp=24 passo=4 riprendi=1 solo=42,63 piatto=1 mosso=1 dove=render/animatic3] 0a 0b 1 2a 2c 3 4 4b 4c 5a 5a+ 5b 5b+ 6 7 8
+blender -b --factory-startup -P src/animatic.py -- [w=1280 spp=24 passo=4 riprendi=1 solo=42,63 piatto=1 mosso=1 margine=1 dove=render/animatic3] 0a 0b 1 2a 2c 3 4 4b 4c 5a 5a+ 5b 5b+ 6 7 8
 5a e 5b si rendono due volte, con la luce di partenza e, con il +, quella di arrivo: il montaggio passa dall'una all'altra.
 Con riprendi=1 salta le pose gia' rese alla larghezza chiesta. solo = fotogrammi scelti al posto della sequenza.
 Non e' l'animazione: niente inerzia dei ricci e dei vestiti, niente curve di velocita', cammino approssimato.
@@ -202,10 +202,11 @@ def recita(k, f, s):
         segue = tratto(t, 62, 76)
         p["in_piedi"] = cammino.arriva(t, (-1 + 2.5 * segue * a / 10, 3 - 4 * tratto(t, 20, 62)))
         esp, sguardo = ("curiosita", .55 + .35 * tratto(t, 50, 78), "neutro"), (4 + 5 * segue * a / 10, 5)
-    elif k == "2a":                                      # la mano sale, esita, stringe; intanto guarda la mano, poi in su, poi la seduta
-        su, giu, peso = tratto(t, 13, 23) * (1 - tratto(t, 27, 37)), tratto(t, 27, 37), tratto(t, 19, 34)
-        p["in_piedi"] = sb.mano_sulla_corda(.316 - .014 * peso, .046 - .012 * peso, 5 * peso - 2, (5 - 14 * su + 5 * giu, 15 + 8 * su + 13 * giu), *cammino.mano(t))
-        esp, sguardo = ("curiosita", .35 + .4 * tratto(t, 10, 22), "neutro"), (12 - 4 * su, -7 + 20 * su - 6 * giu)
+    elif k == "2a":                                      # la mano si avvicina, esita, stringe; solo dopo alza gli occhi, poi guarda la seduta
+        su, giu, peso, gesto = tratto(t, 23, 30) * (1 - tratto(t, 33, 41)), tratto(t, 33, 41), tratto(t, 14, 26), cammino.mano(t)
+        p["perno"] = (a, gesto["gira_corda"])
+        p["in_piedi"] = sb.mano_sulla_corda(.316 - .012 * peso, .046 - .010 * peso, 4 * peso - 2, (8 + 2 * tratto(t, 12, 20) - 16 * su + 3 * giu, 17 + 5 * su + 10 * giu), **gesto)
+        esp, sguardo = ("curiosita", .35 + .25 * tratto(t, 6, 14) + .2 * su, "neutro"), (13 - 4 * su, -11 + 23 * su - 2 * giu)
     elif k == "2c":
         dondola = math.sin(2 * math.pi * t / 30)
         p.update(fase=1.0, gira=[("testa", "X", 7), ("stinco.L", "X", 7 * dondola), ("stinco.R", "X", -7 * dondola)])
@@ -213,11 +214,11 @@ def recita(k, f, s):
     elif k == "3":                                       # una gamba per volta, sempre piu' in fretta; poi si ferma, un ultimo calcio svogliato, si arrende
         dx, sx = movimento.calcio(t, "R"), movimento.calcio(t, "L")
         dopo = [movimento.calcio(t - 3, g) for g in "RL"]                # busto, testa e piedi arrivano dopo
-        sforzo, resa = max(*dopo, 0), tratto(t, 62, 84)
-        p.update(fase=.55 - .32 * sforzo + .25 * resa, perno=(a, movimento.torce(t) - 4 * resa), ginocchio=.9 + max(dx, 0),
+        sforzo, resa = float(np.mean([max(movimento.calcio(t - r, g), 0) for r in range(1, 9) for g in 'RL']) * 2.4), tratto(t, 62, 84)
+        p.update(fase=.55 - .32 * sforzo + .25 * resa + .10 * tratto(t, 76, 84) - .26 * tratto(t, 84, 95), perno=(a, movimento.torce(t) - 4 * resa), ginocchio=.9 + max(dx, 0),
                  gira=[("stinco.R", "X", -20 - 66 * dx + 10 * dopo[1]), ("coscia.R", "X", -14 * dx), ("stinco.L", "X", -18 - 74 * sx + 10 * dopo[0]), ("coscia.L", "X", -16 * sx),
                        ("piede.R", "X", 22 * (dopo[0] - dx)), ("piede.L", "X", 22 * (dopo[1] - sx)),
-                       ("testa", "X", 5 * sforzo + 11 * resa), ("testa", "Z", -15 + 5 * (dopo[0] - dopo[1]) + 4 * tratto(t, 66, 80))])
+                       ("testa", "X", 5 * sforzo + 11 * resa - 3 * tratto(t, 77, 85) + 6 * tratto(t, 86, 97)), ("testa", "Z", -15 + 5 * (dopo[0] - dopo[1]) + 4 * tratto(t, 66, 80))])
         esp = ("delusione", .8 * tratto(t, 60, 80), "sforzo") if t > 68 else ("sforzo", .6 * tratto(t, 14, 40), "concentrazione") if t > 14 else ("concentrazione", tratto(t, 1, 14), "sorriso")
         if t > 58:
             esp = ("delusione", .4 + .4 * tratto(t, 62, 82), "concentrazione")
@@ -252,7 +253,8 @@ def recita(k, f, s):
         e = .15 + .85 * tratto(t, 1, 20)
         mostra = prove_sorriso.testa_di(f"curiosita-scoperta-{e:.3f}")
         nasce, apre, respiro = tratto(t, 23, 38), tratto(t, 44, 62), tratto(t, 36, 46) * (1 - tratto(t, 47, 60))
-        p.update(fase=1 - a / 45, gira=[("testa", "X", -.75 * (a + 4) - 3.5 * respiro + 2 * apre), ("testa", "Y", 2.5 * nasce), *mostra])
+        p.update(fase=1 - a / 45, gira=[("testa", "Z", 6 * tratto(-a, 4, 26)), ("testa", "X", -.75 * (a + 4) + 15 * tratto(-a, 4, 26) - 3.5 * respiro + 2 * apre), ("testa", "Y", 2.5 * nasce), *mostra])
+        # indietro col busto, sotto la guancia spuntava l'orecchio lontano: mento un poco piu' giu' e viso piu' girato
         esp, sguardo = ("scoperta", e, "curiosita"), (-8 + 5 * nasce, 4 + 4 * respiro - 2 * apre)
         if t > 23:
             esp = ("felice", .40 * nasce + .36 * apre, "scoperta")
@@ -319,6 +321,8 @@ def main(arg):
         a, b = tg.SCENE[k][0]
         # per le dissolvenze servono due pose in piu', prima o dopo la scena: vanno in oltre/<scena>-<fotogramma>
         prima, dopo = 8 * (k in tg.DISSOLVENZE), 8 * (k in tg.DISSOLVENZE.values() and ("piatto" in opz or nome + "+" not in LUCE))
+        if "margine" in opz:                             # qualche fotogramma in piu' ai tre stacchi netti da ritoccare: cosi' non si rifa' la scena
+            prima, dopo = 8 * (k in ("0b", "2a", "3")), 8 * (k in ("0a", "1", "2c"))
         nome_di = lambda f: f"{f:04d}" if a <= f <= b else f"oltre/{k}-{f:04d}"
         F = [int(x) for x in solo.split(",")] if solo else [*range(a - prima, min(b, tg.BUIO[1]) + 1 + dopo, passo)]
         F = [f for f in F if a - prima <= f <= b + dopo and not (opz.get("riprendi") and fatta(nome_di(f), int(opz["w"]), base if f > b or f < a else dove))]
@@ -389,8 +393,7 @@ def main(arg):
 
         for f in F:
             sc.frame_set(f)                              # erba e chiome leggono il tempo da qui
-            if k in ("0a", "0b", "1", "4", "4b", "4c"):
-                natura.vento(tg.soffio(f))
+            natura.vento(tg.soffio(f))
             if foglie:
                 foglie.metti(f)
             if nome in ("4", "4b", "4c", "5a") and not piatto:          # con il vento le nuvole si aprono; il resto lo fa la 5a

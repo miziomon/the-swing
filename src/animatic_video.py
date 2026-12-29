@@ -1,6 +1,7 @@
 """Monta l'animatic: .venv/Scripts/python.exe src/animatic_video.py [cartella delle pose [uscita.mp4 [da a]]]
 
 Pose di render/animatic3/. In coda i titoli di titoli.py. Audio: la musica scelta in musica.py e i suoni di suoni.py. Sotto l'immagine: scena, azione, tempo. Se manca una posa si ferma.
+Con la parola film in fondo monta il film vero: solo l'immagine, 1920x804, e i titoli.
 Con da e a (fotogrammi) monta solo quel tratto, senza titoli: e' la prova di movimento, con le pose di movimento.py.
 """
 import functools
@@ -15,10 +16,13 @@ import taglio as tg
 import titoli
 
 ROOT = musica.ROOT
+FILM = sys.argv[-1] == "film"
+if FILM:
+    sys.argv.pop()
 POSE = sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/render/animatic3"
 DA, FINO = (int(x) for x in sys.argv[3:5]) if len(sys.argv) > 4 else (1, tg.FINE)
 PROVA = len(sys.argv) > 4
-W, H, A = 1920, 1080, 804
+W, H, A = 1920, 804 if FILM else 1080, 804
 FONDO, CHIARO, TENUE, CORALLO, SPENTO = "#1d1815", "#f3ece2", "#a3958a", "#e8694a", "#4a3f38"
 CALDO = {"5a": (0, .8), "5b": (.55, 1)}                    # quanta luce d'arrivo a inizio e fine scena: allo stacco i due cieli combaciano
 carattere = functools.cache(lambda n, grassetto=False: ImageFont.truetype("segoeuib.ttf" if grassetto else "segoeui.ttf", n))
@@ -71,6 +75,8 @@ def quadro(f):
     _, sigla, titolo, azione = [t for t in tg.TAVOLE if t[0] <= f][-1]
     im = Image.new("RGB", (W, H), FONDO)
     luce = 1 - tg.tratto(f, *tg.BUIO)
+    if FILM:
+        return inquadratura(f).point(lambda v: v * luce) if luce < 1 else inquadratura(f)
     im.paste(inquadratura(f).point(lambda v: v * luce) if luce < 1 else inquadratura(f), (0, 0))
     d = ImageDraw.Draw(im)
     for (a, b), _ in tg.SCENE.values():                  # barra del tempo, una tacca per scena
@@ -95,7 +101,8 @@ if __name__ == "__main__":
     for f in range(DA, FINO + 1):
         inquadratura(f) if any(abs(f - tg.SCENE[k][0][0]) <= tg.META for k in tg.DISSOLVENZE) else posa(f)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(tg.FPS), "-i", "-", *(["-ss", str((DA - 1) / tg.FPS), "-t", str((FINO - DA + 1) / tg.FPS)] if PROVA else []), "-i", traccia,
-                          "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", uscita], stdin=subprocess.PIPE)
+                          # nel film un filo di grana: nei cieli sfumati la compressione farebbe le bande
+                          *(["-vf", "noise=alls=3:allf=t", "-crf", "15", "-preset", "slow"] if FILM else ["-crf", "19", "-preset", "medium"]), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", uscita], stdin=subprocess.PIPE)
     for f in range(DA, FINO + 1):
         p.stdin.write(quadro(f).tobytes())
     for i in range(0 if PROVA else titoli.durata(H)):

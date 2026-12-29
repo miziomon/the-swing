@@ -14,7 +14,7 @@ COLORI = [("Pelle", "#e0a27c"), ("Unghie", "#e0a27c"), ("Felpa", "#6f9482"), ("T
           ("Fettuccia", "#f1ede4"), ("Maglia", "#f1ede4"), ("Ricci", "#3a241b"), ("Sopracciglia", "#3a241b"), ("Ciglia", "#1f1512"), ("Larice", "#d3a168"), ("Corda", "#a98458"), ("Corallo", "#e0664b"),
           ("Acciaio", "#c9ced2"), ("Zinco", "#8d9296"), ("Terreno", "#a9bd88"), ("Anticaduta", "#dcc3a0"), ("Corteccia", "#8c6f5a"), ("Foglie nel vento", "#e2c23c"), ("Petali nel vento", "#e79a92"), ("Foglie", "#7fa562")]
 VIA = ("Prato", "Fiori", "Sassi", "Nuvola", "Polline", "Petali", "Peluria")
-BATTITI = (165, 222, 262, 335, 397, 421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
+BATTITI = (165, 231, 262, 335, 397, 421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
 PALPEBRA = (.5, 1, .9, .55, .25, .08)                    # scende in due fotogrammi, risale in quattro
 
 
@@ -124,7 +124,7 @@ def guarda_su(f):
 
 
 # i calci inutili della 3: quando (dalla partenza della scena), gamba, forza. Sempre piu' fitti e forti, una pausa, un ultimo svogliato
-CALCI = ((15, "R", .55), (28, "L", .75), (39, "R", .85), (47, "L", 1.0), (55, "R", 1.0), (75, "L", .32))
+CALCI = ((15, "R", .55), (28, "L", .75), (39, "R", .95), (47, "L", 1.0), (55, "R", 1.0), (75, "L", .32))
 
 
 def calcio(t, gamba):
@@ -139,7 +139,7 @@ def torce(t):
     for q, g, F in CALCI:
         u = t - (q - 4)
         if u > 0:
-            out -= (1 if g == "R" else -1) * F * 8.5 * math.exp(-u / 15) * math.sin(2 * math.pi * u / 28)
+            out -= (1 if g == "R" else -1) * F * 8.5 * tg.tratto(u, 0, 7) * math.exp(-u / 15) * math.sin(2 * math.pi * u / 28)
     return out
 
 

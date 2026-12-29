@@ -38,7 +38,7 @@ def piede(t, quale):
         g = -12 * corto * (1 - tratto(t, q, q + 3))
     else:
         altro, dopo, x2 = APPOGGI[i + 1][0], *APPOGGI[i + 2]
-        lungo = min((x2 - x) / .60, 1)
+        lungo = min((x2 - x) / .60, 1) ** .6             # anche nei passi corti il tacco si stacca prima della punta
         via = altro + 1                                  # si stacca un attimo dopo che l'altro ha toccato
         g = -12 * corto * (1 - tratto(t, q, q + 3)) + 34 * lungo * tratto(t, altro - 4, via)
         if t > via:                                      # in aria
@@ -76,18 +76,18 @@ def _altezza(corpo, t):
     """Quota dell'anca, in cm: quanto la lasciano le gambe. Scende a ogni appoggio, risale quando una gamba le passa sotto."""
     x, (_, y0, z0) = corpo_a(t), corpo.ANCA
     L = np.linalg.norm(corpo.GINOCCHIO[1:] - corpo.ANCA[1:]) + np.linalg.norm(corpo.CAVIGLIA[1:] - corpo.GINOCCHIO[1:])
-    H = [z0 - .5] + [z + math.sqrt(max((L * .99) ** 2 - ((x - a) * 100 + corpo.CAVIGLIA[1] - y0) ** 2, 0)) for a, z, _ in (piede(t, 0), piede(t, 1))]
-    return -math.log(sum(math.exp(-h) for h in H))
+    H = [z0 - .2] + [z + math.sqrt(max((L * .99) ** 2 - ((x - a) * 100 + corpo.CAVIGLIA[1] - y0) ** 2, 0)) for a, z, _ in (piede(t, 0), piede(t, 1))]
+    return -.5 * math.log(sum(math.exp(-2 * h) for h in H) / 3)
 
 
-def pose(t):
-    """Matrici delle due meta' del corpo e metri dal punto d'arrivo."""
+def pose(t, dita={}):
+    """Matrici delle due meta' del corpo e metri dal punto d'arrivo. dita: la presa di corpo.py, qui appena accennata."""
     import corpo
     rx, rz = corpo._rx, lambda g: corpo._rot((0, 0, 1), g)
     x = corpo_a(t)
     P = [((x - a) * 100, z, g) for a, z, g in (piede(t, 1), piede(t, 0))]                     # sinistro e destro, visti dal corpo
     y0, z0 = corpo.ANCA[1], corpo.ANCA[2]
-    alto = sum(w * _altezza(corpo, t + d) for d, w in ((-1.5, .2), (-.5, .3), (.5, .3), (1.5, .2))) - .55
+    alto = sum(w * _altezza(corpo, t + d) for d, w in ((-1.5, .2), (-.5, .3), (.5, .3), (1.5, .2))) - .65 * (1 - tratto(t, 58, 78)) - .9 * tratto(t, 70, 75) * (1 - tratto(t, 76, 86))     # l'ultimo passo si assesta
     va = 1 - tratto(t, 50, 72)                           # quanto sta ancora camminando
     u = t - 60
     slancio = 7 * math.exp(-u / 7) * math.sin(2 * math.pi * u / 24) if u > 0 else 0.0         # fermi i piedi, il busto va ancora un po' avanti
@@ -101,7 +101,7 @@ def pose(t):
         posa = dict(coscia=rx(c), stinco=rx(s - c), piede=rx(g - s), colonna=rz(3 * apre * lato) @ rx(2.5 * va + slancio * .5 + curioso * .4),
                     petto=rz(4 * apre * lato) @ rx(1.5 * va + slancio * .5 + curioso * .4 + 1.0 * respiro), collo=rz(-7 * apre * lato) @ rx(-.6 * slancio - .4 * curioso),
                     clavicola=corpo._rot((0, 1, 0), -1.2 * respiro))
-        posa.update(braccio=rx(4 + 27 * a - .8 * slancio) @ corpo._rot((0, 1, 0), 21), avambraccio=rx(-15 - 13 * max(-a, 0) - .8 * slancio))
+        posa.update({n: verso(np.eye(3), R, .3) for n, R in dita.items()}, braccio=rx(4 + 27 * a - .8 * slancio) @ corpo._rot((0, 1, 0), 21), avambraccio=rx(-15 - 13 * max(-a, 0) - .8 * slancio))
         radice = np.eye(4)
         radice[2, 3] = alto - z0
         D[lato] = corpo.muovi(posa, radice)
@@ -118,7 +118,7 @@ def arriva(t, testa):
         import parco
         import storyboard
         import vestiti
-        D, x = pose(t)
+        D, x = pose(t, ob["dati"]["pose"]["dita"])
         storyboard._scheletro(ob, D, corpo, Matrix)
         for k in ob["corpo"].data.shape_keys.key_blocks[1:]:
             k.value = 0.0
@@ -137,6 +137,8 @@ def arriva(t, testa):
 def verso(A, B, k):
     """Rotazione a k (0-1) della strada fra A e B."""
     import corpo
+    if not isinstance(B, np.ndarray):                    # le dita: tre angoli
+        return tuple(g * k for g in B)
     R = A.T @ B
     g = math.degrees(math.acos(np.clip((np.trace(R) - 1) / 2, -1, 1)))
     if g < 1e-3 or k <= 0:
@@ -146,8 +148,13 @@ def verso(A, B, k):
 
 
 def mano(t):
-    """(braccio 0-1, dita 0-1): sale verso la corda, a un palmo esita, tocca e poi stringe."""
-    return .42 + .42 * tratto(t, -4, 8) - .05 * tratto(t, 8, 11) + .21 * tratto(t, 11, 17), .18 + .82 * tratto(t, 15, 21)
+    """Gli argomenti del gesto per storyboard.mano_sulla_corda: si avvicina, a un palmo si ferma e si ritrae appena, poi va col
+    palmo gia' dietro la corda, tocca, stringe; la corda cede un centimetro."""
+    s, u = tratto, t - 20
+    return dict(braccio=.80 + .20 * s(t, -4, 8), dita=.14 + .10 * s(t, 7, 12) - .10 * s(t, 12, 16) + .86 * s(t, 18, 24),
+                lontana=(27 - 11 * s(t, -3, 8) + 1.8 * s(t, 8, 12) - 17.8 * s(t, 13, 20), 3.2 * (1 - s(t, 17, 21))),
+                piega=1.5 * s(t, 0, 9) - 1.5 * s(t, 9, 13) + 5 * s(t, 13, 21) - 2.5 * s(t, 26, 36),
+                gira_corda=3.2 * s(u, 0, 5) * math.exp(-u / 10) * math.sin(2 * math.pi * u / 24) if u > 0 else 0.0)
 
 
 if __name__ == "__main__":
