@@ -1,0 +1,51 @@
+  semina Sassi: 5200 istanze
+  semina Prato: 54819 istanze
+  semina Prato esterno: 20893 istanze
+  semina Fiori: 10062 istanze
+  semina Albero chioma: 5200 istanze
+  Albero: 1813 nodi, 32376 vertici di legno
+  semina Albero ombra chioma: 1500 istanze
+  Albero ombra: 777 nodi, 27762 vertici di legno
+  semina Cespuglio 0: 496 istanze
+  semina Cespuglio 1: 465 istanze
+  semina Cespuglio 2: 496 istanze
+  semina Cespuglio 3: 434 istanze
+  semina Cespuglio 4: 558 istanze
+  semina Cespuglio 5: 434 istanze
+  semina Quinte: 1700 istanze
+C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\src\stile_flow.py:94: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+  senza tinta: Ciglia
+  senza tinta: Cornea
+  senza tinta: Iride.001
+  senza tinta: Lacrima
+  senza tinta: Peluria
+  senza tinta: Sassolini
+  senza tinta: Sclera
+  senza tinta: Sopracciglia definitive
+C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\src\stile_flow.py:336: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+12:41.406  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_00.png'
+RENDER mov_00 172.8s
+12:54.312  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_01.png'
+RENDER mov_01 10.1s
+13:07.625  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_02.png'
+RENDER mov_02 11.3s
+13:17.062  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_03.png'
+RENDER mov_03 7.2s
+13:24.984  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_04.png'
+RENDER mov_04 6.3s
+13:33.250  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_05.png'
+RENDER mov_05 6.6s
+13:41.765  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_06.png'
+RENDER mov_06 6.7s
+13:49.828  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_07.png'
+RENDER mov_07 6.5s
+13:57.922  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_08.png'
+RENDER mov_08 6.4s
+14:05.906  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_09.png'
+RENDER mov_09 6.3s
+14:14.828  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_10.png'
+RENDER mov_10 7.2s
+14:22.828  render           | Saved: 'C:\Users\maurizio.MAVIDA\Claude\experiments\leonardo-altalena\render\wt\flow\render\flow\mov_11.png'
+RENDER mov_11 6.5s
