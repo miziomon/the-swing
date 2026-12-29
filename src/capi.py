@@ -507,6 +507,19 @@ def _gomito(ob):
     c.modifiers.move(c.modifiers.find("Gomito"), c.modifiers.find("Scheletro") + 1)
 
 
+def _fianchi(ob):
+    """La piega che scende dall'ascella ha la cresta affilata: di lato, col sole, diventava una riga chiara che pare uno strappo."""
+    x, f = ob["felpa"], pronti()["felpa"]
+    V = f["V"]
+    w = (f["parte"] == 0) * gradino(np.abs(V[:, 0]), 5.5, 8.5) * gradino(V[:, 2], 46, 50) * (1 - gradino(V[:, 2], 66, 69))
+    g = x.vertex_groups.new(name="_fianchi")
+    for i in np.flatnonzero(w > .02):
+        g.add([int(i)], float(w[i]), "REPLACE")
+    m = x.modifiers.new("Fianchi", "SMOOTH")
+    m.vertex_group, m.factor, m.iterations = g.name, .5, 90
+    x.modifiers.move(x.modifiers.find("Fianchi"), x.modifiers.find("Scheletro") + 1)
+
+
 def costruisci(ob, scarpe=True, peluria=True):
     COSTRUISCI(ob, scarpe, peluria)
     f, me = pronti()["felpa"], ob["felpa"].data
@@ -514,6 +527,7 @@ def costruisci(ob, scarpe=True, peluria=True):
     v._attr(me, "orli", f["orli"])
     if CORTA:
         _gomito(ob)
+        _fianchi(ob)
     return ob
 
 

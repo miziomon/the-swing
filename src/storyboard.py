@@ -185,8 +185,21 @@ def _sotto_la_manica(ob, fino=7.0):
     """La stoffa e' calcolata da seduto e a braccia giu': col braccio alzato stando in piedi la pelle la buca di qualche millimetro
     davanti all'ascella. Qui si toglie quella del braccio sinistro fino a `fino` cm dalla spalla, poco prima dell'orlo."""
     import corpo
+    import vestiti
     m = corpo.pelle_pronta()["m"]
     ob["corpo"].vertex_groups["_scoperta"].remove(np.flatnonzero((m["parte"] == 1) & (m["s"] < fino)).tolist())
+    x = ob["felpa"]
+    if "Orlo al braccio" in x.modifiers:
+        return
+    # l'orlo, cucito per un braccio che pende, restava teso come un'aletta: lo si accosta al braccio
+    f = vestiti.pronti()["felpa"]
+    s = (f["V"] - corpo.SPALLA) @ corpo.OSSA["braccio"][3][1]
+    g = x.vertex_groups.new(name="_orlo")
+    for i in np.flatnonzero((f["parte"] == 1) & (s > 4.5)):
+        g.add([int(i)], float(min((s[i] - 4.5) / 3, 1)) * .75, "REPLACE")
+    w = x.modifiers.new("Orlo al braccio", "SHRINKWRAP")
+    w.target, w.vertex_group, w.wrap_method, w.wrap_mode, w.offset = ob["corpo"], g.name, "NEAREST_SURFACEPOINT", "OUTSIDE_SURFACE", .006
+    x.modifiers.move(x.modifiers.find(w.name), x.modifiers.find("Scheletro") + 1)
 
 
 def _scheletro(ob, D, corpo, Matrix):

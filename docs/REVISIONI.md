@@ -570,3 +570,27 @@ La chiusura è migliorata, **la svolta no**. Prima di animare:
 4. 27,3-32,7: due dondolii troppo simili. Accorciare, o far crescere di più l'ampiezza e anticipare un primo sorriso.
 
 Minori: altalena di colpo ferma a 5,0; passaggi saltati a 8,7 e 10,3; di fronte sembra in piedi (36,7 e 41). L'anello scuro vicino al gomito nella scena 3 è l'interno della manica, controllato: non è un difetto. Visto da noi: scivolo tagliato a destra nella 2a.
+
+## 30. Maglietta nelle scene del film (29/12/2026)
+Revisore nuovo, 16 fotogrammi di prova e un dettaglio, senza spiegazioni. Voti dati **prima** delle correzioni.
+| Voce | Voto |
+|---|---|
+| Maglietta | 3,5 |
+| Pieghe | 3 |
+| Braccia | 4 |
+| Posa in piedi | 3 |
+| Espressioni | 3 (primi piani 4,5, volo in basso 1,5) |
+| Assenza di errori | 3 |
+
+Conferma mani sulle corde, gomiti, orli, colletto e dinosauro. Nessuna pelle che buca la stoffa.
+
+**Corretto dopo il voto, controllato da noi e non rivotato**
+- 7 e 8, quando passa in basso: il viso sembrava un ghigno. Testa più alta e risata quasi piena.
+- 2a: la manica del braccio alzato pendeva come un'aletta. Ora l'orlo segue il braccio.
+- 3, 5a, 5b: la piega sotto l'ascella era una riga chiara che pareva uno strappo. Ora è morbida.
+
+**Resta**
+- 2a: gambe dritte e peso centrato, un po' rigido. Da sciogliere quando si anima.
+- Interno delle maniche molto scuro; lucciole sulla maglietta che sembrano bottoni; petto quasi senza pieghe.
+
+Trovati da noi prima del voto: braccio alzato che bucava la manica nella 2a, macchia azzurra sulla pancia nel volo (la luce fredda era tarata sulla felpa).

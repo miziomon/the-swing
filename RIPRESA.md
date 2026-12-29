@@ -1,6 +1,4 @@
-# Da dove riprendere (29/12/2026, 18:00)
-
-Pausa chiesta da Maurizio: ha chiuso il portatile. Nessun processo in corso.
+# Da dove riprendere (29/12/2026, sera)
 
 ## Deciso
 - **Maglietta** a maniche corte verde salvia con dinosauro crema: «mi piace di più». La felpa è scartata.
@@ -8,11 +6,10 @@ Pausa chiesta da Maurizio: ha chiuso il portatile. Nessun processo in corso.
 - Musica: Lyria B, abbassata di 3 dB. Risata: Pixabay. **Vento, cigolio e cicale generati da codice non lo convincono**: vuole suoni registrati.
 
 ## Da fare, in ordine
-1. **Maglietta**, ramo `prova/maglietta` in `render/wt/maglietta` (lavoro interrotto e salvato, NON ancora rivisto: rileggere il diff di `src/vestiti.py`, `src/capi.py`, `src/confronto_capi.py` prima di usarlo). Si accende con la variabile `CAPO`. Restano: una o due pieghe dall'ascella verso il petto, la piega del gomito troppo netta, il controllo di volo, campo largo e gambe raccolte. Anteprime in `render/wt/maglietta/render/capi/maglietta/*_g.png`.
-2. Revisione indipendente della maglietta, poi unione in `main`, che ha già le correzioni alla posa e alle scene (commit 608fa52).
-3. **Suoni registrati**: vento leggero, cigolio di altalena (o simile), cicale e natura in un parco d'estate. Preferire CC0 o licenza chiara; proporre pochi candidati con link, durata e licenza e farglieli ascoltare. Pixabay blocca lo scaricamento automatico: lì scarica lui.
-4. Pose a 1280, un Blender alla volta, circa un'ora. Le pose in `render/animatic2/` sono della versione vecchia: vanno rifatte tutte.
-   `bash src/animatic.sh 2a 4 4b 4c 5a 5a+ 5b 5b+ 6 8 7 3 1 2c 0a 0b`
+1. Maglietta: fatta, rivista e unita in `main` (REVISIONI, sezione 30).
+2. Pose a 1280: in corso dalle 19:41, registro in `render/animatic2/log.txt`. Se si interrompe, rilanciare `bash src/animatic.sh riprendi=1 0a 0b 2c 4 4b 4c 3 1 2a 5a 5a+ 5b 5b+ 6 8 7` (prima togliere `render/.gpu` se è rimasto).
+3. Avvisare Maurizio per email quando Blender ha finito (chiesto da lui).
+4. Suoni: aspettare che scelga fra gli otto in `musica/suoni-da-ascoltare/`, poi montarli in `src/suoni.py` e aggiornare i titoli.
 5. `.venv/Scripts/python.exe src/animatic_video.py`, controllo, lettura alla cieca, consegna.
 
 ## Aperto

@@ -219,9 +219,10 @@ def recita(k, f, s):
             esp = ("felice", .75 * tratto(t, 46, 64), "scoperta")
         vento = .018 * abs(math.sin(2 * math.pi * (f - 800) / tg.T))
     elif k in "78":
-        esp = ("risata", .55 + .45 * tratto(1 - a / ampiezza, .4, 1.8), "felice")      # scoppia quando e' in alto
+        alto = tratto(1 - a / ampiezza, .4, 1.8)
+        esp = ("risata", .85 + .15 * alto, "felice")      # piena quando e' in alto; a meta' con "felice" diventava un ghigno
         p["fase"] = 1.15 + .425 * p["fase"]               # di fronte, con le gambe raccolte sembra in piedi
-        p["gira"] = [*s["gira"], *prove_sorriso.testa_di("risata", "7C")]
+        p["gira"] = [*s["gira"], *prove_sorriso.testa_di("risata", "7C"), ("testa", "X", -13 * (1 - alto))]      # in basso il mento si alza
         vento = .012 * abs(math.sin(2 * math.pi * (f - 800) / tg.T))
     p["fase"] = min(max(p["fase"], 0), 2)
     return p, esp, sguardo, vento

@@ -59,3 +59,10 @@ La risposta: maglietta a maniche corte con un dinosauro crema. Il repository è 
 > si procedi con la prova confonto maglietta. dinosuto compreso (anche sulla magliaetta). occhio alle pieghe della maglietta
 
 > maglietta mi piace di più ma devo chiudere portatile. dobbiamo continuare più tardi. possiamomettere in pausa?  poi inizia a cercare parallelamente dei suoni campionati, quelli generati non sono convinceti. la ricerca falla dopo con calma ma dobbiamo trovare uno o più suoni di vento, cigolio altalena (o auqlcosa che gli assomigli) e poi suono cicale/natura che possiamo ascotlare in un parco d'estate.
+
+## 29/12/2026 sera, alla ripresa
+> riprendi da RIPRESA.md
+
+> come sta andando?
+
+> si ok scxarica i suoni e apri cartella in modo che possa ascoltarli poi quando belndere a finito mandami una mail per avvisarmi

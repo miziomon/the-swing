@@ -39,4 +39,17 @@ Le fonti scientifiche sono state lette in sintesi dai risultati di ricerca, non 
 | Vento, cigolio, cicale | nostri, `src/suoni.py` | nessun vincolo |
 | Montaggio | FFmpeg | LGPL/GPL |
 
+### Suoni registrati in prova
+Anteprime MP3 da Freesound in `musica/suoni-da-ascoltare/` (fuori dal repository). Licenza **CC0** letta sulla pagina di ognuno: nessun obbligo di citazione, ma gli autori vanno nei titoli.
+| File | Suono e autore | Durata |
+|---|---|---|
+| cigolio-1 | [Swing, karlis.stigis](https://freesound.org/s/168640) | 1:21 |
+| cigolio-2 | [Swing.WAV, Sandermotions](https://freesound.org/s/278861) | 0:24 |
+| cigolio-3 | [clean_swing_squeaking, DanielVega](https://freesound.org/s/610413) | 0:22 |
+| vento-1 | [LateSummer quiet woods, kvgarlic](https://freesound.org/s/650337) | 9:32 |
+| vento-2 | [Autumn woods soundscape, kvgarlic](https://freesound.org/s/832629) | 5:25 |
+| cicale-1 | [Cicada in the countryside, felix.blume](https://freesound.org/s/384237) | 8:20 |
+| cicale-2 | [DeepSummerInsectsJune, kvgarlic](https://freesound.org/s/161980) | 2:51 |
+| cicale-3 | [Biokovo, blaukreuz](https://freesound.org/s/195731) | 0:56 |
+
 I titoli (`src/titoli.py`) elencano solo ciò che è servito al film. OpenCV e scikit-image sono stati usati nelle prove, non qui.
