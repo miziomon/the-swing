@@ -497,6 +497,8 @@ def prepara(ob, mat=None):
     import bl
     t, te = ob["testa_dati"], ob["testa"]
     K = chiavi_pronte(t)
+    if leonardo.VARIANTE:
+        leonardo.cinque_anni.ritira_risvolto(t, K)
     if LATTE:
         import sorriso
         K = {**K, **sorriso.chiavi_pronte(t)}
