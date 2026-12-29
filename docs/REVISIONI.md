@@ -449,3 +449,59 @@ Revisore nuovo, solo le immagini in ordine, senza testi. La storia è stata rico
 
 **Ritoccati anche**: 2C (guarda i piedi, prima lo sguardo non aveva bersaglio), 1B e 1C (più curiosità).
 **Restano**: «il vento si vede, ma non che cosa gli insegni» (da verificare nell'anteprima); 2B giudicata superflua (decide Maurizio); albero, scivolo e panchina fuori campo nella 7; schiena dritta nella 3D; sorriso un po' rigido nella 7. Ritmo e sincronia si giudicano solo in movimento.
+
+## 25. Animatic: lettura alla cieca (29/12/2026)
+Revisore nuovo, solo fotogrammi ogni mezzo secondo, senza didascalie. La storia è stata ricostruita bene. «Si capisce che riesce, non perché.»
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Chiarezza della storia | 4 | Arco emotivo | 4 |
+| Chiarezza della svolta | 3 | Ritmo e durate | 3 |
+| Composizione | 4 | Difetti evidenti (5 = nessuno) | 3 |
+| Continuità | 3 | | |
+
+Media 3,4. Le sei correzioni della sezione 24, rivotate così:
+- **Tengono**: direzioni degli stacchi («senza scavalcamenti») e taglio del corpo nella 5a.
+- **Non bastano**: la 3B che pedala somiglia ancora al gesto giusto; nella 5A le gambe sovrapposte sembrano ancora una; il salto di luce 4-5a si nota ancora; la felpa della 7 vira ancora al petrolio.
+
+**Da correggere prima di animare, secondo il revisore**
+- 13,5-14 s: il vento si vede solo dai ricci. Servono foglie o petali da sinistra e uno spostamento netto dell'altalena.
+- 14-14,5 s: manca l'inizio del gesto, e lui non si guarda le gambe abbastanza a lungo.
+- 7,5-8 e 16-16,5 s: gesto sbagliato e gesto giusto troppo simili. Piedi uniti nel giusto, alternanza esagerata nello sbagliato.
+- 14,5-15,5 s: ruotare un po' la camera, così si leggono due gambe.
+- Luce: tre salti (6,5-7, 14-14,5 e 19-19,5 s, il peggiore).
+
+**Minori**: 2B sacrificabile (lo dicono ormai due revisori), ricci tagliati in alto nella 4 e nella 6, occhi chiari nella 1, strisce d'ombra sulla felpa nella 6.
+**Nota**: «piedi uniti» e «gambe sfalsate» si contraddicono con la correzione precedente. Si risolve con la camera, non sfalsando i piedi.
+
+## 26. Stili, età e sorrisi alla cieca (29/12/2026)
+Revisore nuovo, nomi neutri, solo immagini. A = pittorico, B = oggi, C = vicino a Flow. Voti dati prima del giro di ritocchi al pittorico.
+| | Pittorico | Oggi | Vicino a Flow |
+|---|---|---|---|
+| Fascino | 4 | 3 | 3 |
+| Unità fra personaggio e ambiente | 3 | 5 | 4 |
+| Viso | 3 | 4 | 3 |
+| Capelli | 2 | 4 | 2 |
+| Leggibilità da lontano | 4 | 4 | 3 |
+| Originalità | 4 | 1 | 3 |
+| Assenza di difetti | 2 | 4 | 3 |
+
+Sceglie il pittorico, «l'unico con una voce poetica», a patto di rifare ricci e tratteggio sul viso nei primi piani. Ripiego sicuro: lo stile di oggi.
+
+| | Oggi | Cinque anni |
+|---|---|---|
+| Età dimostrata | 6-7 | 3-4 |
+| Somiglianza con un personaggio esistente | 4, «Luca» | 2, tipo generico |
+| Fascino, occhi | 4, 4 | 4, 4 |
+| Capelli, naturalezza | 4, 4 | 3, 3 |
+
+Sceglie i cinque anni: «più vulnerabile, meno derivativo». Chiede iridi un po' più piccole e un'attaccatura dei ricci più morbida. Iridi e fronte più misurate lo riporterebbero anche verso i cinque anni.
+
+**Sorrisi**, sincerità da 1 a 5: nella 6 `scoperta` 4 (la scelta), bocca chiusa 4, `felice` 3 con un ghigno. Nella 7 `risata` 5 (la scelta), `felice` 3, `gioia` di oggi 2.
+
+**Da correggere dopo la scelta**
+- Puntino bianco nella palpebra chiusa della `risata` (verificato: riflesso dell'occhio nella fessura).
+- Occhio di profilo quasi bianco nella 1C, in tutti gli stili.
+- Denti di `scoperta` ancora un po' da adulto: meno e più tondi.
+- Ombra verticale della corda sulla felpa nella 6, sembra una macchia.
+- Pittorico: ricci troppo incisi, tratteggio sul viso, orecchio destro che si fonde con la guancia (giro di ritocchi in corso).
+- Vicino a Flow: sopracciglia tagliate di netto, capelli a scaglie, neo che sembra sporco.
