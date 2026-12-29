@@ -78,7 +78,7 @@ class Campo:
 def _campi(testa):
     """Cranio senza orecchie (per stendere le ciocche) e pelle completa (per le collisioni), da cache."""
     firma = hashlib.sha1(np.round(testa.V, 4).tobytes() + repr((Campo.LO, Campo.HI, Campo.PASSO)).encode()).hexdigest()[:12]
-    file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render", ".cache", f"ricci_{firma}.npz")
+    file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render", ".cache", os.environ.get("LEONARDO", ""), f"ricci_{firma}.npz")
     if os.path.exists(file):
         z = np.load(file)
         campi = []
@@ -241,6 +241,9 @@ NUCA = [
     ([(-6.8, 6.4, -3.3), (-8.6, 7.4, -5.0), (-8.2, 6.5, -7.1), (-7.0, 5.4, -8.9), (-6.9, 4.8, -10.1), (-7.3, 4.6, -10.9)], 1.6),
     ([(-8.4, 4.0, -1.1), (-9.8, 5.3, -3.1), (-10.0, 5.3, -5.4), (-9.1, 4.8, -7.0), (-8.3, 4.6, -8.5), (-8.5, 4.4, -9.6)], 1.5),
 ]
+TAGLIE = {}              # ingrandimento delle ciocche di campo, voce per voce di `g`
+if os.environ.get("LEONARDO"):      # la variante ha un'altra pettinatura
+    from cinque_anni import ATTACCATURA, DISEGNATE, FRONTE, LATI, NUCA, ORLO, TAGLIE, riga
 
 
 class Ricci:
@@ -291,6 +294,8 @@ class Ricci:
         g["R"][OCCHIELLI] *= 0.55
         g["R"][[6, 16, 79]] *= 0.5                    # queste sono proprio sul bordo
         g["piatto"] = np.minimum(g["piatto"], 0.8 / g["R"])      # o l'elica esce dalla massa come un manico
+        for k, v in TAGLIE.items():
+            g[k] = g[k] * v
         devia = np.radians(rng.normal(0, 22, n))
         curva_ = np.radians(rng.normal(0, 7, n))      # gradi per centimetro
 
