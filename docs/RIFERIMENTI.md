@@ -30,3 +30,13 @@ Nano Banana (via OpenRouter) produce solo i concept, che non entrano nel film.
 - Periodo del pendolo: `T = 2π√(L/g)`, cioè 2,84 s con L = 2 m (circa 68 fotogrammi).
 
 Le fonti scientifiche sono state lette in sintesi dai risultati di ricerca, non nel testo integrale: da riaprire prima dell'animazione.
+
+## Audio e titoli di coda
+| Cosa | Fonte | Condizioni |
+|---|---|---|
+| Musica «Playground Swing» | generata con Google Lyria 4 su OpenRouter | uso commerciale da verificare; filigrana SynthID |
+| Risata «Boy Giggling, Playful Laugh» | [virtualzero, Pixabay](https://pixabay.com/it/sound-effects/le-persone-boy-giggling-playful-laugh-hd-379353/) | licenza Pixabay, da rileggere prima di pubblicare; il file da solo non si ridistribuisce |
+| Vento, cigolio, cicale | nostri, `src/suoni.py` | nessun vincolo |
+| Montaggio | FFmpeg | LGPL/GPL |
+
+I titoli (`src/titoli.py`) elencano solo ciò che è servito al film. OpenCV e scikit-image sono stati usati nelle prove, non qui.

@@ -23,3 +23,30 @@ Alle 12:39 Maurizio approva il piano: `docs/PIANO.md`.
 
 ## 29/12/2026, 10:53. Dopo lo storyboard
 > vorrei capire meglio alcune cose: i ricci e i denti adesso sono a posto? le cose da sistemare le hai sistemate tutte? la direzione mi piace abbastanza anche se Leonardo mi sembra molto simile al protagonista di Luca (film animazione walt disney). vorrei fare alcune prove per del punto di vista artistico provando due stili leggermente diversi. il primo con un stile più vicino a flow (film di anaimazione fatto con blender ci cui sul blog c'è articoo in bozza) ed un altro con uno stile più pittorico, come se fosse "disegnato". per queste due prove fare solo 4/5 rendering per vedere la resa. per quando riguarda leonardo si mi piacerebbe portarlo verso i 5 anni. anche in quel caso fai una prova senza eliminare quello fatto sino ad oggi in modo da poter decidere quale usare. per quando rigaurda lo "sforzzo a labbra strette" non riesco a capire in qualhe sezione dello storyboard poterlo vedere quindi questa decisione la rimanderei. per quanto riguada i cambi procedi e rifai lo story board facendomi vedere le differenze in modo che possa valutarle. per quando riguarda il sorreiso a denti scoperti e poca semi aperta mi piace molto, su quello magari fai una paio di prove in più in modo che sia un sorriso/risata che trasmetta gioia e scoperta. oltre a questo vorrei che preparassi un animatic (senza audio). nel mentre crea anche un repo sotto miziomoni e chiamalo "leonardo_altalena". in cui se riesci ricostrutire la storia del progetto con divcerse commit riportando nel readme il promot inziale, le scelte fatte ed anche questo stesso promot per avere lo storico della nostra conversazione. un ultima cosa: se la durata di questa animazione fosse più lunga portala a 50/60 secondi cosa ne pensi? pensi che si possa sviluppare meglio l'aniamazione o ritienti che 25 secondi siano sufficenti?
+
+## 29/12/2026, dopo le prove di stile e il primo animatic. Le scelte
+> partiamo della scelte. stile orginale, il primo che hai propost.  (evitiamo flow e pittirico). leonardo in versione più piccola. sorriso assolutamente si è molto bello e mi piace. per le sette differenze delle storyboard concordo con tutte le tue proposte. per la durata ti propongo due idee per allungare. inizio con inquadreatura parco ed alalena senza leonardo, poi un colpo di vento che fa muovere altalena poi arriva leonardo come da storiaboard, in chiusare un inquadratura che si allontana inquadrando verso l'altro e che sfuma al nero con leonardo che continua a dondolare. pensi che possa avere senso ed aggiunga un po' di "emozione"? quando secondi quadagniamo? poi per audno riguarda i musica e suoni tu puoi aiutarmi o devo cercarli io? in particoalre vorrei il suono della risata, altalena che cigola, il rumore ambitale del parco con il vento e magari due cicale. e poi la musica di sottofondo pensi che debba essere gestita in qualche modo per sincronizzarla con il video?. prima di procedere con il prossimo passo rispondimi e poi decidiamo se fare una 4° versione dello story board oppure fare animatic
+
+La risposta, in breve: le due idee aggiungono circa 10 secondi, per un totale di circa 42. Il vento dell'apertura torna a metà storia e lo riconosciamo. Vento, cigolio e cicale si possono fare da codice, la risata no. La musica va agganciata in pochi punti. Meglio l'animatic di un quarto storyboard.
+
+## 29/12/2026. Si parte
+> risata e musica cerco io. adesso proviamo animatic con nuove indicazioni e durata più lunga
+
+## 29/12/2026, mentre l'animatic si rende
+> hai già fatto i suoni? posso sentili?
+
+> come li hai generati questi suoni?
+
+> con lyra4 puoi fare anche audio oltre i 30 secondi. riesci a farlo della durata esatta del filmato? e sembre per quanto riguarda lyra può gestire anche i suoni come cigolia altalena, vento e cicale?
+
+La risposta: musica sì, chiesta un po' più lunga e tagliata al fotogramma. Suoni no: restano da codice, perché seguono l'altalena.
+
+> ok allora chiedi due prove a lyra per la musica di sottofondo così li mettin insieme all'animatic. come stule vorre qualcosa con chitarra acustica, genere folks. prendi questa traccia come riferimento: https://www.youtube.com/watch?v=h3lj2-J2Ze0  ( the folks - my october).
+
+> per la risata prova a prendere qusta https://pixabay.com/it/sound-effects/le-persone-boy-giggling-playful-laugh-hd-379353/ mentre per lyra mi paice la versione 2
+
+> messo risata nella cartella. il volume del vento e delle cicale è troppo forte rispetto alla musica di sottofondo
+
+> poi aggiungi a fine video i riferimenti per musica e risata ed anche tutti i credits per le librerie usate. se vuoi anche con una piccola animazione che scorre da basseo verso altro come nei film
+
+> a che punto è animatic? musica di sottofondo ancora forte, abbassala ancora un pochino

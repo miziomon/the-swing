@@ -2,6 +2,8 @@
 
 Domanda di Maurizio, 29/12/2026: portarlo a 50-60 secondi aiuta?
 
+**Com'è andata (29/12/2026)**: Maurizio ha proposto un'apertura sul parco vuoto, con il vento che muove l'altalena, e una chiusura con la camera che si allontana e sfuma al nero. Con quelle due idee e i secondi in più su vento e gesto il secondo animatic durava 43 secondi. Dopo la lettura alla cieca sono diventati **47**: un dondolio in più quando trova il ritmo e una chiusura più lenta (`src/taglio.py`). Quello che segue è il parere dato prima.
+
 **Risposta breve**: allungare aiuta, ma di poco. Con la storia di oggi consiglio 31-33 secondi. A 50-60 ci arriverei solo con un episodio in più.
 
 La prima versione di questo parere diceva 45-50 secondi. L'ha cambiata la lettura alla cieca dell'animatic: «un solo ostacolo e una sola idea non reggono 50».

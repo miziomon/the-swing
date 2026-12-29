@@ -522,3 +522,29 @@ Altro revisore nuovo. Pittorico dopo i ritocchi, e Leonardo di cinque anni con i
 - **Cinque anni**: 5 anni nelle scene (4 e mezzo-6), 5-6 a figura intera. Il revisore precedente diceva 3-4. Somiglianza con Luca 3 su 5, «aria di famiglia, non copia» (2 per il precedente; il Leonardo di oggi ha 4).
 - **Sorrisi su questo viso**: `scoperta` sincerità 3, `risata` 4,5.
 - **Da fermare**: denti di `scoperta` troppi e squadrati (lo dicono due revisori); occhio di profilo e scarpe fra i fiori nella 1C pittorica; ricci e orecchio sinistro nei primi piani pittorici.
+
+## 28. Secondo animatic: lettura alla cieca (29/12/2026)
+Revisore nuovo, tre pose al secondo, senza didascalie. Ha visto la versione da 43 secondi; quella consegnata è già corretta.
+| Voce | Primo animatic | Secondo |
+|---|---|---|
+| Chiarezza della storia | 4 | 4 |
+| Chiarezza della svolta | 3 | 3 |
+| Composizione | 4 | 4 |
+| Continuità | 3 | 3 |
+| Arco emotivo | 4 | 4 |
+| Ritmo e durate | 3 | 3 |
+| Assenza di errori | 3 | 3 |
+| Apertura | | 4 |
+| Chiusura | | 3 |
+
+- **Funziona**: il vento dell'inizio che torna a metà storia è «chiaro, il migliore» dei richiami. La storia è stata ricostruita per intero.
+- **Non bastava**: «si vede che riesce, non perché».
+
+**Corretto dopo il voto**
+- 5a: camera di tre quarti con viso e piedi insieme (il cavalletto vicino non si vede, le ombre sì). La prima spinta fuori tempo frena, lui se ne accorge, la seconda è a tempo.
+- 4: spinta del vento da 6 a 11 gradi.
+- 2a: a figura intera, in piedi davanti alla seduta. Prima sembrava già seduto.
+- 3: 4 secondi invece di 5. 5b: due dondolii invece di uno, da 12 a 17 gradi.
+- Luce: la 4 si scalda verso la fine e la 5b è già a due terzi della strada verso il tramonto.
+- 8: la camera si ferma prima della dissolvenza.
+- 7: la risata cresce e scoppia nel punto più alto.
