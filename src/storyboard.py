@@ -160,7 +160,7 @@ def mano_sulla_corda(accanto, dietro, giro, testa):
                 radice = np.eye(4)
                 radice[:3, :3] = corpo._rot((0, 0, 1), giro)
                 radice[:3, 3] = corda - accanto * 100, dietro * 100, 0
-                posa.update(corpo._braccio(corpo.muovi(posa, radice), o["corda"], 56 - giro)[0])
+                posa.update(corpo._braccio(corpo.muovi(posa, radice), o["corda"], 81 - giro)[0])
             else:
                 posa.update(braccio=rx(-4) @ corpo._rot((0, 1, 0), 22), avambraccio=rx(-14))
             D[lato] = corpo.muovi(posa, np.eye(4))
@@ -177,7 +177,16 @@ def mano_sulla_corda(accanto, dietro, giro, testa):
         lookdev_camere.gira(ob, "testa", "X", testa[0])
         lookdev_camere.gira(ob, "testa", "Z", testa[1])
         vestiti.segui(ob, "riposo")
+        _sotto_la_manica(ob)
     return metti
+
+
+def _sotto_la_manica(ob, fino=7.0):
+    """La stoffa e' calcolata da seduto e a braccia giu': col braccio alzato stando in piedi la pelle la buca di qualche millimetro
+    davanti all'ascella. Qui si toglie quella del braccio sinistro fino a `fino` cm dalla spalla, poco prima dell'orlo."""
+    import corpo
+    m = corpo.pelle_pronta()["m"]
+    ob["corpo"].vertex_groups["_scoperta"].remove(np.flatnonzero((m["parte"] == 1) & (m["s"] < fino)).tolist())
 
 
 def _scheletro(ob, D, corpo, Matrix):

@@ -1450,7 +1450,7 @@ def costruisci(ob, scarpe=True, peluria=True):
 
 
 SOLE_FELPA = {"ritmo": ("#e4d59b", 1.12)}     # luce di parco.LUCI: colore del sole sulla felpa, quanto piu' forte
-SOTTO_FELPA = {"oro": ("#7fa6e0", 12.0, .8)}   # luce da sotto, solo sulla felpa: colore, watt; quanto si toglie il rosso dal basso
+SOTTO_FELPA = {"oro": ("#7fa6e0", 3.6, .24)}   # luce da sotto, solo sulla felpa: colore, watt; quanto si toglie il rosso dal basso
 
 
 def sole_felpa(ob, luce):

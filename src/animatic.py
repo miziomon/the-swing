@@ -10,8 +10,9 @@ import math
 import os
 import sys
 
-os.environ.setdefault("LEONARDO", "cinque")              # le scelte del 29/12: Leonardo piccolo e denti da latte
+os.environ.setdefault("LEONARDO", "cinque")              # le scelte del 29/12: Leonardo piccolo, denti da latte e maglietta
 os.environ.setdefault("DENTI", "latte")
+os.environ.setdefault("CAPO", "maglietta")
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -171,7 +172,7 @@ def recita(k, f, s):
         esp = ("curiosita", .7 + .15 * tratto(t, 35, 75), "neutro")
     elif k == "2a":
         su, giu = tratto(t, 1, 12) * (1 - tratto(t, 21, 31)), tratto(t, 21, 31)
-        p["in_piedi"] = sb.mano_sulla_corda(.27, .13, 24, (2 - 13 * su + 7 * giu, 6 + 6 * su + 14 * giu))
+        p["in_piedi"] = sb.mano_sulla_corda(.31, .04, 0, (2 - 13 * su + 7 * giu, 18 + 6 * su + 14 * giu))
         esp, sguardo = ("curiosita", .4 + .3 * su, "neutro"), (8 + 4 * giu, -2 + 16 * su - 12 * giu)
     elif k == "2c":
         dondola = math.sin(2 * math.pi * t / 30)
@@ -241,6 +242,7 @@ def main(arg):
     opz = {"w": 1280, "spp": 24, "dove": DOVE, **dict(a.split("=", 1) for a in arg if "=" in a)}
     passo, dove, solo = int(opz.get("passo", 4)), opz.pop("dove"), opz.pop("solo", "")
     prepara()
+    assert "capi" in sys.modules                         # veste la maglietta, non la felpa di prima
     base = dove
     for nome in [a for a in arg if "=" not in a]:
         k, dove = nome.rstrip("+"), base + "/calda" * nome.endswith("+")

@@ -497,13 +497,13 @@ def _risvolti(ob):
 def _gomito(ob):
     """Il gomito finora era coperto: molto piegato, la pelle dell'incavo si chiudeva in un taglio e fuori sporgeva a punta. Li' si spiana."""
     c, p = ob["corpo"], corpo.pelle_pronta()
-    w = (p["m"]["parte"] == 1) * campana(p["m"]["s"] - corpo.L_BRACCIO, 2.6)
+    w = (p["m"]["parte"] == 1) * campana(p["m"]["s"] - corpo.L_BRACCIO, 3.4)
     w = np.r_[w, w[ob["dati"]["gemelli"]]]
     g = c.vertex_groups.new(name="_gomito")
     for i in np.flatnonzero(w > .02):
         g.add([int(i)], float(w[i]), "REPLACE")
     m = c.modifiers.new("Gomito", "CORRECTIVE_SMOOTH")
-    m.use_only_smooth, m.vertex_group, m.factor, m.iterations = True, "_gomito", .5, 26
+    m.use_only_smooth, m.vertex_group, m.factor, m.iterations = True, "_gomito", .8, 70
     c.modifiers.move(c.modifiers.find("Gomito"), c.modifiers.find("Scheletro") + 1)
 
 
