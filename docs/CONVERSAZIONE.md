@@ -57,3 +57,5 @@ La risposta: musica sì, chiesta un po' più lunga e tagliata al fotogramma. Suo
 La risposta: maglietta a maniche corte con un dinosauro crema. Il repository è privato: il link nei titoli porta a una pagina di errore finché non decide lui.
 
 > si procedi con la prova confonto maglietta. dinosuto compreso (anche sulla magliaetta). occhio alle pieghe della maglietta
+
+> maglietta mi piace di più ma devo chiudere portatile. dobbiamo continuare più tardi. possiamomettere in pausa?  poi inizia a cercare parallelamente dei suoni campionati, quelli generati non sono convinceti. la ricerca falla dopo con calma ma dobbiamo trovare uno o più suoni di vento, cigolio altalena (o auqlcosa che gli assomigli) e poi suono cicale/natura che possiamo ascotlare in un parco d'estate.
