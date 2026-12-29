@@ -1,4 +1,4 @@
-"""Secondo taglio dell'animatic (47 s): scene, didascalie e angolo dell'altalena. Lo storyboard v3 resta su tavole.py.
+"""Terzo taglio dell'animatic (47 s): scene, didascalie e angolo dell'altalena. Lo storyboard v3 resta su tavole.py.
 
 Fotogrammi a 24 al secondo, da 1 a 1120. Le scene da 1 a 7 tengono il nome dello storyboard; 0 e' l'apertura vuota, 8 la chiusura.
 """
@@ -13,10 +13,12 @@ BUIO = (1060, 1096)                      # dissolvenza al nero; poi un secondo d
 SCENE = {
     "0a": ((1, 60), "Il parco vuoto"), "0b": ((61, 120), "Il vento la muove"), "1": ((121, 208), "L'arrivo"),
     "2a": ((209, 248), "La presa"), "2c": ((249, 288), "Seduto"), "3": ((289, 384), "I tentativi"), "4": ((385, 466), "Il soffio di vento"),
-    "4b": ((467, 492), "Le gambe"), "4c": ((493, 520), "L'idea"),
-    "5a": ((521, 656), "Il gesto giusto"), "5b": ((657, 792), "Trova il ritmo"), "6": ((793, 860), "Il sorriso"), "7": ((861, 944), "Il volo"),
+    "4b": ((467, 524), "Le gambe"), "4c": ((525, 564), "L'idea"),
+    "5a": ((565, 680), "Il gesto giusto"), "5b": ((681, 792), "Trova il ritmo"), "6": ((793, 860), "Il sorriso"), "7": ((861, 944), "Il volo"),
     "8": ((945, 1120), "La chiusura"),
 }
+# dove passa del tempo lo stacco e' una dissolvenza: 12 fotogrammi, meta' per parte. Gli altri stacchi cadono sul movimento
+DISSOLVENZE, META = {"2c": "2a", "6": "5b"}, 6            # scena che entra: scena che esce
 
 # da quale fotogramma vale, sigla, titolo, azione
 TAVOLE = [
@@ -32,11 +34,11 @@ TAVOLE = [
     (385, "4A", "Il sospiro", "Guarda in basso."),
     (SOFFIO_4, "4B", "Lo stesso vento", "Torna il soffio dell'inizio, con le stesse foglie, e spinge l'altalena. Alza gli occhi: non è stato lui."),
     (453, "4B", "Lo stesso vento", "L'altalena va da sola. Lui la sente, e si guarda le gambe."),
-    (467, "4C", "Le gambe", "La seduta va avanti e le gambe si distendono da sole, senza che lui faccia niente."),
-    (493, "4D", "L'idea", "L'ha visto. Ci pensa, e gli scappa un mezzo sorriso."),
-    (521, "5A", "Ci prova, fuori tempo", "Distende le gambe mentre l'altalena torna indietro: lei rallenta. Lui se ne accorge."),
-    (588, "5B", "A tempo", "Aspetta il punto più indietro, poi si butta: gambe distese insieme all'altalena. E lei risponde."),
-    (657, "5C", "Trova il ritmo", "Stesso gesto con tutto il corpo: raccolto indietro, disteso in avanti. A ogni dondolio sale di più, e comincia a sorridere."),
+    (467, "4C", "Le gambe", "Un dondolio intero: avanti le gambe si distendono, indietro si raccolgono. Fa tutto il vento."),
+    (525, "4D", "L'idea", "L'ha visto. Ci pensa, e gli scappa un mezzo sorriso."),
+    (565, "5A", "Ci prova", "Raccoglie le gambe da solo, aspetta il punto più indietro e le distende appena, come faceva il vento."),
+    (634, "5B", "Lei risponde", "L'altalena sale un po' di più. Alza gli occhi, e ci mette tutta la forza."),
+    (681, "5C", "Trova il ritmo", "Stesso gesto con tutto il corpo. A ogni dondolio sale di più, e comincia a sorridere."),
     (793, "6A", "Se ne accorge", "Gli occhi si aprono: sta andando davvero. Lo stupore diventa sorriso."),
     (861, "7A", "Il volo", "Sale verso di noi contro il sole, e ride."),
     (945, "8A", "La camera si allontana", "Arretra lungo la strada dell'apertura e sale verso il cielo, poi si ferma. Lui continua a dondolare."),
@@ -47,14 +49,13 @@ TAVOLE = [
 # cambia l'ampiezza, mai il tempo. Nella 3 non oscilla: trema.
 _VUOTA = [(1, 0), (SOFFIO_0 + 4, 0), (63, -13), (97, 12), (131, -12), (165, 10), (199, -8), (233, 6)]
 _PASSO = lambda a, gradi: [(a + 34 * i, gradi * (-1) ** i) for i in range(8)]
-_SOFFIO = [(385, 0), (SOFFIO_4, 0), (426, -11), (460, 10), (494, -9), (528, 8)]
+_SOFFIO = [(385, 0), (SOFFIO_4, 0), (426, -11), (460, 10), (494, -9), (528, 8), (562, -6.5), (596, 5.5)]
+_GESTO = [(528, 8), (562, -6.5), (596, 5.5), (630, -9), (664, 12), (698, -17), (732, 20), (766, -25), (800, 28)]
 ESTREMI = {
     "0a": _VUOTA, "0b": _VUOTA, "1": _VUOTA, "2a": [(1, 0), (FINE, 0)], "2c": [(1, 0), (FINE, 0)],
     "3": [(289, 0), (301, 2), (314, -2), (327, 3), (340, -2.5), (352, 4), (364, -2), (376, 1), (388, 0)],
     "4": _SOFFIO, "4b": _SOFFIO, "4c": _SOFFIO,
-    # il primo tentativo la frena, il secondo la fa ripartire
-    "5a": [(494, -9), (528, 8), (562, -5), (596, 3), (630, -13), (664, 15)],
-    "5b": [(630, -13), (664, 15), (698, -18), (732, 21), (766, -25), (800, 28)],
+    "5a": _GESTO, "5b": _GESTO,                          # si sta spegnendo; il primo gesto la riprende
     "6": _PASSO(732, 28), "7": _PASSO(800, 40), "8": _PASSO(936, 36),
 }
 

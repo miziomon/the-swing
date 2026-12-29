@@ -72,3 +72,9 @@ La risposta: maglietta a maniche corte con un dinosauro crema. Il repository è 
 > proviamo con vento-6 ma non lo mettere troppo forte. e poi forse dovremmo alzare il volume durante le folate e poi abbasarlo per non tenrlo sempre costante
 
 > adesso a che punto sei?
+
+> procedi con 1,2,3,5,6 poi fai nuovo animatic lasciando quello attuale. occhio solo ai cambi di inquadratura che forse sono un po' troppo bruschi. fatto questo il prossimo passo qual'è. per provare la fluidita della nimazioni fai una versione senza texture? risponimi prima di inziare con le proposte
+
+La risposta: stacchi sul movimento, luce continua, due dissolvenze (10 s e 33 s), poi prova a 24 fotogrammi con colori piatti sui secondi 17-39.
+
+> ok provedi. quando hai finito mandami mail

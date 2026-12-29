@@ -1,6 +1,6 @@
 """Monta l'animatic: .venv/Scripts/python.exe src/animatic_video.py [cartella delle pose [uscita.mp4]]
 
-Pose di render/animatic2/. In coda i titoli di titoli.py. Audio: la musica scelta in musica.py e i suoni provvisori di suoni.py. Sotto l'immagine: scena, azione, tempo. Se manca una posa si ferma.
+Pose di render/animatic3/. In coda i titoli di titoli.py. Audio: la musica scelta in musica.py e i suoni di suoni.py. Sotto l'immagine: scena, azione, tempo. Se manca una posa si ferma.
 """
 import functools
 import os
@@ -14,30 +14,41 @@ import taglio as tg
 import titoli
 
 ROOT = musica.ROOT
-POSE = sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/render/animatic2"
+POSE = sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/render/animatic3"
 W, H, A = 1920, 1080, 804
 FONDO, CHIARO, TENUE, CORALLO, SPENTO = "#1d1815", "#f3ece2", "#a3958a", "#e8694a", "#4a3f38"
 carattere = functools.cache(lambda n, grassetto=False: ImageFont.truetype("segoeuib.ttf" if grassetto else "segoeui.ttf", n))
 
 
 @functools.lru_cache(4)
-def posa(f):
-    """L'ultima posa resa nella stessa scena."""
-    a = tg.SCENE[tg.scena(f)][0][0]
-    k = next((k for k in range(f, a - 1, -1) if os.path.exists(f"{POSE}/{k:04d}.png")), None)
-    if k is None or f - k > 4 and f <= tg.BUIO[1]:
-        raise SystemExit(f"manca la posa del fotogramma {f}")
-    return k
+def posa(f, s=None):
+    """File dell'ultima posa resa nella stessa scena. Con `s` si puo' chiedere una scena poco prima o poco dopo i suoi limiti."""
+    s = s or tg.scena(f)
+    a, b = tg.SCENE[s][0]
+    nome = lambda k: f"{k:04d}" if a <= k <= b else f"oltre/{s}-{k:04d}"
+    k = next((k for k in range(f, a - 9, -1) if os.path.exists(f"{POSE}/{nome(k)}.png")), None)
+    if k is None or f - k > 3 and f <= tg.BUIO[1]:
+        raise SystemExit(f"manca la posa del fotogramma {f} della scena {s}")
+    return s, k, nome(k)
 
 
 @functools.lru_cache(4)
-def immagine(k):
-    im = Image.open(f"{POSE}/{k:04d}.png").convert("RGB")
-    s = tg.scena(k)
-    if s in ("5a", "5b"):                                # la luce si scalda senza stacchi: stessa posa resa con due luci
+def immagine(posa):
+    s, k, nome = posa
+    im = Image.open(f"{POSE}/{nome}.png").convert("RGB")
+    if s in ("5a", "5b") and "/" not in nome:              # la luce si scalda senza stacchi: stessa posa resa con due luci
         (a, b), _ = tg.SCENE[s]
         im = Image.blend(im, Image.open(f"{POSE}/calda/{k:04d}.png").convert("RGB"), (k - a) / (b - a))
     return im.resize((W, A), Image.LANCZOS)
+
+
+def inquadratura(f):
+    """L'immagine del fotogramma f, con le dissolvenze di taglio.py."""
+    for entra, esce in tg.DISSOLVENZE.items():
+        a = tg.SCENE[entra][0][0]
+        if -tg.META <= f - a < tg.META:
+            return Image.blend(immagine(posa(f, esce)), immagine(posa(f, entra)), (f - a + tg.META + .5) / (2 * tg.META))
+    return immagine(posa(f))
 
 
 def a_capo(d, testo, font, largo):
@@ -55,7 +66,7 @@ def quadro(f):
     _, sigla, titolo, azione = [t for t in tg.TAVOLE if t[0] <= f][-1]
     im = Image.new("RGB", (W, H), FONDO)
     luce = 1 - tg.tratto(f, *tg.BUIO)
-    im.paste(immagine(posa(f)).point(lambda v: v * luce) if luce < 1 else immagine(posa(f)), (0, 0))
+    im.paste(inquadratura(f).point(lambda v: v * luce) if luce < 1 else inquadratura(f), (0, 0))
     d = ImageDraw.Draw(im)
     for (a, b), _ in tg.SCENE.values():                  # barra del tempo, una tacca per scena
         x1, x2 = (a - 1) / tg.FINE * W, b / tg.FINE * W
@@ -69,15 +80,15 @@ def quadro(f):
     d.text((W - 60, A + 46), f"{(f - 1) / tg.FPS:.1f}".replace(".", ",") + " s", CHIARO, carattere(54, True), "ra")
     d.text((W - 60, A + 118), f"fotogramma {f} di {tg.FINE}", TENUE, carattere(25), "ra")
     d.text((W - 60, H - 88), "animatic, non è l'animazione", TENUE, carattere(22), "ra")
-    d.text((W - 60, H - 54), "musica, risata e suoni provvisori", TENUE, carattere(22), "ra")
+    d.text((W - 60, H - 54), "audio di prova", TENUE, carattere(22), "ra")
     return im
 
 
 if __name__ == "__main__":
-    uscita = sys.argv[2] if len(sys.argv) > 2 else f"{ROOT}/bozze/animatic-v2-leonardo-altalena.mp4"
+    uscita = sys.argv[2] if len(sys.argv) > 2 else f"{ROOT}/bozze/animatic-v3-the-swing.mp4"
     traccia = musica.mescola(f"{ROOT}/render/musica/film.wav", coda=titoli.durata(H) / tg.FPS)
     for f in range(1, tg.FINE + 1):
-        posa(f)
+        inquadratura(f) if any(abs(f - tg.SCENE[k][0][0]) <= tg.META for k in tg.DISSOLVENZE) else posa(f)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(tg.FPS), "-i", "-", "-i", traccia,
                           "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", uscita], stdin=subprocess.PIPE)
     for f in range(1, tg.FINE + 1):
