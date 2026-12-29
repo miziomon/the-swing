@@ -27,4 +27,4 @@ Sulle 32 pose di `espressioni.controlla` le palpebre non entrano mai nell'occhio
 - Corpo, mani e gambe sono quelli di oggi: a figura intera l'età scende meno che nel primo piano.
 
 ## Se viene scelta
-Rendere `cinque` il valore predefinito, rifare storyboard e animatic, riguardare le inquadrature strette (occhi circa 2 cm più bassi) e la testa da dietro, mai resa. Il nuovo sorriso va riprovato su questo viso.
+Rendere `cinque` il valore predefinito, rifare storyboard e animatic, riguardare le inquadrature strette (occhi circa 2 cm più bassi) e la testa da dietro, mai resa. Il sorriso nuovo su questo viso è provato in due tavole (`6B-scoperta.jpg`, `7C-risata.jpg`, con `LEONARDO=cinque DENTI=latte`) e regge senza ritocchi.
