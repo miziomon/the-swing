@@ -27,7 +27,6 @@ CLASSI = {
     "metallo": ("corallo", "acciaio", "zinco"), "sabbia": ("anticaduta", "sass"), "terreno": ("terreno",), "erba": ("erba", "steli"),
     "foglie": ("foglie",), "tronco": ("corteccia",), "fiori": ("petal", "bottone"), "granelli": ("polline",),
 }
-PIANTE = [list(CLASSI).index(k) for k in ("erba", "foglie", "fiori")]
 NOMI = {"7C": "scena-7-volo"}
 LAVORO = "render/pittorico"
 _ricci = []                                              # l'ultima chioma costruita: bozze.monta non la restituisce
@@ -68,8 +67,6 @@ def segna():
             if nome == "ancora":
                 a = N.new("ShaderNodeAttribute")
                 a.attribute_name = "ancora"
-                if classe(m.name) in PIANTE:             # erba, chiome e fiori sono istanze: con il vento la pennellata segue il suo ciuffo
-                    a.attribute_type, a.attribute_name = "INSTANCER", "tinta"
                 L.new(a.outputs["Vector"], o.inputs["Color"])
             else:
                 c, a = N.new("ShaderNodeCombineColor"), N.new("ShaderNodeAttribute")
@@ -143,8 +140,7 @@ def passate(nome, w, spp, scala=2):
     M = np.array(cam.matrix_world.inverted())
     W = np.array(cam.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=w, y=h)) @ M
     np.savez(base + ".npz", vista=M, proietta=W, ciocche=ciocche(), occhi=occhi(), classi=list(CLASSI), esposizione=sc.view_settings.exposure,
-             vento=bpy.data.node_groups["Semina"].nodes["Vento"].outputs[0].default_value,
-             **{k: v.astype(np.float32 if k in ("posto", "z", "ancora") else np.float16) for k, v in {**C, **G}.items()})
+             **{k: v.astype(np.float32 if k in ("posto", "z") else np.float16) for k, v in {**C, **G}.items()})
     print(f"PASSATE {nome} colore {t1:.1f}s guida {t2:.1f}s", flush=True)
     return base + ".npz"
 

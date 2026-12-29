@@ -168,7 +168,6 @@ class Tavola:
         self.occhi = d["occhi"] if "occhi" in d else None
         self.vista, self.W, self.ciocche = d["vista"], d["proietta"], d["ciocche"]
         self.espo = float(d["esposizione"]) if "esposizione" in d else .3
-        self.vento = float(d["vento"]) if "vento" in d else 0
         self.h, self.w = self.z.shape
         self.u = self.w / 1600
         self.su = lambda x: cv2.resize(x, (self.w, self.h), interpolation=cv2.INTER_LINEAR)
@@ -289,9 +288,7 @@ def pennella(T, tela, m, F, p, nome, tarature, freno=None):
         i = np.floor(g).astype(np.int64)
         k = (i[:, 0] * 73856093) ^ (i[:, 1] * 19349663) ^ (i[:, 2] * 83492791)
         k = k ^ (tinta * 40503001) if p.get("figura") else k
-        if T.vento and fisso and giro == len(p["misura"]) - 1:      # con il vento foglie e fili escono dalla cella: qui l'ancora e' il ciuffo
-            k = np.where(np.isin(tinta, [T.nomi.index(n) for n in ("erba", "foglie", "fiori")]), np.round(T.anc[Y, X, 0].astype(np.float64) * 1e7).astype(np.int64), k)
-        elif np.ndim(c):
+        if np.ndim(c):
             k = k ^ (np.round(np.log2(c) * 2).astype(np.int64) * 2654435761)
         k, inv, quanti = np.unique(k, return_inverse=True, return_counts=True)
         media = lambda a: np.bincount(inv, a, len(k)) / quanti
