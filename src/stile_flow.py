@@ -89,7 +89,6 @@ def dipingi(m, L, colore, P, normale=None, sole=None, rottura=.28, morbido=.03, 
     """Riscrive l'uscita del materiale. colore e P: funzioni (Nodi) -> presa. sole: funzione che calcola il sole da se', senza ombre portate.
     contatto: metri entro cui un'altra superficie scurisce; caldo: ombre rosate, per la pelle; controluce: forza del
     bordo acceso col sole dietro, che prende il colore `acceso` se c'e'."""
-    import bpy
     from natura import Nodi
     m.use_nodes = True
     m.node_tree.nodes.clear()

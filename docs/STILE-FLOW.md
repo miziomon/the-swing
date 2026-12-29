@@ -12,14 +12,14 @@ Stesse scene, camere, pose ed espressioni del film: cambia solo come sono dipint
 - **Motore.** EEVEE al posto di Cycles.
 
 ## Tempi per fotogramma
-Tavola 5D a 1920x804, stessa scheda, condivisa con altri lavori: le misure ballano. Alla posa vanno altri 2 s circa in entrambi i casi.
+Tavola 5D a 1920x804, stessa scheda, condivisa con altri lavori e in momenti diversi: le misure sono indicative. Alla posa vanno altri 2 s circa in entrambi i casi.
 
 | Look | Primo fotogramma | Seguenti |
 |---|---|---|
 | Flow, 32 campioni | 11,7 s | 4,1-4,9 s |
 | Flow, 64 campioni | non misurato | 6,0-7,3 s |
 | Oggi, 96 campioni | 13,8 s | 14,2-23,2 s |
-| Oggi, 128 campioni | non misurato | 14,8-52,0 s (13-23 s nel README) |
+| Oggi, 128 campioni | non misurato | 14,8 e 20,2 s, più uno isolato a 52 s (13-23 s nel README) |
 
 Il primo fotogramma può durare molto di più se la scheda è occupata e gli shader sono da compilare: in un giro ci sono voluti quasi 3 minuti.
 
