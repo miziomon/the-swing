@@ -31,6 +31,13 @@ def tavola(f):
     return next((t for t in reversed(s) if t["f"] <= f), s[0])
 
 
+def didascalia(f):
+    """Dove la posa si muove il testo e' quello della tavola piu' vicina, cosi' non resta indietro; nella scena 2 segue gli stacchi."""
+    if tv.scena(f) == "2":
+        return tavola(f)
+    return min((t for t in tv.TAVOLE if tv.scena(t["f"]) == tv.scena(f)), key=lambda t: abs(t["f"] - f))
+
+
 def a_capo(d, testo, font, largo):
     righe, riga = [], ""
     for p in testo.split():
@@ -43,7 +50,7 @@ def a_capo(d, testo, font, largo):
 
 
 def quadro(f):
-    s, t = tv.SCENE[tv.scena(f)], tavola(f)
+    s, t = tv.SCENE[tv.scena(f)], didascalia(f)
     im = Image.new("RGB", (W, H), FONDO)
     im.paste(Image.open(immagine(f)).convert("RGB").resize((W, A), Image.LANCZOS), (0, 0))
     d = ImageDraw.Draw(im)
