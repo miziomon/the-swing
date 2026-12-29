@@ -113,9 +113,10 @@ def sorrisi():
     """Le prove di sorriso e, per lo sforzo, dove guardarlo: due scelte che si fanno sulle immagini."""
     P = f"{ROOT}/bozze/prove/sorriso"
     cella = lambda f, titolo, testo: f'<div><img src="{uri(f, 1100)}"><p><b>{titolo}</b> {testo}</p></div>'
-    return f'''<section><header><h2>Il sorriso: bocca chiusa o denti scoperti?</h2><div class="dati">Prove con i denti nuovi, separati e con la fessura al centro.</div></header><div class="griglia">
+    volto = lambda f, titolo, testo: f'<div><img src="{ritaglio(f, .39, .04, .62, .42, 1100)}"><p><b>{titolo}</b> {testo}</p></div>'      # nel quadro intero il viso e' troppo piccolo per scegliere
+    return f'''<section><header><h2>Il sorriso: bocca chiusa o denti scoperti?</h2><div class="dati">A sinistra come sono adesso, poi le prove con i denti nuovi. Le tre 7C sono ingrandite.</div></header><div class="griglia">
 {cella(file_immagine(dict(n="6B")), "6B, bocca chiusa.", "Quella di adesso.")}{cella(f"{P}/6B-scoperta.jpg", "6B, scoperta.", SORRISI[0])}
-{cella(f"{P}/7C-felice.jpg", "7C, felice.", SORRISI[1])}{cella(f"{P}/7C-risata.jpg", "7C, risata.", SORRISI[2])}</div></section>'''
+</div><div class="colonne volti">{volto(file_immagine(next(t for t in tv.TAVOLE if t["n"] == "7C")), "7C, gioia.", "Quella di adesso.")}{volto(f"{P}/7C-felice.jpg", "7C, felice.", SORRISI[1])}{volto(f"{P}/7C-risata.jpg", "7C, risata.", SORRISI[2])}</div></section>'''
 
 
 SORRISI = ("Il momento in cui capisce.", "Sorriso largo, bocca socchiusa.", "Risata piena.")
@@ -222,6 +223,7 @@ def ritaglio(percorso, x1, y1, x2, y2, w):
 
 def aperte():
     voci = "".join(f"<tr><td>{d['n']}</td><td>Scena {d['scena']}. {d['titolo']}: sì o no?</td></tr>" for d in tv.DIFFERENZE)
+    voci += "<tr><td>8</td><td>Scene 6 e 7. Quale sorriso: vedi la pagina dei sorrisi</td></tr>"
     return f'''<section><header><h2>Lo sforzo: dove guardarlo</h2><div class="dati">Decisione rimandata. Nello storyboard sta nelle tavole 3B e 3C, di profilo e piccolo: ecco lo stesso viso da vicino.</div></header><div class="sforzo">
 <div><img src="{ritaglio(f"{ROOT}/bozze/scena-3-tentativi.png", .33, .06, .69, .62, 1100)}"><p><b>Tavola 3C, ingrandita.</b></p></div>
 <div><img src="{ritaglio(f"{ROOT}/bozze/espressioni.jpg", .53, .0, .735, .32, 700)}"><p><b>Labbra strette</b>, di fronte. È la versione di adesso, qui al massimo; nel film è al 60%.</p></div>
@@ -250,7 +252,7 @@ dl {{ display: grid; grid-template-columns: 15mm 1fr; gap: .4mm 2mm; margin-top:
 .conferma {{ margin-top: 1.8mm; font-size: 8.6pt; line-height: 1.35; background: #fbe6de; border-radius: 1mm; padding: 1.2mm 2mm }}
 .provini {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 3.2mm 3.5mm; margin-top: 4mm }} .provini img {{ width: 100%; display: block; border-radius: 1mm }} .provini span {{ font-size: 8pt; display: block; margin-top: .6mm; white-space: nowrap }} .provini b {{ color: {CORALLO} }} .provini i {{ font-style: normal; color: {TENUE}; float: right }}
 .grafico {{ width: 100%; margin: 2mm 0 5mm }} svg text {{ font: 12px "Segoe UI"; fill: {TENUE} }} svg .sc {{ font-size: 15px; font-weight: 600; fill: {INCHIOSTRO} }} svg .pt {{ font-weight: 600; fill: {INCHIOSTRO} }} svg .cam {{ font-size: 15px; font-weight: 700; fill: {INCHIOSTRO}; paint-order: stroke; stroke: #fff; stroke-width: 3px }}
-.colonne {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm }}
+.colonne {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm }} .volti {{ gap: 5mm; margin-top: 4mm }} .volti img {{ width: 100%; display: block; border-radius: 1.2mm }}
 .pianta {{ display: flex; gap: 8mm; margin-top: 3mm }} .pianta svg {{ width: 203mm; flex: none }} .pianta h3 {{ margin-top: 4mm }}
 .aperte {{ display: grid; grid-template-columns: 1.25fr 1fr; gap: 12mm; margin-top: 5mm }} table {{ border-collapse: collapse; margin-bottom: 6mm }} td {{ vertical-align: top; padding: 1.8mm 3mm 1.8mm 0; border-top: .3mm solid #e4dcd1 }} td:first-child {{ font-weight: 700; color: {CORALLO}; width: 16mm }}
 .diff {{ margin-bottom: 3mm; height: 89mm }} .diff h3 b {{ color: {CORALLO}; font-size: 15pt; margin-right: 1mm }} .diff h3 i {{ font-weight: 400; font-style: normal; color: {TENUE}; font-size: 9pt; margin-left: 2mm }}
