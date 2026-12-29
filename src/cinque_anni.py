@@ -39,6 +39,14 @@ def sfuma_orbita(t, V):
     return V
 
 
+def ritira_risvolto(t, K):
+    """Con la guancia che spinge su la palpebra di sotto, il fondo del suo risvolto bucava la pelle: due trattini rosa sotto gli occhi."""
+    for l, s in (("sx", 1), ("dx", -1)):
+        for riga, cm in zip(t.toppe["occhio", s][0][21:], (0.03, 0.13, 0.17)):
+            r = t.V[riga] - t.E[s]
+            K["palpebra_ride_" + l][riga] -= cm * r / np.linalg.norm(r, axis=1, keepdims=True)
+
+
 def arco_ciglio(q):
     """Corto, ad arco e staccato dal naso, al posto dell'arco lungo di oggi."""
     return [(2.55, q + 0.12), (3.45, q + 0.42), (4.55, q + 0.44), (5.55, q + 0.16), (6.35, q - 0.28)]
