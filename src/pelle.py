@@ -12,6 +12,8 @@ misura sulla testa, ingrandita in montaggio, e sul corpo.
 
 Attributi scritti sulla pelle: p_riposo (posizione), p_colore, p_dati (lucida, subsurface, lentiggini, umida).
 """
+import os
+
 import bpy
 import numpy as np
 
@@ -27,7 +29,7 @@ RIEMPI = {                                 # colore e livello (W/m2 sul viso) pe
     "giorno": ("#f4eee4", 0.35), "ombra": ("#fbeedd", 1.4), "ritmo": ("#eef0ea", 1.2), "oro": ("#dcebf2", 1.1)}
 SSS = dict(scala=0.0040, raggio=(1.0, 0.36, 0.20))      # metri: cammino medio nel rosso, poi verde e blu in proporzione
 COLORI = dict(
-    base="#eb9d72", chiara="#efb28a", fredda="#dfa482", rossa="#d85c3a", labbra="#c4584a", riga="#7d322b", bocca="#5c1f1c",
+    base="#eb9d72", chiara="#efb28a", fredda="#dfa482", rossa="#d85c3a", labbra="#c4584a", riga="#7d322b", bocca="#5c1f1c", gola="#8a3a30",
     rima="#d58474", ciglia="#4a2a20", cuoio="#2a1a14", ombra_ciglio="#8a5a41", narice="#4e1f18", neo="#4a281b", lentiggine="#ad4a2b")
 
 
@@ -583,6 +585,16 @@ def _denti():
     return m
 
 
+def _denti_latte():
+    """Avorio; l'attributo `ombra` di sorriso.py scalda le valli fra i denti e il colletto, dove la luce da sola farebbe un taglio."""
+    m, N, b, _ = _materiale("Smalto da latte")
+    N.metti(b.inputs["Base Color"], N.mix(N.attr("ombra"), "#f7e6ca", "#c0946c"))
+    for k, v in {"Roughness": 0.33, "Subsurface Weight": 0.6, "Subsurface Scale": 0.0009, "Subsurface Radius": (1.0, 0.7, 0.45),
+                 "Coat Weight": 0.30, "Coat Roughness": 0.10}.items():
+        b.inputs[k].default_value = v
+    return m
+
+
 def _mucosa(nome, colore, rugosita, grana):
     m, N, b, _ = _materiale(nome)
     P = N.nodo("ShaderNodeTexCoord").outputs["Object"]
@@ -600,6 +612,11 @@ def testa(ob, scala=SCALA, capelli=True):
     scena; `capelli` scurisce il cuoio sotto i ricci. Aggiunge a `ob` ciglia, menischi e peli ribelli."""
     t, te = ob["testa_dati"], ob["testa"]
     C, dati = mappe_testa(t, capelli)
+    latte = os.environ.get("DENTI") == "latte"
+    if latte:                                        # bocca aperta: dentro un buio caldo, senza i riflessi della bocca socchiusa
+        I = t.toppe["bocca", 0][0]
+        dati[I[17:], 3] = np.array([0.25, 0, 0, 0, 0])[:, None]
+        _verso(C, "gola", np.isin(np.arange(len(C)), I[19:]) * 1.0)
     neo = lancia(t.sdf, np.array([[NEO[0], -4.0, NEO[1]]]), np.array([[0.0, -1, 0]]), 0.0)
     neo = np.array([NEO[0], -4.0 - neo[0], NEO[1]]) * scala
     orecchie = np.zeros(len(t.V), bool)
@@ -627,7 +644,7 @@ def testa(ob, scala=SCALA, capelli=True):
         ob["ciglia_" + l] = _ciglia(t, te, s, l, ciglia)
         ob["menisco_" + l] = _menisco(t, te, s, l, lacrima)
         ob["peli_ribelli_" + l] = _sopracciglio(ob["sopracciglio_" + l], t, s, l, pelo)
-    smalto, gengiva, lingua = _denti(), _mucosa("Gengiva viva", "#b0524e", 0.35, 260.0), _mucosa("Lingua viva", "#b85a56", 0.45, 700.0)
+    smalto, gengiva, lingua = _denti_latte() if latte else _denti(), _mucosa("Gengiva viva", "#b8483a" if latte else "#b0524e", 0.35, 260.0), _mucosa("Lingua viva", "#b85a56", 0.45, 700.0)
     # nella bocca socchiusa non entra luce: la lingua ne ha un filo sua, e riflette meno
     b = lingua.node_tree.nodes["Principled BSDF"].inputs
     b["Emission Color"].default_value, b["Emission Strength"].default_value, b["Coat Weight"].default_value = bl.rgb("#b85a56"), 0.3, 0.1
