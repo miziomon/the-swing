@@ -25,7 +25,7 @@ RIF = dict(bocca_l=2.35, bocca_z=-6.03, occhio_x=4.10, occhio_z=0.05, mento=-10.
 # sotto = di quanto i denti di sotto scendono e rientrano: nel sorriso si devono vedere quelli di sopra
 BOCCHE = {
     "scoperta": dict(larga=3.40, zc=-6.02, za=-4.90, su=0.36, giu=0.72, tondo=(2.4, 1.4), guancia=(0.95, 0.2), denti=(0.12, 0.034), sotto=(1.5, 0.8), fondo=0.8),
-    "felice": dict(larga=4.15, zc=-6.08, za=-4.50, su=0.32, giu=0.92, tondo=(3.6, 1.0), guancia=(1.45, 0.5), denti=(-0.10, 0.064), sotto=(1.9, 0.9), fondo=0.8),
+    "felice": dict(larga=4.15, zc=-6.08, za=-4.50, su=0.32, giu=0.92, tondo=(3.6, 1.0), guancia=(1.45, 0.5), denti=(-0.10, 0.064), sotto=(2.4, 0.7), fondo=0.8),
     "risata": dict(larga=4.10, zc=-5.92, za=-4.58, su=0.36, giu=1.00, tondo=(3.2, 1.2), guancia=(1.60, 0.7), denti=(0.10, 0.056), sotto=(1.9, 0.7), fondo=1.6),
 }
 
@@ -248,7 +248,8 @@ def pezzi(t):
             if nome == "lingua":
                 K["apertura"] = K["apertura"] + [0, 0, 0.25 * kb]          # non si abbandona del tutto con la mandibola
             for b, v in {**BOCCHE, "gioia": dict(sotto=(0.9, 1.1), denti=(0, .05))}.items():
-                G = curva(t, V, -0.42 * v["sotto"][0], v["denti"][1] if nome != "lingua" else 0)
+                scende = v["sotto"][0] if nome != "lingua" else min(v["sotto"][0], 1.9)      # piu' giu' la lingua buca il mento
+                G = curva(t, V, -0.42 * scende, v["denti"][1] if nome != "lingua" else 0)
                 if nome != "lingua":             # nel sorriso si vedono i denti di sopra: quelli di sotto si tirano indietro
                     G = G + [0, v["sotto"][1] * kb, 0]
                 for l, _ in LATI:

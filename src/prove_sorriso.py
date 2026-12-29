@@ -108,7 +108,6 @@ def foglio(nome, righe, colonne, lato, sopra=()):
             d.text((24, r * lato + 14), sopra[r], "#3a2c24", carattere)
     for c, testo in enumerate(colonne):
         d.text((c * lato + lato // 2, lato * len(righe) + 38), testo, "#3a2c24", carattere, "mm")
-    os.makedirs(CONSEGNE, exist_ok=True)
     im.save(f"{CONSEGNE}/{nome}.jpg", quality=92)
 
 
@@ -130,6 +129,7 @@ def scene():
 
 if __name__ == "__main__":
     if "--" not in sys.argv:
+        os.makedirs(CONSEGNE, exist_ok=True)
         for n in sys.argv[1:]:
             scene() if n == "scene" else foglio(n, *FOGLI[n])
         sys.exit()
