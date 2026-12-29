@@ -1106,6 +1106,12 @@ def _materiale_felpa():
     tinta = N.mix(N.m("MULTIPLY", solco, .42), tinta, "#4d6a55")
     riga = N.m("SUBTRACT", 1.0, N.mappa(cuc, .02, .13))
     tinta = N.mix(N.m("MULTIPLY", riga, .45), tinta, "#4d6a55")
+    # spento (0) finche' non lo accende sole_felpa: cio' che guarda in basso riflette meno rosso
+    contro = N.nodo("ShaderNodeValue")
+    contro.name = "Contro il giallo"
+    contro.outputs[0].default_value = 0
+    giu = N.mappa(N.xyz(N.nodo("ShaderNodeNewGeometry").outputs["Normal"])[2], .25, -.6)
+    tinta = N.mix(N.m("MULTIPLY", contro.outputs[0], giu), tinta, "#3f7c86")
     N.metti(b.inputs["Base Color"], tinta)
     b.inputs["Roughness"].default_value = .95
     b.inputs["Specular IOR Level"].default_value = .12
@@ -1272,6 +1278,95 @@ def _peluria(ob, f, quanti=30, lunga=.17):
     ob["felpa_peluria"] = x
 
 
+def _risvolto(ob, nome, capo, bordo, dentro, sopra, fondo, mat, aria=.2):
+    """L'interno della stoffa dove da un'apertura si vedrebbe il vuoto (la pelle coperta non c'e'): dal `bordo` una fascia entra per
+    `fondo` cm e si chiude a imbuto fino a `aria` cm da cio' che sta `sopra` (collo, cosce, pantaloncini). L'imbuto
+    guarda fuori, percio' prende luce. Segue stoffa e pelle gia' in posa. `bordo` e `dentro`: vertici del capo, orlo e giro piu' interno, che da' la
+    direzione in cui si entra (None = perpendicolare al piano del bordo). `fondo` puo' cambiare lungo il giro."""
+    import bl
+    from pelle import _campo, _dal_vivo, _gn, _scrivi
+    n, t = len(bordo), np.linspace(0, 1, 9)
+    # per riga: quanto e' entrata (in parti di `fondo`) e quanto si e' avvicinata (0-1); le ultime due vanno lungo la pelle, cosi'
+    # non si vede il taglio
+    scende, stringe = np.r_[.15 + .85 * t, 1.3, 1.6], np.r_[t, 1, 1]
+    righe = len(scende)
+    F = _griglia(righe, n)
+    V = ob[capo].data.vertices
+    riposo = np.tile([V[int(i)].co[:] for i in bordo], (righe, 1))
+    x = ob[nome] = bl.mesh(nome, riposo, F, mat)
+    x.parent = ob["scheletro"]
+    _scrivi(x.data, "i", "INT", np.tile(bordo, righe))
+    if dentro is not None:
+        _scrivi(x.data, "j", "INT", np.tile(dentro, righe))
+    _scrivi(x.data, "scende", "FLOAT", (scende[:, None] * (fondo * np.ones(n))).ravel() * .01)
+    _scrivi(x.data, "stringe", "FLOAT", np.repeat(stringe, n))
+    riga, col = np.divmod(np.arange(len(F)), n)
+    giri_r, giri_c = riga[:, None] + [0, 0, 1, 1], col[:, None] + [0, 1, 1, 0]
+    _uv(x.data, "tela", np.stack([giri_c * .60, scende[giri_r]], -1))
+    _uv(x.data, "fase_coste", np.stack([giri_c * 1.0, giri_r], -1))
+    _attr(x.data, "p_riposo", riposo * 100 + np.c_[np.zeros((len(riposo), 2)), -np.repeat(scende, n)])
+    _attr(x.data, "coste", np.ones(len(riposo)))
+    _attr(x.data, "cucitura", np.full(len(riposo), 4.0))
+    _attr(x.data, "linee", np.full((len(riposo), 3), 9.0))
+    _attr(x.data, "linee2", np.full((len(riposo), 3), 9.0))
+    N, entra, esce = _gn(x, "Segue " + nome)
+    _, leggi = _dal_vivo(N, ob[capo])
+    bersaglio, _ = _dal_vivo(N, sopra)
+    posto, normale = (N.nodo(k).outputs[0] for k in ("GeometryNodeInputPosition", "GeometryNodeInputNormal"))
+
+    def pelle(p, valore):
+        s = N.nodo("GeometryNodeSampleNearestSurface", data_type="FLOAT_VECTOR")
+        N.metti(s.inputs["Mesh"], bersaglio)
+        N.metti(next(v for v in s.inputs if v.name == "Value" and v.enabled), valore)
+        N.metti(s.inputs["Sample Position"], p)
+        return next(o for o in s.outputs if o.name == "Value" and o.enabled)
+
+    def distanza(p):
+        """Verso dalla pelle al punto e distanza con segno (negativa = dentro), in metri."""
+        d = N.v("SUBTRACT", p, pelle(p, posto))
+        segno = N.m("SIGN", N.v("DOT_PRODUCT", d, pelle(p, normale)))
+        return N.v("SCALE", N.v("NORMALIZE", d), scala=segno), N.m("MULTIPLY", N.v("LENGTH", d), segno)
+    P = leggi(_campo(N, "i", "INT"))
+    fuori, vuoto = distanza(P)
+    if dentro is None:
+        a, b, c, d = (leggi(int(bordo[k * n // 4])) for k in range(4))
+        giu = N.v("NORMALIZE", N.v("CROSS_PRODUCT", N.v("SUBTRACT", a, c), N.v("SUBTRACT", d, b)))
+    else:
+        giu = N.v("SUBTRACT", leggi(_campo(N, "j", "INT")), P)
+        giu = N.v("NORMALIZE", N.v("SUBTRACT", giu, N.v("SCALE", fuori, scala=N.v("DOT_PRODUCT", giu, fuori))))
+
+    def verso_la_pelle(quanto):
+        """Spostamento verso la pelle, senza mai tornare indietro verso l'orlo: con la testa reclinata il punto piu' vicino e' la
+        mandibola e la fascia uscirebbe dallo scollo."""
+        d = N.v("SCALE", fuori, scala=N.m("MULTIPLY", quanto, -1.0))
+        return N.v("SUBTRACT", d, N.v("SCALE", giu, scala=N.m("MINIMUM", N.v("DOT_PRODUCT", d, giu), 0.0)))
+    # dove l'orlo tocca gia' non c'e' niente da chiudere: la fascia si accorcia fino a sparire. Parte a meta' dello spessore
+    entrata = N.m("MULTIPLY", _campo(N, "scende", "FLOAT"), N.mappa(vuoto, .0025, .0075))
+    P = N.v("ADD", N.v("ADD", P, N.v("SCALE", giu, scala=entrata)), verso_la_pelle(SPESSORE[capo] * .005))
+    fuori, vuoto = distanza(P)
+    vuoto = N.m("SUBTRACT", vuoto, aria * .01)
+    passo = N.m("MULTIPLY", N.m("MAXIMUM", vuoto, 0.0), _campo(N, "stringe", "FLOAT"))
+    P = N.v("ADD", P, verso_la_pelle(passo))
+    muovi = N.nodo("GeometryNodeSetPosition")
+    N.metti(muovi.inputs["Geometry"], entra)
+    N.metti(muovi.inputs["Position"], P)
+    N.metti(esce.inputs[0], muovi.outputs[0])
+
+
+def _risvolti(ob):
+    """Collo e fondo della felpa, orli dei pantaloncini."""
+    # nel busto gli anelli sono in fila: prima le coste in fondo, per ultime quelle del collo
+    n = int((pronti()["felpa"]["parte"] == 0).sum())
+    orlo, collo = np.arange((RIGHE_ORLO + 1) * N_BUSTO).reshape(-1, N_BUSTO), np.arange(n - (RIGHE_COLLO + 1) * N_BUSTO, n).reshape(-1, N_BUSTO)
+    lana, tela = (ob[k].data.materials[0] for k in ("felpa", "pantaloncini"))
+    _risvolto(ob, "felpa_collo", "felpa", collo[-1], None, ob["testa"]["testa"], .42, lana, aria=.1)      # le coste sono stese: verso il basso si allargano
+    # in fondo solo ai fianchi e dietro: davanti la felpa sta in grembo e una fascia le uscirebbe da sotto
+    dietro = gradino(np.sin(2 * np.pi * np.arange(N_BUSTO) / N_BUSTO), -.55, -.2)
+    _risvolto(ob, "felpa_fondo", "felpa", orlo[0], orlo[2], ob["pantaloncini"], 1.2 * dietro, lana)
+    for lato, G in zip("LR", pantaloncini()["gambe"]):
+        _risvolto(ob, "pantaloncini_gamba." + lato, "pantaloncini", G[-1], G[-4], ob["corpo"], 1.2, tela)
+
+
 def costruisci(ob, scarpe=True, peluria=True):
     """Veste il dizionario di corpo.costruisci(): aggiunge "felpa", "pantaloncini", "pantaloncini_filo", "pantaloncini_tasche",
     nasconde la pelle coperta e mette i tessuti a scarpe e calzini. Il corpo si deforma solo dove i vestiti lo coprono, con cinque
@@ -1313,6 +1408,8 @@ def costruisci(ob, scarpe=True, peluria=True):
     P = P.reshape(-1, 3)
     w = (gradino(P[:, 2], .764, .772) * .0022 + gradino(P[:, 2], .761, .772) * .0040)[:, None]
     P[:, :2] -= w * _direz(P[:, :2] - [0, .0095])
+    # e la pelle attorno scende sotto il risvolto della felpa: di lato se ne vedeva una scheggia
+    P[:, 2] -= .013 * gradino(P[:, 2], .745, .765)
     k.data.foreach_set("co", P.ravel())
     # con la testa indietro la gola esce dallo scollo: sotto il bordo si ritira, mentre la felpa cede in avanti
     k = c.shape_key_add(name="Testa indietro", from_mix=False)
@@ -1346,20 +1443,37 @@ def costruisci(ob, scarpe=True, peluria=True):
     m = c.modifiers.new("Sotto i vestiti", "MASK")
     m.vertex_group = "_scoperta"
     c.modifiers.move(c.modifiers.find("Sotto i vestiti"), 0)
+    _risvolti(ob)
     if scarpe:
         _calza(ob)
     return ob
 
 
 SOLE_FELPA = {"ritmo": ("#e4d59b", 1.12)}     # luce di parco.LUCI: colore del sole sulla felpa, quanto piu' forte
+SOTTO_FELPA = {"oro": ("#7fa6e0", 12.0, .8)}   # luce da sotto, solo sulla felpa: colore, watt; quanto si toglie il rosso dal basso
 
 
 def sole_felpa(ob, luce):
     """Nella luce calda del «ritmo» il salvia al sole diventa oliva e si perde nel prato. Il colore della stoffa non cambia: la felpa
     prende un sole suo, uguale all'altro ma meno arancione e appena piu' forte (il bordo in controluce). L'ombra resta com'e'.
-    Da chiamare dopo parco.costruisci e prima di pelle.luce_occhi; nelle altre luci non fa niente."""
+    All'«oro» aggiunge invece un pannello da sotto. Da chiamare dopo parco.costruisci e prima di pelle.luce_occhi."""
     import bl
     import bpy
+    stoffa = [ob[k] for k in ("felpa", "felpa_peluria", "felpa_collo", "felpa_fondo") if k in ob]
+    if luce in SOTTO_FELPA:
+        # all'«oro» il prato illuminato rimanda da sotto un giallo cosi' saturo che la parte bassa delle maniche sembra sporca: un
+        # pannello freddo e una stoffa che li' riflette meno rosso la riportano verso il salvia. Il pannello sta appeso allo scheletro e
+        # oscilla con lui
+        colore, watt, contro = SOTTO_FELPA[luce]
+        ob["felpa"].data.materials[0].node_tree.nodes["Contro il giallo"].outputs[0].default_value = contro
+        o = bpy.data.objects.new("Sotto la felpa", bpy.data.lights.new("Sotto la felpa", "AREA"))
+        bpy.context.scene.collection.objects.link(o)
+        o.data.shape, o.data.size, o.data.color, o.data.energy = "DISK", 1.0, bl.rgb(colore)[:3], watt
+        o.parent, o.location, o.rotation_euler = ob["scheletro"], (0, -.35, -.25), (np.pi, 0, 0)
+        o.visible_camera = False
+        o.light_linking.receiver_collection = bpy.data.collections.new("Solo felpa")
+        for x in stoffa:
+            o.light_linking.receiver_collection.objects.link(x)
     if luce not in SOLE_FELPA:
         return
     colore, forza = SOLE_FELPA[luce]
@@ -1369,7 +1483,6 @@ def sole_felpa(ob, luce):
     suo.name = "Sole felpa"
     suo.data.color, suo.data.energy = bl.rgb(colore)[:3], sole.data.energy * forza
     bpy.context.scene.collection.objects.link(suo)
-    stoffa = [ob[k] for k in ("felpa", "felpa_peluria") if k in ob]
     solo, tranne = (bpy.data.collections.new(n) for n in ("Sole felpa", "Sole senza felpa"))
     for x in stoffa:
         solo.objects.link(x)

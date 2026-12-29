@@ -335,7 +335,9 @@ def costruisci(seme=3):
     """Costruisce l'altalena in posizione di riposo. Ritorna un dizionario con perno, cavalletti e pezzi."""
     rng = np.random.default_rng(seme)
     m_legno = legno("Larice lamellare", "#e2b577", "#b57a43", lamella=0.0375)
-    m_sedile = legno("Larice seduta", "#dcaa6c", "#9c6233", lamella=0.05, ruvido=0.52, usura=_usura_seduta)
+    m_sedile = legno("Larice seduta", "#dcaa6c", "#9c6233", lamella=0.05, ruvido=0.66, usura=_usura_seduta)
+    # vista di striscio, la zona lucidata rifletteva il cielo e sembrava una chiazza bianca
+    m_sedile.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.05
     m_cor, m_acc, m_zin, m_corda = _corallo(), _acciaio(), _zinco(), _canapa()
     pezzi = dict(sx=_cavalletto(-1, m_legno, m_cor, m_acc, m_zin), dx=_cavalletto(1, m_legno, m_cor, m_acc, m_zin), trave=_trave(m_cor, m_acc))
     perno = bpy.data.objects.new("Perno", None)

@@ -87,7 +87,7 @@ def scena(nome, opz, finale):
     import pelle
     import vestiti
     s = next(v for v in bozze.SCENE.values() if v.get("camera") == nome)
-    c = dict(parco.CAMERE[nome], **s.get("cambia", {}))
+    c = parco.CAMERE[nome]
     w = int(opz.get("w", 1920 if finale else 960))
     sc = bl.reset()
     bl.imposta_render(sc, int(opz.get("spp", 192 if finale else 48)), w, round(w * 804 / 1920), blur=False)

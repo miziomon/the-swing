@@ -24,7 +24,7 @@ LATI = (("sx", 1), ("dx", -1))
 SCALA = 1.3                                # quanto corpo.py ingrandisce la testa in montaggio
 NEO = (5.95, -3.75)                        # x e z in cm della testa: sotto l'occhio, verso lo zigomo
 RIEMPI = {                                 # colore e livello (W/m2 sul viso) per ogni luce di parco.LUCI
-    "giorno": ("#f4eee4", 0.35), "ombra": ("#f4eee4", 0.35), "ritmo": ("#eef0ea", 0.5), "oro": ("#dcebf2", 1.1)}
+    "giorno": ("#f4eee4", 0.35), "ombra": ("#fbeedd", 1.4), "ritmo": ("#eef0ea", 1.2), "oro": ("#dcebf2", 1.1)}
 SSS = dict(scala=0.0040, raggio=(1.0, 0.36, 0.20))      # metri: cammino medio nel rosso, poi verde e blu in proporzione
 COLORI = dict(
     base="#eb9d72", chiara="#efb28a", fredda="#dfa482", rossa="#d85c3a", labbra="#c4584a", riga="#7d322b", bocca="#5c1f1c",
@@ -628,6 +628,9 @@ def testa(ob, scala=SCALA, capelli=True):
         ob["menisco_" + l] = _menisco(t, te, s, l, lacrima)
         ob["peli_ribelli_" + l] = _sopracciglio(ob["sopracciglio_" + l], t, s, l, pelo)
     smalto, gengiva, lingua = _denti(), _mucosa("Gengiva viva", "#b0524e", 0.35, 260.0), _mucosa("Lingua viva", "#b85a56", 0.45, 700.0)
+    # nella bocca socchiusa non entra luce: la lingua ne ha un filo sua, e riflette meno
+    b = lingua.node_tree.nodes["Principled BSDF"].inputs
+    b["Emission Color"].default_value, b["Emission Strength"].default_value, b["Coat Weight"].default_value = bl.rgb("#b85a56"), 0.3, 0.1
     for nome, o in ob.items():
         m = smalto if nome.startswith("denti") else gengiva if nome.startswith("gengiva") else lingua if nome == "lingua" else None
         if m:

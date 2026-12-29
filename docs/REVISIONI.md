@@ -413,3 +413,21 @@ Revisore nuovo, immagini con nomi neutri e in ordine casuale. Nessun difetto blo
 
 **Restano, da chiudere prima dell'animazione**: denti della gioia come fascia unica, collo nascosto nella 7 (con il mento più alto si perde il viso), dita sovrapposte nella 5b, foro fra pollice e dita e suole gialle nella 7, punta scura della palpebra nella delusione, più quelli della sezione 21.
 
+## 23. Bozze definitive: si possono mostrare con ritocchi (29/12/2026)
+Altro revisore nuovo, stessa griglia, senza sapere cosa era cambiato.
+| Voce | Voto | Voce | Voto |
+|---|---|---|---|
+| Silhouette | 4 | Coerenza fra le immagini | 3 |
+| Fascino | 4 | Coerenza con il concept | 4 |
+| Occhi vivi | 4 | Parco e luce | 4 |
+| Pelle non plastica | 4 | Composizione | 3 |
+| Mani e presa | 4 | Effetto inquietante (5 = nessuno) | 4 |
+| Ricci | 3 | Difetti tecnici (5 = nessuno) | 3 |
+| Vestiti | 4 | | |
+
+La soglia del piano (tutto almeno a 4) **non è raggiunta** su ricci, coerenza, composizione e difetti tecnici. La scena 3 ora si legge («prova a darsi la spinta e non ci riesce»). Età letta 6-7 anni, non 5. Concentrazione ambigua: 45% determinazione, 35% diffidenza. Sforzo da fermo: 55% broncio, 35% sforzo.
+
+**Bloccante, corretto dopo il voto (controllo interno)**: ginocchio gonfio nella scena 3, mancava il correttivo della gamba distesa.
+**Attenuato, non risolto**: strisce bianche bruciate sul montante sinistro della 7.
+**Da chiudere prima dell'animazione**: ricci dello stesso castano in tutte le luci, ciocche tubolari e a punta sotto la mascella; incisivi separati; sopracciglia della concentrazione; arancio sul mento nella 7 e nella 6; spigolo sulle spalle; pollici ripiegati accanto alla corda; occhio di profilo nella 3; età (mascella, occhi, collo).
+

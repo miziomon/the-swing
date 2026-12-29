@@ -77,7 +77,7 @@ def ritocco_oro(sc, alt):
     """Filo di luce radente sul fianco dell'altalena, e corallo che nel controluce virerebbe al rosso."""
     # il corallo lo prende senza la componente X, che sbianca le facce di piastra e staffe
     corallo = [alt["trave"], stacca(alt["dx"], "Corallo")]
-    ritocco(sc, [alt["sx"], alt["dx"], *alt["mobili"]], (-0.22, 0.93, 0.30), 11.0, "#ffcc7c", 2, True)
+    ritocco(sc, [alt["sx"], alt["dx"], *alt["mobili"]], (-0.22, 0.93, 0.30), 3.5, "#ffcc7c", 2, True)
     ritocco(sc, corallo, (0.0, 0.93, 0.30), 11.0, "#ffcc7c", 2, True)
     ritocco(sc, corallo, (-3.0, -7.15, 2.0), 1.05, "#ffeae0", 40)
 

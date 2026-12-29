@@ -522,6 +522,8 @@ def prepara(ob, mat=None):
             q = r(V)
             G = np.stack([V[:, 0], V[:, 1] + q[:, 1] * (np.cos(ang) - 1) - q[:, 2] * np.sin(ang),
                           V[:, 2] + q[:, 1] * np.sin(ang) + q[:, 2] * (np.cos(ang) - 1)], 1)
+            if nome == "lingua":
+                G[:, 2] += 0.8                  # resta alta: scendendo con la mandibola spariva dietro il labbro e la bocca era un buco nero
             o.shape_key_add(name="Base")
             k = o.shape_key_add(name="apertura")
             k.data.foreach_set("co", leonardo._metri(G).astype(np.float32).ravel())

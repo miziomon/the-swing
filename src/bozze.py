@@ -24,14 +24,17 @@ PROVE = "render/bozze"
 # dell'altalena (X indietro, Z storta). esp: argomenti di espressioni.espressione.
 SCENE = {
     "parco-vuoto": dict(vista="largo_giorno"),
-    # le corde sono attorcigliate: lui si gira un po' verso la camera e quella vicina gli lascia libero il viso
-    "scena-3-tentativi": dict(vista="laterale_giorno", fase=.55, modo=dict(asimmetria=1.0, verso=1.0), perno=(-3, -9),
-                              gira=[("stinco.R", "X", -42), ("stinco.L", "X", 16), ("testa", "Z", -14), ("testa", "X", 6)], esp=("sforzo",), sguardo=(-8, -10)),
+    # il gesto sbagliato: busto in avanti e gambe che scalciano una per volta. Le corde sono attorcigliate: lui si gira un po' verso la
+    # camera e quella vicina gli lascia libero il viso. `stretta` = focale e punto mirato, piu' vicini della vista del parco.
+    # Di profilo lo sforzo pieno sembra rabbia: un po' di delusione alza la coda interna del sopracciglio
+    "scena-3-tentativi": dict(vista="laterale_giorno", stretta=(72, (0, -.12, .74)), fase=.2, modo=dict(asimmetria=.6, verso=1.0), perno=(4, -9), ginocchio=2.0,
+                              gira=[("stinco.R", "X", -85), ("coscia.R", "X", -12), ("testa", "Z", -14), ("testa", "X", 4)],
+                              esp=("sforzo", .6, "delusione"), sguardo=(-8, -10)),
     "scena-4-delusione": dict(luce="ombra", viso=(-28, -.06, 2.9, -.05), fstop=2.8, licenze=dict(sgombra=True), fase=1.0,
                               modo=dict(asimmetria=.4), perno=(1, 0), gira=[("testa", "X", 9)], esp=("delusione",)),
     # il corpo arriva alla spinta poco prima che l'altalena sia all'apice: `prima` = gradi che le mancano. Cosi' la scarpa sta fuori
-    # dal montante. `cambia` = voci diverse da parco.CAMERE
-    "scena-5b-ritmo": dict(camera="scena_5b", cambia=dict(gesto=(.6, .7)), prima=3, fase=2.0,
+    # dal montante
+    "scena-5b-ritmo": dict(camera="scena_5b", prima=3, fase=2.0,
                            gira=[("stinco.L", "X", 11), ("stinco.R", "X", 11)], esp=("sorriso", .35, "concentrazione"), sguardo=(-18, 2)),
     "scena-6-sorriso": dict(luce="sorriso", viso=(19, -.10, 2.9, -.05), fstop=2.8, licenze=dict(sgombra=True), solidale=True, fase=1.35,
                             modo=dict(asimmetria=.4), perno=(-7, 0), gira=[], esp=("sorriso",)),
@@ -51,11 +54,13 @@ def luce_del_sorriso():
         tappe=((0.0, "#ffc060"), (0.07, "#ffcd80"), (0.19, "#d6cfb8"), (0.38, "#86b0d0"), (1.0, "#4280c0")),
         nebbia=dict(R["nebbia"], distanza=450.0, calda="#ffca80"))
     colori = [int(pelle.RIEMPI[k][0][i:i + 2], 16) for i in (1, 3, 5) for k in ("ritmo", "oro")]
-    pelle.RIEMPI["sorriso"] = "#%02x%02x%02x" % tuple((a + b) // 2 for a, b in zip(colori[::2], colori[1::2])), .8
+    pelle.RIEMPI["sorriso"] = "#%02x%02x%02x" % tuple((a + b) // 2 for a, b in zip(colori[::2], colori[1::2])), 1.2
 
 
 def posa(ob, alt, s, c, fase):
     """Altalena, corpo e vestiti nella fase data."""
+    if "in_piedi" in s:                                  # tavole dello storyboard fuori dall'altalena: vedi storyboard.in_piedi
+        return s["in_piedi"](ob, alt)
     import corpo
     import lookdev_camere
     import vestiti
@@ -69,6 +74,12 @@ def posa(ob, alt, s, c, fase):
         alt["perno"].rotation_euler = [math.radians(g) for g in (s["perno"][0], 0, s["perno"][1])]
     for osso, asse, gradi in s["gira"]:
         lookdev_camere.gira(ob, osso, asse, gradi)
+    if "ginocchio" in s:       # la gamba destra qui e' distesa da `gira`: senza il correttivo giusto il ginocchio resta gonfio come da piegato
+        for x in ("corpo", "collisione"):
+            chiavi = ob[x].data.shape_keys.key_blocks if x in ob else {}
+            for t, w in zip(corpo.TAPPE, corpo.pesi_tappe(s["ginocchio"])):
+                if f"destra_{t:g}" in chiavi:
+                    chiavi[f"destra_{t:g}"].value = w
     vestiti.segui(ob, fase, **modo)
 
 
@@ -94,8 +105,8 @@ def camera_sul_viso(sc, te, alt, viso, fstop, solidale):
     return cam, tuple(c)
 
 
-def sgombra_viso(te, cam, raggio=.24):
-    """Toglie polline e petali fra camera e testa (ricci compresi). Gli altri restano dove sono: ogni istanza ha i suoi attributi."""
+def sgombra_viso(te, cam, raggio=.42):
+    """Toglie polline e petali fra camera e testa, mani comprese. Gli altri restano dove sono: ogni istanza ha i suoi attributi."""
     import bmesh
     import bpy
     from mathutils import Vector
@@ -128,13 +139,14 @@ def monta(nome, opz):
     bl.imposta_render(sc, int(opz.get("spp", 128)), w, round(w * 804 / 1920), blur=False)
     luce_del_sorriso()
     alt = altalena.costruisci()
-    c = dict(parco.CAMERE[s["camera"]], **s.get("cambia", {})) if "camera" in s else None
+    c = parco.CAMERE[s["camera"]] if "camera" in s else None
     ob = te = None
     if "fase" in s:
         ob, te, chioma = lookdev_vestiti.completo()
         posa(ob, alt, s, c, s["fase"])
     if "vista" in s:
         luce, pos, mira, focale, fstop, fuoco, licenze = lookdev_parco.VISTE[s["vista"]]
+        focale, mira = s.get("stretta", (focale, mira))
         cam = bl.camera(sc, pos, mira, focale, fstop, fuoco)
     elif c:
         luce, licenze, mira = c["luce"], c["licenze"], c["mira"]
@@ -184,6 +196,24 @@ def tavola(nome):
     im.save(f"{ROOT}/bozze/{nome}.jpg", quality=94)
 
 
+def pavimento(azimut):
+    """Fondale curvo da studio al posto della parete: senza ombra a terra Leonardo galleggia."""
+    import bpy
+    import bl
+    vecchio = bpy.data.objects.get("Pavimento")
+    if vecchio:
+        bpy.data.objects.remove(vecchio)
+    fondo = bpy.data.objects["Fondo"]
+    fondo.hide_render = True
+    a = np.radians(np.linspace(-90, 0, 24))
+    y = np.r_[-6, 3.4 + 1.6 * np.cos(a), 5.0]
+    z = np.r_[0, 1.6 + 1.6 * np.sin(a), 9]
+    V = [(x, q, h) for q, h in zip(y, z) for x in (-9, 9)]
+    o = bl.mesh("Pavimento", V, [(i, i + 1, i + 3, i + 2) for i in range(0, len(V) - 2, 2)], bl.principled("Pavimento", "#9d9088", Roughness=1.0))
+    o.data.shade_smooth()
+    o.rotation_euler.z = math.radians(azimut)
+
+
 def studio(nome, opz):
     import bl
     import espressioni
@@ -193,6 +223,7 @@ def studio(nome, opz):
         _, (w, h), viste = lookdev_vestiti.GRUPPI["foglio"]
         for n, v in viste.items():
             inquadra("riposo", {}, *v, w, h)
+            pavimento(v[0])
             bl.render(sc, "360_" + n + opz.get("suff", ""), PROVE)
     else:
         for n in lookdev_pelle.CLIENTE:
