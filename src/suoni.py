@@ -13,7 +13,8 @@ from scipy.signal import butter, sosfilt
 
 import taglio as tg
 
-VENTO, CIGOLIO, CICALE = "vento-3", "cigolio-3", "cicale-2"      # il vento e' provvisorio: deve ancora scegliere
+VENTO, CIGOLIO, CICALE = "vento-6", "cigolio-3", "cicale-2"
+VENTO_DA = 20.0                                          # secondo da cui parte la registrazione del vento
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 48000
 N = tg.FINE * SR // tg.FPS
@@ -33,11 +34,17 @@ def leggi(nome, da=0.0):
 
 
 def vento():
-    """Il fondo c'e' sempre; con il soffio il vento cresce e si apre."""
+    """Quasi niente fra una folata e l'altra. Le due grandi sono quelle che si vedono (taglio.soffio); in mezzo qualche respiro piu'
+    piccolo: secondo del colmo, forza, secondi per salire e per scendere."""
     s = curva([tg.soffio(f) for f in fotogrammi])
-    x = leggi(VENTO)[:, :N]
+    for quando, forza, su, giu in ((9.2, .34, 1.4, 2.2), (13.4, .22, 1.0, 1.6), (25.6, .30, 1.5, 2.4), (31.4, .26, 1.2, 2.0), (37.0, .48, 1.6, 2.6), (42.6, .30, 1.4, 2.4)):
+        s = np.maximum(s, forza * np.exp(-((t - quando) / np.where(t < quando, su, giu)) ** 2))
+    x = sosfilt(butter(4, 120, "highpass", fs=SR, output="sos"), leggi(VENTO, VENTO_DA)[:, :N])
     assert x.shape[1] == N
-    return basso(x, 1500) * (.35 + .4 * s) + x * (.08 + .92 * s ** 1.4)
+    # la registrazione ha gia' le sue folate, non dove servono a noi: si spianano a meta'
+    forza = np.sqrt(basso((x ** 2).mean(0), .5).clip(1e-9))
+    x = x / np.maximum(forza, .3 * forza.mean()) ** .6
+    return basso(x, 1800) * (.10 + .5 * s) + x * (.03 + .97 * s ** 1.3)      # salendo il fruscio si fa piu' chiaro
 
 
 def cicale():
@@ -91,7 +98,7 @@ def misura(x):
 
 def main(uscita):
     porta = lambda x, db: x * 10 ** ((db - misura(x)) / 20)
-    pezzi = dict(vento=porta(vento(), -37), cicale=porta(cicale(), -46), cigolio=porta(cigolio(), -39))
+    pezzi = dict(vento=porta(vento(), -39), cicale=porta(cicale(), -46), cigolio=porta(cigolio(), -39))
     # la coda: il parco si spegne con l'immagine, sul nero resta l'altalena
     for k in ("vento", "cicale"):
         pezzi[k] *= np.interp(t, (0, .4, tg.BUIO[0] / 24, tg.BUIO[1] / 24 + .3), (0, 1, 1, 0))

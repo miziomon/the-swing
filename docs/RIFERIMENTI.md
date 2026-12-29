@@ -36,8 +36,7 @@ Le fonti scientifiche sono state lette in sintesi dai risultati di ricerca, non 
 |---|---|---|
 | Musica «Playground Swing» | generata con Google Lyria 4 su OpenRouter | uso commerciale da verificare; filigrana SynthID |
 | Risata «Boy Giggling, Playful Laugh» | [virtualzero, Pixabay](https://pixabay.com/it/sound-effects/le-persone-boy-giggling-playful-laugh-hd-379353/) | licenza Pixabay, da rileggere prima di pubblicare; il file da solo non si ridistribuisce |
-| Cigolio e cicale | Freesound: cigolio-3 e cicale-2 della tabella sotto, scelti da Maurizio | CC0 |
-| Vento | Freesound: vento-3, **provvisorio**, deve ancora scegliere | CC0 |
+| Vento, cigolio e cicale | Freesound: vento-6, cigolio-3 e cicale-2 della tabella sotto, scelti da Maurizio | CC0 |
 | Montaggio | FFmpeg | LGPL/GPL |
 
 ### Suoni registrati in prova

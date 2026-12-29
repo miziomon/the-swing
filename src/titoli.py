@@ -18,7 +18,7 @@ VOCI = [
     ("Code, models, lighting and sound edit", ["Claude (Anthropic)"]),
     ("Music", ["“Playground Swing”", "generated with Lyria 4 (Google)"]),
     ("Laughter", ["“Boy Giggling, Playful Laugh”", "by virtualzero, from Pixabay"]),
-    ("Park sounds", ["Danjocross (wind), kvgarlic (cicadas)", "DanielVega (swing), from Freesound"]),
+    ("Park sounds", ["Borgory (wind), kvgarlic (cicadas)", "DanielVega (swing), from Freesound"]),
     ("Concept art", ["Nano Banana (Google)"]),
     ("3D graphics", ["Blender 5.2 and Cycles", "Intel Open Image Denoise"]),
     ("Libraries", ["Python, NumPy, SciPy, Pillow"]),
