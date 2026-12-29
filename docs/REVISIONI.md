@@ -594,3 +594,25 @@ Conferma mani sulle corde, gomiti, orli, colletto e dinosauro. Nessuna pelle che
 - Interno delle maniche molto scuro; lucciole sulla maglietta che sembrano bottoni; petto quasi senza pieghe.
 
 Trovati da noi prima del voto: braccio alzato che bucava la manica nella 2a, macchia azzurra sulla pancia nel volo (la luce fredda era tarata sulla felpa).
+
+## 31. Animatic con maglietta e suoni registrati: terza lettura alla cieca (29/12/2026)
+Revisore nuovo, tre pose al secondo, senza didascalie né audio.
+| Voce | 29 | 31 |
+|---|---|---|
+| Chiarezza della storia | 4 | 4 |
+| Chiarezza della svolta | 2,5 | 3 |
+| Composizione | 4 | 4 |
+| Continuità | 3 | 3 |
+| Arco emotivo | 4 | 4 |
+| Ritmo e durate | 3 | 3 |
+| Apertura | 4 | 3 |
+| Chiusura | 4 | 4 |
+| Assenza di errori | 3,5 | 3 |
+
+Racconta da solo la storia giusta. Che il vento gli insegni il gesto però lo deduce, non lo vede. Proposte, **non applicate**, decide Maurizio:
+1. 19,3-21,3: dettaglio delle gambe da 1,1 a 2,5-3 s, con un'andata e un ritorno, poi un piccolo gesto voluto.
+2. 21,7: resta un salto di luce fra la 4c e la 5a. Partire con la luce di prima e scaldare durante la riuscita.
+3. 27,3: stacco fra 5a e 5b troppo simile, 11 s di dondolio. Allargare o riprendere dal basso e togliere 1,5 s.
+4. 0-8,7: partenza lenta, togliere circa 1,5 s.
+5. 25,7-26,3: la corda gli passa sul viso nella prima spinta riuscita.
+6. 33: bocca dello stupore piccola e storta.

@@ -1,6 +1,6 @@
 # Suoni e musica
 
-Risata e musica le cerca Maurizio. Vento, cigolio e cicale li genera `src/suoni.py`: sono provvisori, controllati solo sullo spettro e nei livelli. Il giudizio a orecchio è di Maurizio. La traccia da sola è in `bozze/suoni-provvisori.wav` (48 kHz, stereo, picco a -6 dB per lasciare posto al resto).
+Musica, risata e suoni li ha scelti Maurizio. Vento, cigolio e cicale sono registrazioni CC0 di Freesound (`musica/suoni/`, autori in `RIFERIMENTI.md`), montate da `src/suoni.py`: il vento è quasi muto e sale con le folate, il cigolio ha una voce per l'andata e una per il ritorno, posate sul moto dell'altalena, le cicale tacciono con il vento e calano verso sera. Livelli regolati con le misure: il giudizio a orecchio è di Maurizio. La traccia da sola è in `bozze/suoni-provvisori.wav`.
 
 ## I momenti che contano
 Tempi del secondo animatic, 46,7 secondi. Vengono da `src/taglio.py`.

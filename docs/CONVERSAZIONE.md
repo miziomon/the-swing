@@ -70,3 +70,5 @@ La risposta: maglietta a maniche corte con un dinosauro crema. Il repository è 
 > suoni visti: cicale2, cigolio3 mentre il vento non si sente bene, cercane altri
 
 > proviamo con vento-6 ma non lo mettere troppo forte. e poi forse dovremmo alzare il volume durante le folate e poi abbasarlo per non tenrlo sempre costante
+
+> adesso a che punto sei?
