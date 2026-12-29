@@ -643,3 +643,23 @@ Revisore nuovo, tre pose al secondo più ogni stacco e le due dissolvenze da vic
 3. 12,0: dal sole all'ombra di colpo, e il sorriso sparisce.
 4. 34,3-35: a testa indietro l'orecchio lontano sembra un rigonfiamento della mandibola.
 5. 28,3-33: Leonardo si sovrappone a palo, tronco e scivolo; un fiore sfocato in basso a destra.
+
+## 33. Prova di movimento a colori piatti: revisione del solo movimento (29/12/2026)
+`bozze/prova-movimento-v1.mp4`, tutto il film, 24 fotogrammi veri al secondo. Revisore nuovo, nove strisce da otto (o dodici) immagini al secondo: non ha visto il video scorrere, quindi non giudica la fluidità.
+| Tratto | Voto | Difetto principale |
+|---|---|---|
+| Camminata, 5,9 | 2,5 | Arresto senza peso, poi fermo come una statua (7,6-8,5); le scarpe escono dal quadro |
+| Mano sulla corda, 8,7 | 2 | La mano è già sulla corda: manca il gesto |
+| Calci, 12,0 | 2,5 | Ritmo a metronomo, l'altalena trema invece di dondolare |
+| Folata, 16,8 | 4 | Busto un po' rigido |
+| Gambe mosse dal vento, 19,4 | 3 | Le gambe si muovono troppo: sembra che spinga già |
+| Prima spinta, 24,5 | 3,5 | Manca lo sforzo di braccia e viso |
+| Dondolio largo, 28,3 | 3,5 | Gambe meno distese che nella prima spinta |
+| Stupore e sorriso, 32,9 | 3 | Viso congelato fra 34,2 e 35,2 |
+| Volo, 35,9 | 3,5 | Risata identica per tre secondi |
+
+**Prima della prova, scelti da Maurizio**: volo di tre quarti con le ginocchia alzate; prima spinta piena (confronto in `bozze/prove/confronto-spinta-e-volo.jpg`). Le due correzioni non sono ancora nell'animatic, che resta il terzo taglio.
+
+**Misure nostre**: nessun salto fuori dagli stacchi. Corretto uno scatto della testa a 34,0 s. Resta un lieve cambio di velocità quando il gesto passa dalla posa centrale (25,4 s): le pose sono interpolate a tratti dritti.
+
+**Priorità per l'animazione vera**: 1) altalena e gambe, 2) peso e vita del corpo, 3) volto.

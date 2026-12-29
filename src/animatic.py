@@ -254,7 +254,7 @@ def recita(k, f, s):
     elif k == "6":
         e = .15 + .85 * tratto(t, 2, 34)
         mostra = prove_sorriso.testa_di(f"curiosita-scoperta-{e:.3f}")
-        p.update(fase=1 - a / 45, gira=[("testa", "X", -.9 * max(a, 0) + .9 * max(-8 - a, 0)), *mostra])
+        p.update(fase=1 - a / 45, gira=[("testa", "X", -.75 * (a + 4)), *mostra])
         esp, sguardo = ("scoperta", e, "curiosita"), (-8, 4)
         if t > 46:                                       # il sorriso si apre; la risata scoppia allo stacco
             esp = ("felice", .75 * tratto(t, 46, 64), "scoperta")
@@ -292,7 +292,7 @@ def main(arg):
             parco.CAMERE[bozze.SCENE[BASE[k]]["camera"]]["luce"] = LUCE[nome]
         a, b = tg.SCENE[k][0]
         # per le dissolvenze servono due pose in piu', prima o dopo la scena: vanno in oltre/<scena>-<fotogramma>
-        prima, dopo = 8 * (k in tg.DISSOLVENZE), 8 * (k in tg.DISSOLVENZE.values() and nome + "+" not in LUCE)
+        prima, dopo = 8 * (k in tg.DISSOLVENZE), 8 * (k in tg.DISSOLVENZE.values() and ("piatto" in opz or nome + "+" not in LUCE))
         nome_di = lambda f: f"{f:04d}" if a <= f <= b else f"oltre/{k}-{f:04d}"
         F = [int(x) for x in solo.split(",")] if solo else [*range(a - prima, min(b, tg.BUIO[1]) + 1 + dopo, passo)]
         F = [f for f in F if a - prima <= f <= b + dopo and not (opz.get("riprendi") and fatta(nome_di(f), int(opz["w"]), base if f > b or f < a else dove))]

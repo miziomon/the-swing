@@ -14,7 +14,7 @@ COLORI = [("Pelle", "#e0a27c"), ("Unghie", "#e0a27c"), ("Felpa", "#6f9482"), ("T
           ("Fettuccia", "#f1ede4"), ("Maglia", "#f1ede4"), ("Ricci", "#3a241b"), ("Sopracciglia", "#3a241b"), ("Ciglia", "#1f1512"), ("Larice", "#d3a168"), ("Corda", "#a98458"), ("Corallo", "#e0664b"),
           ("Acciaio", "#c9ced2"), ("Zinco", "#8d9296"), ("Terreno", "#a9bd88"), ("Anticaduta", "#dcc3a0"), ("Corteccia", "#8c6f5a"), ("Foglie nel vento", "#e2c23c"), ("Petali nel vento", "#e79a92"), ("Foglie", "#7fa562")]
 VIA = ("Prato", "Fiori", "Sassi", "Nuvola", "Polline", "Petali", "Peluria")
-BATTITI = (421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
+BATTITI = (165, 222, 262, 335, 397, 421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
 PALPEBRA = (.5, 1, .9, .55, .25, .08)                    # scende in due fotogrammi, risale in quattro
 
 
@@ -27,9 +27,10 @@ def piatto(sc, te):
             bpy.data.objects.remove(o)
         elif o.type == "LIGHT" and o.name not in ("Sole", "Luce occhi"):
             o.hide_render = True
-    I = np.zeros(len(te["testa"].data.vertices), np.float32)
-    I[te["testa_dati"].toppe["bocca", 0][0][18:].ravel()] = 1
-    te["testa"].data.attributes.new("interno", "FLOAT", "POINT").data.foreach_set("value", I)
+    if te:                                               # nell'apertura Leonardo non c'e'
+        I = np.zeros(len(te["testa"].data.vertices), np.float32)
+        I[te["testa_dati"].toppe["bocca", 0][0][18:].ravel()] = 1
+        te["testa"].data.attributes.new("interno", "FLOAT", "POINT").data.foreach_set("value", I)
     for m in bpy.data.materials:
         colore = next((c for n, c in COLORI if m.name.startswith(n)), None)
         if not colore:
@@ -64,9 +65,11 @@ def bl_verso(v):
 def ricci(k, f, prima=30, hertz=1.7, smorza=.32, aria=.016, raggio=1.35):
     """Di quanti metri le punte dei ricci restano indietro (positivo = verso le spalle). Molla spinta dall'aria, quindi dalla
     velocita' della testa; ricalcolata ogni volta da poco prima della scena, cosi' ogni fotogramma si rende da solo."""
+    if k in ("1", "2a"):                                 # qui e' in piedi: l'altalena oscilla senza di lui
+        return 0.0
     w, dt, x, v = 2 * math.pi * hertz, 1 / tg.FPS / 4, 0.0, 0.0
     for q in np.arange(tg.SCENE[k][0][0] - prima, f + 1e-6, .25):
-        testa = math.radians(tg.angolo(q + .5, k) - tg.angolo(q - .5, k)) * tg.FPS * raggio
+        testa = math.radians(tg.angolo(min(q + .5, tg.ESTREMI[k][-1][0]), k) - tg.angolo(q - .5, k)) * tg.FPS * raggio
         v += (w * w * (-aria * testa - x) - 2 * smorza * w * v) * dt
         x += v * dt
     return x

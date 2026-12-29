@@ -1,6 +1,6 @@
 # Da dove riprendere (29/12/2026, sera)
 
-Terzo animatic consegnato: `bozze/animatic-v3-the-swing.mp4` (47 s più 21 di titoli). Il secondo resta in `bozze/animatic-v2-leonardo-altalena.mp4`, con le pose in `render/animatic2` e il tag git `animatic-v2`. Nessun processo in corso.
+Terzo animatic consegnato: `bozze/animatic-v3-the-swing.mp4` (47 s più 21 di titoli). Il secondo resta in `bozze/animatic-v2-leonardo-altalena.mp4`, con le pose in `render/animatic2` e il tag git `animatic-v2`. Poi la prova di movimento, tutto il film a colori piatti: `bozze/prova-movimento-v1.mp4`. Nessun processo in corso.
 
 ## Deciso
 - Maglietta verde salvia con dinosauro crema. Titolo **The Swing**, titoli in inglese, nero alla fine.
@@ -8,8 +8,8 @@ Terzo animatic consegnato: `bozze/animatic-v3-the-swing.mp4` (47 s più 21 di ti
 - L'apertura lenta resta.
 
 ## In attesa di Maurizio
-- Il suo parere sul terzo animatic e sui cinque punti aperti (REVISIONI, sezione 32).
-- Poi, solo dopo il suo ok, la prova di movimento: 24 fotogrammi veri al secondo, colori piatti, senza erba né trama, stesse camere e audio, secondi 17-39.
+- Il suo parere sulla prova di movimento (REVISIONI, sezione 33) e il via alle correzioni dell'animazione.
+- Gli stacchi li vuole vedere dopo (sezione 32, punto 3). Volo e prima spinta nuovi sono nel codice e nella prova, non ancora nell'animatic.
 
 ## Aperto
 - Il repository è privato: il link nei titoli dà errore a chi non ha accesso. Renderlo pubblico lo decide lui, e prima va ripulito (`docs/CONVERSAZIONE.md` contiene i suoi messaggi).

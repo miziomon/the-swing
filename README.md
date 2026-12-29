@@ -12,6 +12,7 @@ Corto animato muto generato da codice con Blender 5.2 (Cycles). Leonardo ha cinq
 | Leonardo di oggi e a cinque anni | [`bozze/confronto-leonardo.jpg`](bozze/confronto-leonardo.jpg) |
 | Storyboard, versione 3 | [`bozze/storyboard-v3-leonardo-altalena.pdf`](bozze/storyboard-v3-leonardo-altalena.pdf) |
 | **Animatic, terzo taglio**, 47 s più 21 di titoli: gambe più chiare, stacchi più morbidi | [`bozze/animatic-v3-the-swing.mp4`](bozze/animatic-v3-the-swing.mp4) |
+| **Prova di movimento**, 47 s a colori piatti, 24 fotogrammi veri al secondo | [`bozze/prova-movimento-v1.mp4`](bozze/prova-movimento-v1.mp4) |
 | Animatic, secondo taglio, 47 s più 21 di titoli, con musica, risata e suoni | [`bozze/animatic-v2-leonardo-altalena.mp4`](bozze/animatic-v2-leonardo-altalena.mp4) |
 | Momenti per musica e risata | [`docs/AUDIO.md`](docs/AUDIO.md) |
 | Animatic, primo taglio, 25 s, senza audio | [`bozze/animatic-leonardo-altalena.mp4`](bozze/animatic-leonardo-altalena.mp4) |
