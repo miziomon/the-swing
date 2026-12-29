@@ -50,3 +50,10 @@ La risposta: musica sì, chiesta un po' più lunga e tagliata al fotogramma. Suo
 > poi aggiungi a fine video i riferimenti per musica e risata ed anche tutti i credits per le librerie usate. se vuoi anche con una piccola animazione che scorre da basseo verso altro come nei film
 
 > a che punto è animatic? musica di sottofondo ancora forte, abbassala ancora un pochino
+
+## 29/12/2026, dopo aver visto il secondo animatic
+> intorno al fotogramma 215 fino al 247 leonardo sta in piedi ma con una posa un po' innaturale davanti all'altelena. le braccia sono messe tutte indietro e sembra disarticolato. un altro dettalgio che vorrei sistemare è la felpa. volto, mani, gambe e scarpe mi piacciono, la felpa non mi piace molto. sembra che il bimbo non abbia spalle. inoltre sulla felpa non mi sispierebbe una decorazione, magari un dinosuro o una macchinina. poi da decidere anche se meglio felpa o maglietta a maniche corte. cosa ne pensi? dopo aver discusso di queste cose procedi con le tue correzizoni che approvo. togli dai titoli di coda il "grazie per aver gaurdato" e in modo che il video finisca con il nero pieno. il nome del corto scrivo in inglse "the swing" ad anche i titoli di coda lasciali in inglese. aggiungi poi link al repo github
+
+La risposta: maglietta a maniche corte con un dinosauro crema. Il repository è privato: il link nei titoli porta a una pagina di errore finché non decide lui.
+
+> si procedi con la prova confonto maglietta. dinosuto compreso (anche sulla magliaetta). occhio alle pieghe della maglietta
