@@ -64,7 +64,7 @@ def cigolio():
         V[a - 2:a] = V[a - 3], V[min(a, len(V) - 1)]
     v = curva(V)
     forza = np.clip(np.abs(v) / 1.6, 0, 1) ** .7 * (np.abs(v) > .10)
-    vicino = curva([dict(zip(tg.SCENE, (.5, 1, .45, .8, .8, .9, .8, 1, .8, .7, .65, .55)))[tg.scena(f)] for f in fotogrammi])
+    vicino = curva([dict(zip(tg.SCENE, (.5, 1, .45, .8, .8, .9, .8, 1, .8, 1, .8, .7, .65, .55)))[tg.scena(f)] for f in fotogrammi])
     nota = np.where(v > 0, 610, 760) * (1 + .10 * np.clip(np.abs(v) / 3, 0, 1)) * (1 + .02 * lento(4))
     nota = basso(nota - nota[0], 25) + nota[0]
     fase = 2 * np.pi * np.cumsum(nota) / SR

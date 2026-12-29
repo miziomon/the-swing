@@ -48,16 +48,8 @@ def in_piedi(pos=(0, 0), giro=0, passo=0.0, corde=False, testa=(0, 0), seduta=1.
         # il piede piu' basso tocca terra
         suola = np.array([[6.4, 4.0, 0, 1], [6.4, -12.0, 0, 1]])
         basso = min((suola @ D[k]["piede"].T)[:, 2].min() for k in D) * .01
-        arm, S = ob["scheletro"], np.diag([-1.0, 1, 1, 1])
-        for b in arm.pose.bones:
-            base, lato = (b.name[:-2], b.name[-2:]) if b.name[-2:] in (".L", ".R") else (b.name, "")
-            X, padre = D[-1 if lato == ".R" else 1], corpo.OSSA[base][2]
-            M = (np.linalg.inv(X[padre]) if padre else np.eye(4)) @ X[base]
-            M[:3, 3] *= .01
-            if lato == ".R":
-                M = S @ M @ S
-            L = b.bone.matrix_local
-            b.matrix_basis = L.inverted() @ Matrix(M.tolist()) @ L
+        arm = ob["scheletro"]
+        _scheletro(ob, D, corpo, Matrix)
         for k in ob["corpo"].data.shape_keys.key_blocks[1:]:
             k.value = float(corde and k.name == "presa")
         arm.parent = None
@@ -150,6 +142,56 @@ def prepara():
             lookdev_parco.VISTE["tavola_" + n] = t["libera"]
             t["vista"] = "tavola_" + n
         bozze.SCENE[n] = t
+
+
+def mano_sulla_corda(accanto, dietro, giro, testa):
+    """In piedi di lato all'altalena, fuori dalla corda destra: la mano sinistra la tiene, l'altro braccio pende. Metri e gradi;
+    giro positivo = girato verso l'altalena."""
+    def metti(ob, alt):
+        import bpy
+        from mathutils import Matrix
+        import corpo
+        import lookdev_camere
+        import vestiti
+        o, rx, D, corda = ob["dati"]["pose"], corpo._rx, {}, corpo.ALTALENA["corda"][0]
+        for lato in (1, -1):
+            posa = {**o["dita"], "coscia": rx(-3 * lato), "stinco": rx(3), "petto": rx(2)}
+            if lato > 0:                                 # _braccio conosce solo la corda di sinistra: il corpo le sta accanto come se fosse quella
+                radice = np.eye(4)
+                radice[:3, :3] = corpo._rot((0, 0, 1), giro)
+                radice[:3, 3] = corda - accanto * 100, dietro * 100, 0
+                posa.update(corpo._braccio(corpo.muovi(posa, radice), o["corda"], 56 - giro)[0])
+            else:
+                posa.update(braccio=rx(-4) @ corpo._rot((0, 1, 0), 22), avambraccio=rx(-14))
+            D[lato] = corpo.muovi(posa, np.eye(4))
+        suola = np.array([[6.4, 4.0, 0, 1], [6.4, -12.0, 0, 1]])
+        basso = min((suola @ D[k]["piede"].T)[:, 2].min() for k in D) * .01
+        _scheletro(ob, D, corpo, Matrix)
+        for k in ob["corpo"].data.shape_keys.key_blocks[1:]:
+            k.value = float(k.name == "presa")
+        arm = ob["scheletro"]
+        arm.parent = None
+        arm.location = (-corda * .01 - accanto, dietro, -basso)
+        arm.rotation_euler = (0, 0, math.radians(giro))
+        bpy.context.view_layer.update()
+        lookdev_camere.gira(ob, "testa", "X", testa[0])
+        lookdev_camere.gira(ob, "testa", "Z", testa[1])
+        vestiti.segui(ob, "riposo")
+    return metti
+
+
+def _scheletro(ob, D, corpo, Matrix):
+    """Matrici delle due meta' del corpo sulle ossa di Blender."""
+    S = np.diag([-1.0, 1, 1, 1])
+    for b in ob["scheletro"].pose.bones:
+        base, lato = (b.name[:-2], b.name[-2:]) if b.name[-2:] in (".L", ".R") else (b.name, "")
+        X, padre = D[-1 if lato == ".R" else 1], corpo.OSSA[base][2]
+        M = (np.linalg.inv(X[padre]) if padre else np.eye(4)) @ X[base]
+        M[:3, 3] *= .01
+        if lato == ".R":
+            M = S @ M @ S
+        L = b.bone.matrix_local
+        b.matrix_basis = L.inverted() @ Matrix(M.tolist()) @ L
 
 
 def in_esclusiva(rendi):

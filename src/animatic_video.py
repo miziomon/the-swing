@@ -32,7 +32,12 @@ def posa(f):
 
 @functools.lru_cache(4)
 def immagine(k):
-    return Image.open(f"{POSE}/{k:04d}.png").convert("RGB").resize((W, A), Image.LANCZOS)
+    im = Image.open(f"{POSE}/{k:04d}.png").convert("RGB")
+    s = tg.scena(k)
+    if s in ("5a", "5b"):                                # la luce si scalda senza stacchi: stessa posa resa con due luci
+        (a, b), _ = tg.SCENE[s]
+        im = Image.blend(im, Image.open(f"{POSE}/calda/{k:04d}.png").convert("RGB"), (k - a) / (b - a))
+    return im.resize((W, A), Image.LANCZOS)
 
 
 def a_capo(d, testo, font, largo):

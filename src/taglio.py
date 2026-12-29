@@ -12,7 +12,8 @@ BUIO = (1060, 1096)                      # dissolvenza al nero; poi un secondo d
 
 SCENE = {
     "0a": ((1, 60), "Il parco vuoto"), "0b": ((61, 120), "Il vento la muove"), "1": ((121, 208), "L'arrivo"),
-    "2a": ((209, 248), "La presa"), "2c": ((249, 288), "Seduto"), "3": ((289, 384), "I tentativi"), "4": ((385, 520), "Il soffio di vento"),
+    "2a": ((209, 248), "La presa"), "2c": ((249, 288), "Seduto"), "3": ((289, 384), "I tentativi"), "4": ((385, 466), "Il soffio di vento"),
+    "4b": ((467, 492), "Le gambe"), "4c": ((493, 520), "L'idea"),
     "5a": ((521, 656), "Il gesto giusto"), "5b": ((657, 792), "Trova il ritmo"), "6": ((793, 860), "Il sorriso"), "7": ((861, 944), "Il volo"),
     "8": ((945, 1120), "La chiusura"),
 }
@@ -24,16 +25,18 @@ TAVOLE = [
     (61, "0B", "L'altalena si muove", "Da vicino: il vento spinge la seduta vuota, che comincia a dondolare. Sembra un invito."),
     (121, "1B", "Entra Leonardo", "Cammina nell'erba e guarda solo l'altalena, che dondola ancora."),
     (175, "1C", "Si ferma", "Resta a guardarla prima del montante."),
-    (209, "2A", "Guarda in su", "In piedi fra le corde, con la seduta dietro. Segue la corda con gli occhi fino alla trave: da lì sotto è altissima."),
+    (209, "2A", "Guarda in su", "Di lato all'altalena, una mano sulla corda. La segue con gli occhi fino alla trave, poi guarda la seduta."),
     (249, "2C", "Seduto", "È già seduto. Si guarda i piedi, che penzolano a pochi centimetri da terra."),
     (289, "3A", "I tentativi", "Scalcia con una gamba per volta, sempre più forte. L'altalena trema e basta."),
     (358, "3D", "Si arrende", "Le gambe tornano a penzolare, la testa scende."),
     (385, "4A", "Il sospiro", "Guarda in basso."),
     (SOFFIO_4, "4B", "Lo stesso vento", "Torna il soffio dell'inizio, con le stesse foglie, e spinge l'altalena. Alza gli occhi: non è stato lui."),
-    (468, "4C", "L'idea", "L'altalena va e viene da sola. Lui la sente, e si guarda le gambe."),
+    (453, "4B", "Lo stesso vento", "L'altalena va da sola. Lui la sente, e si guarda le gambe."),
+    (467, "4C", "Le gambe", "La seduta va avanti e le gambe si distendono da sole, senza che lui faccia niente."),
+    (493, "4D", "L'idea", "L'ha visto. Ci pensa, e gli scappa un mezzo sorriso."),
     (521, "5A", "Ci prova, fuori tempo", "Distende le gambe mentre l'altalena torna indietro: lei rallenta. Lui se ne accorge."),
-    (588, "5B", "A tempo", "Aspetta il punto più indietro, poi distende le gambe insieme all'altalena. E lei risponde."),
-    (657, "5C", "Trova il ritmo", "Stesso gesto con tutto il corpo: raccolto indietro, disteso in avanti. A ogni dondolio sale un po' di più."),
+    (588, "5B", "A tempo", "Aspetta il punto più indietro, poi si butta: gambe distese insieme all'altalena. E lei risponde."),
+    (657, "5C", "Trova il ritmo", "Stesso gesto con tutto il corpo: raccolto indietro, disteso in avanti. A ogni dondolio sale di più, e comincia a sorridere."),
     (793, "6A", "Se ne accorge", "Gli occhi si aprono: sta andando davvero. Lo stupore diventa sorriso."),
     (861, "7A", "Il volo", "Sale verso di noi contro il sole, e ride."),
     (945, "8A", "La camera si allontana", "Arretra lungo la strada dell'apertura e sale verso il cielo, poi si ferma. Lui continua a dondolare."),
@@ -42,15 +45,16 @@ TAVOLE = [
 
 # Punti estremi (fotogramma, gradi; positivo = indietro). Dal soffio della 4 in poi cadono sempre ogni 34 fotogrammi: agli stacchi
 # cambia l'ampiezza, mai il tempo. Nella 3 non oscilla: trema.
-_VUOTA = [(1, 0), (SOFFIO_0 + 4, 0), (63, -13), (97, 12), (131, -10), (165, 8), (199, -6), (233, 5)]
+_VUOTA = [(1, 0), (SOFFIO_0 + 4, 0), (63, -13), (97, 12), (131, -12), (165, 10), (199, -8), (233, 6)]
 _PASSO = lambda a, gradi: [(a + 34 * i, gradi * (-1) ** i) for i in range(8)]
+_SOFFIO = [(385, 0), (SOFFIO_4, 0), (426, -11), (460, 10), (494, -9), (528, 8)]
 ESTREMI = {
     "0a": _VUOTA, "0b": _VUOTA, "1": _VUOTA, "2a": [(1, 0), (FINE, 0)], "2c": [(1, 0), (FINE, 0)],
     "3": [(289, 0), (301, 2), (314, -2), (327, 3), (340, -2.5), (352, 4), (364, -2), (376, 1), (388, 0)],
-    "4": [(385, 0), (SOFFIO_4, 0), (426, -11), (460, 10), (494, -9), (528, 8)],
+    "4": _SOFFIO, "4b": _SOFFIO, "4c": _SOFFIO,
     # il primo tentativo la frena, il secondo la fa ripartire
-    "5a": [(494, -9), (528, 8), (562, -5), (596, 3), (630, -9), (664, 12)],
-    "5b": [(630, -11), (664, 12), (698, -14), (732, 16), (766, -17), (800, 17)],
+    "5a": [(494, -9), (528, 8), (562, -5), (596, 3), (630, -13), (664, 15)],
+    "5b": [(630, -13), (664, 15), (698, -18), (732, 21), (766, -25), (800, 28)],
     "6": _PASSO(732, 28), "7": _PASSO(800, 40), "8": _PASSO(936, 36),
 }
 
