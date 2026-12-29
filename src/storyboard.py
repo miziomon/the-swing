@@ -65,6 +65,9 @@ def in_piedi(pos=(0, 0), giro=0, passo=0.0, corde=False, testa=(0, 0), seduta=1.
     return metti
 
 
+ONDA = {}
+
+
 def vento_nei_ricci(forza, verso):
     """Le ciocche si piegano tanto piu' quanto sono lontane dalla radice. Solo per la tavola: nel film ci sara' la molla."""
     import bpy
@@ -77,7 +80,9 @@ def vento_nei_ricci(forza, verso):
     da = np.repeat(np.cumsum(n) - n, n)
     u = (np.arange(len(P)) - da) / np.repeat(n - 1, n)
     R = P[da]
-    onda = .8 + .9 * fbm(R[:, 0] * 22, R[:, 1] * 22, R[:, 2] * 22, 2, seme=5)
+    if len(P) not in ONDA:                               # le radici non si muovono: basta calcolarla una volta
+        ONDA[len(P)] = .8 + .9 * fbm(R[:, 0] * 22, R[:, 1] * 22, R[:, 2] * 22, 2, seme=5)
+    onda = ONDA[len(P)]
     P += (forza * u ** 1.4 * onda)[:, None] * np.array(verso)
     d.attributes["position"].data.foreach_set("vector", P.astype(np.float32).ravel())
     d.update_tag()
@@ -144,23 +149,27 @@ def prepara():
         bozze.SCENE[n] = t
 
 
-def mano_sulla_corda(accanto, dietro, giro, testa):
+def mano_sulla_corda(accanto, dietro, giro, testa, braccio=1.0, dita=1.0):
     """In piedi di lato all'altalena, fuori dalla corda destra: la mano sinistra la tiene, l'altro braccio pende. Metri e gradi;
-    giro positivo = girato verso l'altalena."""
+    giro positivo = girato verso l'altalena. braccio e dita: 0 = lungo il fianco e aperte, 1 = sulla corda e chiuse."""
     def metti(ob, alt):
         import bpy
         from mathutils import Matrix
+        import cammino
         import corpo
         import lookdev_camere
         import vestiti
         o, rx, D, corda = ob["dati"]["pose"], corpo._rx, {}, corpo.ALTALENA["corda"][0]
         for lato in (1, -1):
-            posa = {**o["dita"], "coscia": rx(-3 * lato), "stinco": rx(3), "petto": rx(2)}
+            I = np.eye(3)
+            posa = {**{n: cammino.verso(I, R, dita if lato > 0 else .35) for n, R in o["dita"].items()}, "coscia": rx(-3 * lato), "stinco": rx(3), "petto": rx(2)}
             if lato > 0:                                 # _braccio conosce solo la corda di sinistra: il corpo le sta accanto come se fosse quella
                 radice = np.eye(4)
                 radice[:3, :3] = corpo._rot((0, 0, 1), giro)
                 radice[:3, 3] = corda - accanto * 100, dietro * 100, 0
-                posa.update(corpo._braccio(corpo.muovi(posa, radice), o["corda"], 81 - giro)[0])
+                presa = corpo._braccio(corpo.muovi(posa, radice), o["corda"], 81 - giro)[0]
+                fianco = dict(braccio=rx(-4) @ corpo._rot((0, 1, 0), 22), avambraccio=rx(-14))
+                posa.update({n: cammino.verso(fianco.get(n, I), R, braccio) for n, R in presa.items()})
             else:
                 posa.update(braccio=rx(-4) @ corpo._rot((0, 1, 0), 22), avambraccio=rx(-14))
             D[lato] = corpo.muovi(posa, np.eye(4))
@@ -168,7 +177,7 @@ def mano_sulla_corda(accanto, dietro, giro, testa):
         basso = min((suola @ D[k]["piede"].T)[:, 2].min() for k in D) * .01
         _scheletro(ob, D, corpo, Matrix)
         for k in ob["corpo"].data.shape_keys.key_blocks[1:]:
-            k.value = float(k.name == "presa")
+            k.value = dita * (k.name == "presa")
         arm = ob["scheletro"]
         arm.parent = None
         arm.location = (-corda * .01 - accanto, dietro, -basso)

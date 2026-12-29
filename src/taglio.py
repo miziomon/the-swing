@@ -46,14 +46,14 @@ TAVOLE = [
 ]
 
 # Punti estremi (fotogramma, gradi; positivo = indietro). Dal soffio della 4 in poi cadono sempre ogni 34 fotogrammi: agli stacchi
-# cambia l'ampiezza, mai il tempo. Nella 3 non oscilla: trema.
+# cambia l'ampiezza, mai il tempo. Nella 3 i calci la smuovono appena, col suo tempo lento.
 _VUOTA = [(1, 0), (SOFFIO_0 + 4, 0), (63, -13), (97, 12), (131, -12), (165, 10), (199, -8), (233, 6)]
 _PASSO = lambda a, gradi: [(a + 34 * i, gradi * (-1) ** i) for i in range(8)]
 _SOFFIO = [(385, 0), (SOFFIO_4, 0), (426, -11), (460, 10), (494, -9), (528, 8), (562, -6.5), (596, 6)]
 _GESTO = [(528, 8), (562, -6.5), (596, 6), (630, -13), (664, 16), (698, -20), (732, 23), (766, -26), (800, 28)]
 ESTREMI = {
     "0a": _VUOTA, "0b": _VUOTA, "1": _VUOTA, "2a": [(1, 0), (FINE, 0)], "2c": [(1, 0), (FINE, 0)],
-    "3": [(289, 0), (301, 2), (314, -2), (327, 3), (340, -2.5), (352, 4), (364, -2), (376, 1), (388, 0)],
+    "3": [(289, 0), (305, 1.3), (334, -2.4), (363, 2.2), (392, -1)],
     "4": _SOFFIO, "4b": _SOFFIO, "4c": _SOFFIO,
     "5a": _GESTO, "5b": _GESTO,                          # si sta spegnendo; il primo gesto la riprende
     "6": _PASSO(732, 28), "7": _PASSO(800, 40), "8": _PASSO(936, 36),

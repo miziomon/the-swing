@@ -75,6 +75,74 @@ def ricci(k, f, prima=30, hertz=1.7, smorza=.32, aria=.016, raggio=1.35):
     return x
 
 
+def morbido():
+    """Fra le tre pose del dondolio gli angoli erano spezzate: passando dal centro la testa cambiava velocita' di colpo. Qui lo
+    spigolo si arrotonda, al massimo di un grado. Non si tocca corpo.py: le forme dei vestiti sono calcolate su quel codice."""
+    import corpo
+
+    def angolo(nome, t, r=.3):
+        a, b, c = (corpo.POSE[f][nome] for f in corpo.FASI)
+        u = np.asarray(t, float) - 1
+        return b + np.where(u < 0, b - a, c - b) * u + (c - 2 * b + a) * np.where(np.abs(u) < r, (r - np.abs(u)) ** 2 / (4 * r), 0)
+    corpo._angolo = angolo
+
+
+def spinta(f):
+    """Il gesto della 5a e della 5b: 0 raccolto, 2 disteso. Appena l'altalena lascia il punto piu' indietro (596, 664, 732) si
+    distende, resta disteso fin dopo il punto piu' avanti, e si raccoglie tornando."""
+    g = 1.1 * (1 - tg.tratto(f, 568, 591))
+    for q, forza in ((596, 1.9), (664, 2.0), (732, 2.0)):
+        g += forza * (tg.tratto(f, q + 1, q + 23) - tg.tratto(f, q + 38, q + 63))
+    return float(g)
+
+
+def gambe(busto, sx, dx, piede_sx, piede_dx):
+    """Stinchi e piedi con un tempo loro, diverso da quello del busto (tutti in fasi 0-2): i gradi da aggiungere con `gira`."""
+    import corpo
+    A = corpo._angolo
+    caviglia = lambda t: A("piede", t) - A("stinco", t)
+    return [(o, "X", float(g)) for o, g in (
+        ("stinco.L", A("stinco", sx) - A("stinco", busto)), ("stinco.R", A("stinco", dx) - A("stinco", busto)),
+        ("piede.L", caviglia(piede_sx) - caviglia(busto)), ("piede.R", caviglia(piede_dx) - caviglia(busto)))]
+
+
+def ride(f):
+    """Il ritmo della risata, 0-1: tre scoppi di «ah ah ah», presi a ogni dondolio, e in mezzo il fiato."""
+    out = 0.0
+    for q, n in ((862, 4), (885, 5), (921, 4), (953, 5), (989, 4), (1021, 4), (1057, 3)):
+        for i in range(n):
+            u = (f - q - 5.5 * i) / 5.5
+            if 0 < u < 1:
+                out += math.sin(math.pi * u) ** 2 * (1 - .13 * i)
+    return out
+
+
+def guarda_su(f):
+    """0-1: quando l'altalena e' in alto davanti (902, 970, 1038) apre gli occhi per vedere quanto e' alto."""
+    u = (f - 902 + 34) % 68 - 34
+    return tg.tratto(u, -11, -4) * (1 - tg.tratto(u, 7, 15))
+
+
+# i calci inutili della 3: quando (dalla partenza della scena), gamba, forza. Sempre piu' fitti e forti, una pausa, un ultimo svogliato
+CALCI = ((15, "R", .55), (28, "L", .75), (39, "R", .85), (47, "L", 1.0), (55, "R", 1.0), (75, "L", .32))
+
+
+def calcio(t, gamba):
+    """Da -.2 (carica) a 1: parte in cinque fotogrammi e ricade in dieci."""
+    s = tg.tratto
+    return sum(F * (s(t, q - 5, q) * (1 - s(t, q + 1, q + 11)) - .24 * s(t, q - 11, q - 6) * (1 - s(t, q - 5, q - 2))) for q, g, F in CALCI if g == gamba)
+
+
+def torce(t):
+    """Gradi di cui il calcio fa girare la seduta: le corde la riportano, in poco piu' di un secondo."""
+    out = 0.0
+    for q, g, F in CALCI:
+        u = t - (q - 4)
+        if u > 0:
+            out -= (1 if g == "R" else -1) * F * 8.5 * math.exp(-u / 15) * math.sin(2 * math.pi * u / 28)
+    return out
+
+
 def palpebre(f, valori):
     """Chiusura dei due occhi (sx, dx) durante un battito, altrimenti niente."""
     for q in BATTITI:

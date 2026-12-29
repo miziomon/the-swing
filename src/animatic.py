@@ -1,6 +1,6 @@
 """Pose dell'animatic, sei al secondo (o di piu' con passo minore). Tempi e didascalie in taglio.py, il video lo monta animatic_video.py.
 
-blender -b --factory-startup -P src/animatic.py -- [w=1280 spp=24 passo=4 riprendi=1 solo=42,63 piatto=1 dove=render/animatic3] 0a 0b 1 2a 2c 3 4 4b 4c 5a 5a+ 5b 5b+ 6 7 8
+blender -b --factory-startup -P src/animatic.py -- [w=1280 spp=24 passo=4 riprendi=1 solo=42,63 piatto=1 mosso=1 dove=render/animatic3] 0a 0b 1 2a 2c 3 4 4b 4c 5a 5a+ 5b 5b+ 6 7 8
 5a e 5b si rendono due volte, con la luce di partenza e, con il +, quella di arrivo: il montaggio passa dall'una all'altra.
 Con riprendi=1 salta le pose gia' rese alla larghezza chiesta. solo = fotogrammi scelti al posto della sequenza.
 Non e' l'animazione: niente inerzia dei ricci e dei vestiti, niente curve di velocita', cammino approssimato.
@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bozze
+import cammino
 import movimento
 import prove_sorriso
 import storyboard as sb
@@ -106,13 +107,6 @@ def in_movimento(camera_di, fotogrammi):
     return lambda: setattr(parco, "_vista", originale)
 
 
-def cammino(t):
-    """Ascissa, ordinata e gamba avanti: entra da sinistra, rallenta e si ferma prima del montante."""
-    x = float(np.interp(t, (1, 10, 35, 52, 64), (-3.75, -3.45, -2.50, -2.02, -1.86)))
-    fermo = tratto(t, 52, 66)
-    return x, float(np.interp(x, (-3.75, -2.50, -1.86), (-.18, -.38, -.53))), math.cos(math.pi * (x + 2.50) / .30) * .9 * (1 - fermo)
-
-
 class Foglie:
     """Foglie e petali che attraversano il quadro con il soffio: una mesh sola, i vertici si ricalcolano a ogni posa."""
 
@@ -161,11 +155,6 @@ def fatta(nome, w, dove):
         return int.from_bytes(testa[16:20], "big") == w and h.read(12)[4:8] == b"IEND"
 
 
-def gesto(f):
-    """Fase delle gambe nella 5a (0 raccolte, 2 distese), sempre insieme all'altalena: il primo gia' deciso, con un attimo di attesa nel punto piu' indietro."""
-    return float(1.1 - 1.1 * tratto(f, 568, 592) + 1.95 * tratto(f, 598, 622) - 1.95 * tratto(f, 632, 662) + 2 * tratto(f, 666, 696))
-
-
 # bocche pari ai due lati: tonda per lo stupore della 6, appena socchiusa per l'idea della 4c
 STUPORE = {"6": dict(apertura=.68, bocca_o=1.25, labbra_avanti=.45, angolo_alto_sx=0, angolo_alto_dx=0), "4c": dict(apertura=.24, bocca_o=.7, labbra_avanti=.3, angolo_alto_sx=0, angolo_alto_dx=0)}
 
@@ -204,69 +193,105 @@ def sgombra_obiettivo(cam, raggio=1.6):
 
 
 def recita(k, f, s):
-    """Posa, espressione, sguardo e vento nei ricci al fotogramma f."""
+    """Posa, espressione, sguardo, vento nei ricci e ritocchi al viso (quanto aggiungere a ogni voce di espressioni.valori) al fotogramma f."""
     a, t = tg.angolo(f, k), f - tg.SCENE[k][0][0] + 1
     ampiezza = max(abs(g) for _, g in tg.ESTREMI[k])
     fase = 1 - a / ampiezza if ampiezza else 1.0         # 0 tutto indietro, 2 tutto avanti
-    p, esp, sguardo, vento = dict(s, fase=fase, perno=(a, 0)), ("sorriso", 1.0, "neutro"), None, 0.0
-    if k == "1":
-        x, y, gamba = cammino(t)
-        p["in_piedi"] = sb.in_piedi((x, y), 80 - 8 * tratto(t, 35, 64), gamba)
-        esp = ("curiosita", .7 + .15 * tratto(t, 35, 75), "neutro")
-    elif k == "2a":
-        su, giu = tratto(t, 1, 12) * (1 - tratto(t, 21, 31)), tratto(t, 21, 31)
-        p["in_piedi"] = sb.mano_sulla_corda(.31, .04, 0, (2 - 13 * su + 7 * giu, 18 + 6 * su + 14 * giu))
-        esp, sguardo = ("curiosita", .4 + .3 * su, "neutro"), (8 + 4 * giu, -2 + 16 * su - 12 * giu)
+    p, esp, sguardo, vento, viso = dict(s, fase=fase, perno=(a, 0)), ("sorriso", 1.0, "neutro"), None, 0.0, {}
+    if k == "1":                                         # cammina guardando l'altalena; fermo, la segue con la testa mentre dondola
+        segue = tratto(t, 62, 76)
+        p["in_piedi"] = cammino.arriva(t, (-1 + 2.5 * segue * a / 10, 3 - 4 * tratto(t, 20, 62)))
+        esp, sguardo = ("curiosita", .55 + .35 * tratto(t, 50, 78), "neutro"), (4 + 5 * segue * a / 10, 5)
+    elif k == "2a":                                      # la mano sale, esita, stringe; intanto guarda la mano, poi in su, poi la seduta
+        su, giu, peso = tratto(t, 13, 23) * (1 - tratto(t, 27, 37)), tratto(t, 27, 37), tratto(t, 19, 34)
+        p["in_piedi"] = sb.mano_sulla_corda(.316 - .014 * peso, .046 - .012 * peso, 5 * peso - 2, (5 - 14 * su + 5 * giu, 15 + 8 * su + 13 * giu), *cammino.mano(t))
+        esp, sguardo = ("curiosita", .35 + .4 * tratto(t, 10, 22), "neutro"), (12 - 4 * su, -7 + 20 * su - 6 * giu)
     elif k == "2c":
         dondola = math.sin(2 * math.pi * t / 30)
         p.update(fase=1.0, gira=[("testa", "X", 7), ("stinco.L", "X", 7 * dondola), ("stinco.R", "X", -7 * dondola)])
         esp, sguardo = ("sorriso", .4 + .4 * tratto(t, 6, 24), "curiosita"), (-2, -15)
-    elif k == "3":                                       # cinque calci, una gamba per volta ogni 13 fotogrammi, poi si arrende
-        calcio = math.cos(2 * math.pi * (t - 16) / 26) * tratto(t, 3, 12) * (1 - tratto(t, 62, 72))
-        dx, sx, resa = max(calcio, 0), max(-calcio, 0), tratto(t, 68, 86)
-        p.update(fase=.5 - .3 * max(dx, sx), perno=(a, 1.5 * (dx + sx) - 13 * calcio - 5 * resa), ginocchio=.9 + dx,
-                 gira=[("stinco.R", "X", -20 - 66 * dx + 16 * sx), ("coscia.R", "X", -14 * dx), ("stinco.L", "X", -18 - 74 * sx + 16 * dx), ("coscia.L", "X", -16 * sx),
-                       ("testa", "X", 10 * resa), ("testa", "Z", -15 + 9 * calcio)])
-        esp = ("delusione", .4 + .4 * resa, "concentrazione") if t > 68 else ("sforzo", .6 * tratto(t, 20, 62), "concentrazione") if t > 18 else ("concentrazione", tratto(t, 1, 16), "sorriso")
-        sguardo = (-8, -10 - 6 * resa)
+    elif k == "3":                                       # una gamba per volta, sempre piu' in fretta; poi si ferma, un ultimo calcio svogliato, si arrende
+        dx, sx = movimento.calcio(t, "R"), movimento.calcio(t, "L")
+        dopo = [movimento.calcio(t - 3, g) for g in "RL"]                # busto, testa e piedi arrivano dopo
+        sforzo, resa = max(*dopo, 0), tratto(t, 62, 84)
+        p.update(fase=.55 - .32 * sforzo + .25 * resa, perno=(a, movimento.torce(t) - 4 * resa), ginocchio=.9 + max(dx, 0),
+                 gira=[("stinco.R", "X", -20 - 66 * dx + 10 * dopo[1]), ("coscia.R", "X", -14 * dx), ("stinco.L", "X", -18 - 74 * sx + 10 * dopo[0]), ("coscia.L", "X", -16 * sx),
+                       ("piede.R", "X", 22 * (dopo[0] - dx)), ("piede.L", "X", 22 * (dopo[1] - sx)),
+                       ("testa", "X", 5 * sforzo + 11 * resa), ("testa", "Z", -15 + 5 * (dopo[0] - dopo[1]) + 4 * tratto(t, 66, 80))])
+        esp = ("delusione", .8 * tratto(t, 60, 80), "sforzo") if t > 68 else ("sforzo", .6 * tratto(t, 14, 40), "concentrazione") if t > 14 else ("concentrazione", tratto(t, 1, 14), "sorriso")
+        if t > 58:
+            esp = ("delusione", .4 + .4 * tratto(t, 62, 82), "concentrazione")
+        sguardo = (-8, -10 - 7 * resa)
     elif k in ("4", "4c"):
         q = tg.SOFFIO_4
         su, giu = tratto(f, q + 3, q + 16) * (1 - tratto(f, q + 42, q + 56)), tratto(f, q + 42, q + 56) * (1 - .8 * tratto(f, 540, 554))
         sospiro = math.sin(math.pi * min(t / 24, 1))
-        p.update(fase=1.0, gira=[("testa", "X", 9 - 9 * su + 5 * giu - 3 * sospiro), ("testa", "Z", -7 * su)])
+        p.update(fase=1 - .012 * tg.angolo(f - 4, k), gira=[("testa", "X", 9 - 9 * su + 5 * giu - 3 * sospiro), ("testa", "Z", -7 * su)])
         esp = ("curiosita", .6 * tratto(f, q + 3, q + 16), "delusione") if f < q + 57 else ("sorriso", .2 + .5 * tratto(f, 536, 556), "curiosita")
         sguardo = (-5 + 20 * su + 3 * giu, -17 + 26 * su)
         vento = .036 * max(tg.soffio(f) - .1, 0)
-    elif k == "4b":                                      # le gambe vanno da sole, un attimo dopo la seduta
-        p.update(fase=.95 - .65 * tg.angolo(f - 5, k) / 9.5, gira=[])
+    elif k == "4b":                                      # le gambe vanno da sole: seguono la seduta in ritardo, una un po' dopo l'altra
+        dietro = lambda r: tg.angolo(f - r, k) / 9.5
+        p.update(fase=1 - .012 * tg.angolo(f - 4, k), gira=[("stinco.L", "X", 21 * dietro(5)), ("stinco.R", "X", 16 * dietro(8)), ("piede.L", "X", 9 * dietro(9)), ("piede.R", "X", 7 * dietro(12))])
         esp = ("curiosita",)
-    elif k == "5a":
-        g = gesto(f)
-        p.update(fase=g, gira=[])
-        su = tratto(f, 632, 646)                         # si guarda le gambe; appena lei risponde alza gli occhi
-        p["gira"] = [("testa", "X", 10 - 12 * su), ("testa", "Z", -16)]
-        esp = ("concentrazione", tratto(f, 572, 590), "sorriso") if f < 630 else ("scoperta", .6 * tratto(f, 630, 648), "concentrazione")
-        sguardo = (-6, -16 + 20 * su)
-    elif k == "5b":
-        avanti = fase / 2
-        p["gira"] = [(o, x, g * avanti) for o, x, g in sb.SFALSATE]
-        esp, sguardo = ("sorriso", .45 + .45 * tratto(t, 10, 60), "concentrazione"), (-10 - 8 * avanti, 2)
-    elif k == "6":
-        e = .15 + .85 * tratto(t, 2, 34)
+    elif k in ("5a", "5b"):                              # prima il busto che tira le corde, poi le ginocchia, i piedi per ultimi
+        g = movimento.spinta
+        p.update(fase=g(f), gira=movimento.gambe(g(f), g(f - 2), g(f - 3.5), g(f - 5), g(f - 6.5)))
+        testa = 12 * (g(f) - g(f - 4))                   # il busto va indietro e lei resta un attimo dov'era
+        if k == "5a":
+            su = tratto(f, 634, 648)                     # si guarda le gambe; appena lei risponde alza gli occhi
+            p["gira"] += [("testa", "X", 10 - 12 * su + testa), ("testa", "Z", -16)]
+            esp = ("concentrazione", tratto(f, 572, 590), "sorriso") if f < 630 else ("scoperta", .6 * tratto(f, 632, 650), "concentrazione")
+            sguardo = (-6, -16 + 20 * su)
+            sforzo = tratto(f, 580, 594) * (1 - tratto(f, 628, 640)) + .45 * tratto(f, 656, 666) * (1 - tratto(f, 676, 690))      # fronte e palpebre strette finche' spinge
+            viso = {c: v * sforzo for c, v in dict(corruga=.5, aggrotta_sx=.24, aggrotta_dx=.3, palpebra_ride_sx=.35, palpebra_ride_dx=.42, sx=.10, dx=.12).items()}
+        else:
+            p["gira"] += [("testa", "X", testa), *((o, x, .3 * v * g(f - 3) / 2) for o, x, v in sb.SFALSATE)]
+            esp, sguardo = ("sorriso", .45 + .45 * tratto(t, 10, 60), "concentrazione"), (-10 - 4 * g(f), 2)
+    elif k == "6":                                       # stupore, un primo mezzo sorriso, un respiro, e il sorriso si apre; la risata scoppia allo stacco
+        e = .15 + .85 * tratto(t, 1, 20)
         mostra = prove_sorriso.testa_di(f"curiosita-scoperta-{e:.3f}")
-        p.update(fase=1 - a / 45, gira=[("testa", "X", -.75 * (a + 4)), *mostra])
-        esp, sguardo = ("scoperta", e, "curiosita"), (-8, 4)
-        if t > 46:                                       # il sorriso si apre; la risata scoppia allo stacco
-            esp = ("felice", .75 * tratto(t, 46, 64), "scoperta")
-        vento = .018 * abs(math.sin(2 * math.pi * (f - 800) / tg.T))
+        nasce, apre, respiro = tratto(t, 23, 38), tratto(t, 44, 62), tratto(t, 36, 46) * (1 - tratto(t, 47, 60))
+        p.update(fase=1 - a / 45, gira=[("testa", "X", -.75 * (a + 4) - 3.5 * respiro + 2 * apre), ("testa", "Y", 2.5 * nasce), *mostra])
+        esp, sguardo = ("scoperta", e, "curiosita"), (-8 + 5 * nasce, 4 + 4 * respiro - 2 * apre)
+        if t > 23:
+            esp = ("felice", .40 * nasce + .36 * apre, "scoperta")
+        viso = {"palpebra_ride_sx": .16 * nasce, "palpebra_ride_dx": .16 * nasce, "guancia_gonfia_sx": .25 * nasce, "guancia_gonfia_dx": .2 * nasce, "sx": -.10 * respiro, "dx": -.10 * respiro}
     elif k in "78":
-        alto = tratto(1 - a / ampiezza, .4, 1.8)
+        alto, ah, vede = tratto(1 - a / ampiezza, .4, 1.8), movimento.ride(f), movimento.guarda_su(f)
         esp = ("risata", .85 + .15 * alto, "felice")      # piena quando e' in alto; a meta' con "felice" diventava un ghigno
+        fasi = [min(max(1 - tg.angolo(max(f - r, tg.ESTREMI[k][0][0]), k) / ampiezza, 0), 2) for r in (0, 2, 3, 5, 6)]
+        p["fase"] = fasi[0] - .05 * ah                    # le spalle sussultano
         su = 22 * tratto(-(fase - 1), 0, 1)               # indietro alza le ginocchia: si deve vedere che e' seduto
-        p["gira"] = [*s["gira"], ("coscia.L", "X", -su), ("coscia.R", "X", -su), *prove_sorriso.testa_di("risata", "7C"), ("testa", "X", -13 * (1 - alto))]      # in basso il mento si alza
-        vento = .012 * abs(math.sin(2 * math.pi * (f - 800) / tg.T))
+        p["gira"] = [*s["gira"], ("coscia.L", "X", -su), ("coscia.R", "X", -su), *movimento.gambe(*fasi), *prove_sorriso.testa_di("risata", "7C"),
+                     ("testa", "X", -13 * (1 - alto) + 7 * (fasi[0] - fasi[3]) + 2.2 * ah - 3 * vede), ("testa", "Y", 3 * math.sin(2 * math.pi * (f - 868) / 136))]      # in basso il mento si alza
+        viso = {"apertura": .10 * ah - .30 * vede, "palpebra_luna_sx": -.62 * vede, "palpebra_luna_dx": -.58 * vede, "palpebra_dentro_sx": .6 * vede, "palpebra_dentro_dx": .65 * vede,
+                "palpebra_fuori_sx": .4 * vede, "palpebra_fuori_dx": .5 * vede, "sx": -.12 * vede, "dx": -.10 * vede}
+        sguardo = (0, 6 * vede)
     p["fase"] = min(max(p["fase"], 0), 2)
-    return p, esp, sguardo, vento
+    return p, esp, sguardo, vento, viso
+
+
+def fissa(f, cam, alt, ob, prima):
+    """Chiavi della posa com'e' adesso al fotogramma f: camera, altalena, ossa e ogni chiave di forma. Servono solo al mosso."""
+    import bpy
+    for o in (cam, alt["perno"], *([ob["scheletro"]] if ob else ())):
+        for x in ("location", "rotation_euler"):
+            o.keyframe_insert(x, frame=f)
+    for b in ob["scheletro"].pose.bones if ob else ():
+        L, R, _ = b.matrix_basis.decompose()
+        b.rotation_mode = "QUATERNION"
+        if b.name in prima and prima[b.name].dot(R) < 0:                 # lo stesso giro scritto con l'altro segno farebbe ruotare l'osso al contrario
+            R.negate()
+        b.location, b.rotation_quaternion = L, R
+        prima[b.name] = R.copy()
+        b.keyframe_insert("location", frame=f)
+        b.keyframe_insert("rotation_quaternion", frame=f)
+    for K in bpy.data.shape_keys:
+        guidate = {d.data_path for d in K.animation_data.drivers} if K.animation_data else ()
+        for x in K.key_blocks[1:]:
+            if x.path_from_id("value") not in guidate:
+                x.keyframe_insert("value", frame=f)
 
 
 def main(arg):
@@ -284,6 +309,7 @@ def main(arg):
     opz = {"w": 1280, "spp": 24, "dove": DOVE, **dict(a.split("=", 1) for a in arg if "=" in a)}
     passo, dove, solo = int(opz.get("passo", 4)), opz.pop("dove"), opz.pop("solo", "")
     prepara()
+    movimento.morbido()
     assert "capi" in sys.modules                         # veste la maglietta, non la felpa di prima
     base = dove
     for nome in [a for a in arg if "=" not in a]:
@@ -310,7 +336,8 @@ def main(arg):
         sole = bpy.data.objects["Sole"].data
         freddo, caldo = np.array(sole.color), np.array(bl.rgb("#ffdcae")[:3])
         foglie = Foglie(k) if k in FOGLIE else None
-        piatto = "piatto" in opz
+        piatto, mosso = "piatto" in opz, "mosso" in opz
+        sc.render.use_motion_blur = mosso
         if piatto:
             movimento.piatto(sc, te)
         occhi = lambda: te["testa"].matrix_world @ Vector((0, 0, leonardo.QUOTA_OCCHI))
@@ -328,6 +355,38 @@ def main(arg):
             if k in "78" and not piatto:                 # come `pannello` nelle tavole
                 fredda = [(bpy.data.objects["Sotto la felpa"].data, "energy"), (ob["felpa"].data.materials[0].node_tree.nodes["Contro il giallo"].outputs[0], "default_value")]
                 fredda = [(d, n, getattr(d, n)) for d, n in fredda]
+        prima_di, fissate = {}, set()
+
+        def posa(f):
+            """Camera, altalena, corpo, vestiti ed espressione al fotogramma f."""
+            if k in ("0a", "1"):
+                _, pos, mira, *_ = sb.largo(float(np.interp(f, (1, 60, 121, 208), (1.16, 1.08, 1.06, .93))))
+                guarda(pos, (*mira[:2], mira[2] - .09 * (k == "1")))      # nella 1 piu' bassa: si devono vedere le scarpe
+            elif k == "0b":
+                q = (f - a) / (b - a)
+                guarda((-3.05 + .20 * q, -.50, .60), (0, -.06, .80))
+            elif k == "8":
+                guarda(*chiusura(f))
+            p = sguardo = None
+            if ob:
+                p, esp, sguardo, vento, viso = recita(k, f, s)
+                bozze.posa(ob, alt, p, c, p["fase"])
+            # l'angolo lo decide sempre il taglio, non la posa
+            alt["perno"].rotation_euler = [math.radians(g) for g in (tg.angolo(f, k), 0, p["perno"][1] if ob else 1.5 * math.sin(f / 9) * tg.soffio(f))]
+            bpy.context.view_layer.update()
+            if not ob:
+                return None
+            if k == "6":                                 # la camera segue la testa senza ruotare
+                cam.location = occhi() + scarto
+            altro = {"sguardo": sguardo} if sguardo else {}
+            if k in STUPORE:
+                altro |= stupore(te, STUPORE[k], 1 - tratto(f - a + 1, 10, 34), esp)
+            v = espressioni.valori(*esp)
+            altro |= {c: altro.get(c, v.get(c, 0)) + d for c, d in viso.items()}
+            altro |= movimento.palpebre(f, v)
+            espressioni.espressione(te, *esp, **altro)
+            return p, vento
+
         for f in F:
             sc.frame_set(f)                              # erba e chiome leggono il tempo da qui
             if k in ("0a", "0b", "1", "4", "4b", "4c"):
@@ -336,46 +395,33 @@ def main(arg):
                 foglie.metti(f)
             if nome in ("4", "4b", "4c", "5a") and not piatto:          # con il vento le nuvole si aprono; il resto lo fa la 5a
                 sole.color = freddo + (caldo - freddo) * tratto(f, 440, 600)
-            if k in ("0a", "1"):
-                _, pos, mira, *_ = sb.largo(float(np.interp(f, (1, 60, 121, 208), (1.16, 1.08, 1.06, .93))))
-                guarda(pos, mira)
-            elif k == "0b":
-                q = (f - a) / (b - a)
-                guarda((-3.05 + .20 * q, -.50, .60), (0, -.06, .80))
-            elif k == "8":
-                guarda(*chiusura(f))
-            if ob:
-                p, esp, sguardo, vento = recita(k, f, s)
-                bozze.posa(ob, alt, p, c, p["fase"])
-            # l'angolo lo decide sempre il taglio, non la posa
-            alt["perno"].rotation_euler = [math.radians(g) for g in (tg.angolo(f, k), 0, p["perno"][1] if ob else 1.5 * math.sin(f / 9) * tg.soffio(f))]
+            if mosso:                                    # le chiavi del fotogramma prima e di quello dopo; f per ultimo, cosi' la posa resta sua
+                for q in (f - 1, f + 1):
+                    if q not in fissate and tg.ESTREMI[k][0][0] <= q <= tg.ESTREMI[k][-1][0]:
+                        posa(q)
+                        fissa(q, cam, alt, ob, prima_di)
+                        fissate.add(q)
+            fatto = posa(f)
+            if mosso and f not in fissate:
+                fissa(f, cam, alt, ob, prima_di)
+                fissate.add(f)
             bpy.context.view_layer.update()
             if ob:
-                if k == "6":                             # la camera segue la testa senza ruotare
-                    cam.location = occhi() + scarto
+                p, vento = fatto
                 if k in ("4", "4c", "6", "7", "8"):
                     cam.data.dof.focus_distance = (Vector(cam.location) - occhi()).length - .12
                 for d, n, v in fredda:
                     setattr(d, n, v * float(np.interp(p["fase"], (0, 1, 2), (.22, .6, 1))))
                 ricci.attributes["position"].data.foreach_set("vector", P)
                 ricci.update_tag()
-                if piatto:                               # l'aria del dondolio la fa la molla; resta solo la folata
-                    sb.vento_nei_ricci(movimento.ricci(k, f), (0, 1, .1))
-                    vento *= k in ("4", "4c")
-                if vento:
-                    sb.vento_nei_ricci(vento, (.80, -.50, .22) if k == "4c" or k == "4" else (.1, math.copysign(1, -math.sin(2 * math.pi * (f - 800) / tg.T)), .1))
-                altro = {"sguardo": sguardo} if sguardo else {}
-                if k in STUPORE:
-                    altro |= stupore(te, STUPORE[k], 1 - tratto(f - a + 1, 10, 34), esp)
-                if piatto:
-                    altro |= movimento.palpebre(f, espressioni.valori(*esp))
-                espressioni.espressione(te, *esp, **altro)
+                sb.vento_nei_ricci(movimento.ricci(k, f), (0, 1, .1))    # l'aria del dondolio la fa la molla; resta solo la folata
+                if vento and k in ("4", "4c"):
+                    sb.vento_nei_ricci(vento, (.80, -.50, .22))
                 bpy.context.view_layer.update()
                 lookdev_vestiti.riflesso(te, cam)
                 pelle.riempi_viso(te, cam, luce)
-                if piatto:
-                    os.makedirs(os.path.join(bozze.ROOT, base), exist_ok=True)
-                    movimento.traccia(os.path.join(bozze.ROOT, base, f"traccia-{k}.jsonl"), k, f, cam, te)
+                os.makedirs(os.path.join(bozze.ROOT, base), exist_ok=True)
+                movimento.traccia(os.path.join(bozze.ROOT, base, f"traccia-{k}.jsonl"), k, f, cam, te)
             sb.in_esclusiva(lambda: bl.render(sc, nome_di(f), dove if a <= f <= b else base))
 
 
