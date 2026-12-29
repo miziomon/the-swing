@@ -78,3 +78,9 @@ La risposta: maglietta a maniche corte con un dinosauro crema. Il repository è 
 La risposta: stacchi sul movimento, luce continua, due dissolvenze (10 s e 33 s), poi prova a 24 fotogrammi con colori piatti sui secondi 17-39.
 
 > ok provedi. quando hai finito mandami mail
+
+> a che punto siamo?
+
+> mi dai altro aggioanmento
+
+Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISIONI.md`, sezione 32).

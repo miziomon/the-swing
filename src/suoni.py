@@ -69,7 +69,7 @@ def cigolio():
     A = np.array([tg.angolo(f) for f in fotogrammi])
     x = sosfilt(butter(2, 160, "highpass", fs=SR, output="sos"), leggi(CIGOLIO)).mean(0)
     voci = [x[round(a * SR):round(b * SR)] for a, b in ((.18, 1.12), (1.40, 2.36))]
-    vicino = dict(zip(tg.SCENE, (.5, 1, .45, .8, .8, .9, .8, 1, .8, 1, .8, .7, .65, .55)))
+    vicino = dict(zip(tg.SCENE, (.5, 1, .45, .8, .8, .9, .8, 1, .8, 1, .65, .7, .65, .55)))
     out, meta = np.zeros((2, N)), tg.T // 2
     V = np.sign(np.diff(A))
     estremi = [f for f in range(3, tg.FINE - 8) if V[f - 1] and V[f - 2] and V[f - 1] != V[f - 2]]      # dove l'altalena si gira

@@ -46,7 +46,7 @@ def prepara():
     # coprirebbe il gesto o davanti o dietro: in questa scena la camera non lo vede (vedi `main`), le ombre restano
     parco.CAMERE["gesto"] = dict(parco.CAMERE["gambe"], pos=(-2.75, -2.35, .74), mira=(0, -.14, .68), focale=43, fuoco=3.5, fstop=.9)
     bozze.SCENE["gesto"] = dict(bozze.SCENE["5B"], camera="gesto", gira=[])
-    # i calci inutili dalla stessa camera: il confronto con il gesto giusto e' immediato
+    # i calci inutili, quasi dalla stessa parte della 5a: il confronto con il gesto giusto e' immediato
     vecchia = lookdev_parco.VISTE[bozze.SCENE["3B"]["vista"]]
     lookdev_parco.VISTE["pedala"] = (vecchia[0], (-3.05, -1.95, .74), (0, -.14, .68), 43, vecchia[4], 3.5, vecchia[6])
     bozze.SCENE["pedala"] = {c: v for c, v in bozze.SCENE["3B"].items() if c != "stretta"} | dict(vista="pedala")

@@ -3,7 +3,7 @@
 Musica, risata e suoni li ha scelti Maurizio. Vento, cigolio e cicale sono registrazioni CC0 di Freesound (`musica/suoni/`, autori in `RIFERIMENTI.md`), montate da `src/suoni.py`: il vento è quasi muto e sale con le folate, il cigolio ha una voce per l'andata e una per il ritorno, posate sul moto dell'altalena, le cicale tacciono con il vento e calano verso sera. Livelli regolati con le misure: il giudizio a orecchio è di Maurizio. La traccia da sola è in `bozze/suoni-provvisori.wav`.
 
 ## I momenti che contano
-Tempi del secondo animatic, 46,7 secondi. Vengono da `src/taglio.py`.
+Tempi del terzo animatic, 46,7 secondi: rispetto al secondo cambia solo «Trova il ritmo». Vengono da `src/taglio.py`.
 
 | Secondi | Che cosa succede | Per la musica o la risata |
 |---|---|---|
@@ -14,7 +14,7 @@ Tempi del secondo animatic, 46,7 secondi. Vengono da `src/taglio.py`.
 | 16,0 | Il sospiro | Il punto più vuoto |
 | 17,0 | Torna lo stesso vento | Torna il tema dell'inizio |
 | 24,9-26,2 | Prima spinta giusta | Parte il ritmo |
-| 27,3 | Trova il ritmo | Cresce |
+| 28,3 | Trova il ritmo | Cresce |
 | 33,0 | Se ne accorge | Si apre |
 | 35,8 | Il volo | **Risata**, piena; punto più alto a 37,5 |
 | 39,3 | La camera si allontana | La risata continua, più lontana |

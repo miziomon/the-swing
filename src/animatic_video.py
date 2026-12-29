@@ -17,6 +17,7 @@ ROOT = musica.ROOT
 POSE = sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/render/animatic3"
 W, H, A = 1920, 1080, 804
 FONDO, CHIARO, TENUE, CORALLO, SPENTO = "#1d1815", "#f3ece2", "#a3958a", "#e8694a", "#4a3f38"
+CALDO = {"5a": (0, .8), "5b": (.55, 1)}                    # quanta luce d'arrivo a inizio e fine scena: allo stacco i due cieli combaciano
 carattere = functools.cache(lambda n, grassetto=False: ImageFont.truetype("segoeuib.ttf" if grassetto else "segoeui.ttf", n))
 
 
@@ -38,7 +39,8 @@ def immagine(posa):
     im = Image.open(f"{POSE}/{nome}.png").convert("RGB")
     if s in ("5a", "5b") and "/" not in nome:              # la luce si scalda senza stacchi: stessa posa resa con due luci
         (a, b), _ = tg.SCENE[s]
-        im = Image.blend(im, Image.open(f"{POSE}/calda/{k:04d}.png").convert("RGB"), (k - a) / (b - a))
+        x, y = CALDO[s]
+        im = Image.blend(im, Image.open(f"{POSE}/calda/{k:04d}.png").convert("RGB"), x + (y - x) * (k - a) / (b - a))
     return im.resize((W, A), Image.LANCZOS)
 
 

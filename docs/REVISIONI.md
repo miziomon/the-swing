@@ -616,3 +616,30 @@ Racconta da solo la storia giusta. Che il vento gli insegni il gesto però lo de
 4. 0-8,7: partenza lenta, togliere circa 1,5 s.
 5. 25,7-26,3: la corda gli passa sul viso nella prima spinta riuscita.
 6. 33: bocca dello stupore piccola e storta.
+
+## 32. Terzo animatic: quarta lettura alla cieca (29/12/2026)
+Revisore nuovo, tre pose al secondo più ogni stacco e le due dissolvenze da vicino, senza spiegazioni né audio.
+| Voce | 31 | 32 |
+|---|---|---|
+| Chiarezza della storia | 4 | 4 |
+| Chiarezza della svolta | 3 | 3,5 |
+| Composizione | 4 | 4 |
+| Continuità | 3 | 3,5 |
+| Arco emotivo | 4 | 4,5 |
+| Ritmo e durate | 3 | 4 |
+| Apertura | 3 | 4 |
+| Chiusura | 4 | 4,5 |
+| Assenza di errori | 3 | 3 |
+
+**Fatto in questo taglio**: gambe da 1,1 a 2,4 s con un dondolio intero (19,4-21,8); la 5a parte con la luce della 4c e si scalda; camera della 5a verso il davanti, la corda sfiora solo ricci e orecchio; 5b larga; bocca dello stupore tonda e pari; dissolvenze di mezzo secondo a 10,3 e 33. In più, non chiesto: bocca pari anche nella 4c. Via anche il tentativo sbagliato della 5a, che allungava il dondolio.
+
+**Stacchi**: morbidi 16,0 19,4 21,8 23,5 39,3; giusti 5,0 10,3 28,3 35,8; un po' bruschi 2,5 8,7 12,0 e la dissolvenza a 33.
+
+**Corretto dopo il voto, non rivotato**: a 28,3 il cielo tornava più freddo. Solo montaggio (`CALDO` in `animatic_video.py`).
+
+**Resta, decide Maurizio**
+1. 35,8-40: di fronte, nel volo, sembra in piedi: le cosce spariscono e la tavoletta pare dietro. Per il revisore è il difetto più serio.
+2. 19,4-28: la prima spinta voluta è timida, e nel dettaglio delle gambe non si vedono foglie: che siano le gambe a spingere si deduce.
+3. 12,0: dal sole all'ombra di colpo, e il sorriso sparisce.
+4. 34,3-35: a testa indietro l'orecchio lontano sembra un rigonfiamento della mandibola.
+5. 28,3-33: Leonardo si sovrappone a palo, tronco e scivolo; un fiore sfocato in basso a destra.

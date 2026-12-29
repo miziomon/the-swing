@@ -4,14 +4,15 @@ Corto animato muto generato da codice con Blender 5.2 (Cycles). Leonardo ha cinq
 
 ![Il volo](bozze/scena-7-volo.png)
 
-**Stato (29/12/2026)**: scelti stile originale, Leonardo più piccolo e sorriso a denti scoperti. Pronto il secondo animatic, 47 secondi, con apertura sul parco vuoto e chiusura che si allontana. Musica (Lyria 4, prova B) e risata (Pixabay) scelte da Maurizio, titoli di coda che scorrono. Animazione e render finale non sono cominciati.
+**Stato (29/12/2026)**: scelti stile originale, Leonardo più piccolo e sorriso a denti scoperti. Pronto il terzo animatic, 47 secondi, con apertura sul parco vuoto e chiusura che si allontana. Musica (Lyria 4, prova B) e risata (Pixabay) scelte da Maurizio, titoli di coda che scorrono. Animazione e render finale non sono cominciati.
 
 | Da guardare | File |
 |---|---|
 | I tre stili a confronto | [`bozze/confronto-stili.jpg`](bozze/confronto-stili.jpg) |
 | Leonardo di oggi e a cinque anni | [`bozze/confronto-leonardo.jpg`](bozze/confronto-leonardo.jpg) |
 | Storyboard, versione 3 | [`bozze/storyboard-v3-leonardo-altalena.pdf`](bozze/storyboard-v3-leonardo-altalena.pdf) |
-| **Animatic, secondo taglio**, 47 s più 21 di titoli, con musica, risata e suoni | [`bozze/animatic-v2-leonardo-altalena.mp4`](bozze/animatic-v2-leonardo-altalena.mp4) |
+| **Animatic, terzo taglio**, 47 s più 21 di titoli: gambe più chiare, stacchi più morbidi | [`bozze/animatic-v3-the-swing.mp4`](bozze/animatic-v3-the-swing.mp4) |
+| Animatic, secondo taglio, 47 s più 21 di titoli, con musica, risata e suoni | [`bozze/animatic-v2-leonardo-altalena.mp4`](bozze/animatic-v2-leonardo-altalena.mp4) |
 | Momenti per musica e risata | [`docs/AUDIO.md`](docs/AUDIO.md) |
 | Animatic, primo taglio, 25 s, senza audio | [`bozze/animatic-leonardo-altalena.mp4`](bozze/animatic-leonardo-altalena.mp4) |
 | Tutte le prove | [`bozze/prove/`](bozze/prove/) |
@@ -67,7 +68,7 @@ bash src/gpu.sh src/bozze.py -- NOME       # una bozza da zero (nomi in testa a 
 bash src/gpu.sh src/bozze.py -- tempi NOME # secondi a 64 e 128 campioni
 bash src/tavole.sh [w=960 spp=32 dove=render/storyboard/prova] [1A 2B ...]   # tavole dello storyboard; testi e tempi in src/tavole.py
 .venv/Scripts/python.exe src/storyboard_pdf.py   # PDF dello storyboard
-bash src/animatic.sh riprendi=1                  # pose dell'animatic, circa 10 s l'una; con w=640 spp=12 dove=render/animatic2/prova una prova
+bash src/animatic.sh riprendi=1                  # pose dell'animatic, circa 10 s l'una; con w=640 spp=12 dove=render/animatic3/prova una prova
 .venv/Scripts/python.exe src/animatic_video.py   # suoni, musica, titoli e montaggio; tempi e didascalie in src/taglio.py
 .venv/Scripts/python.exe src/confronto.py        # fogli di confronto degli stili e dei due Leonardo
 bash src/gpu.sh src/lookdev_PARTE.py ...   # prove di una parte: testa, corpo, ricci, pelle, vestiti, parco, camere
