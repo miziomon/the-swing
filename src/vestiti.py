@@ -1634,6 +1634,11 @@ def verifica(ob, alt, passo=5):
     applica_posa(ob)
 
 
+if os.environ.get("CAPO") and __name__ == "vestiti":      # i capi di prova: vedi capi.py
+    import capi
+    capi.indossa()
+
+
 if __name__ == "__main__":
     d = pronti()
     print({k: v["V"].shape[0] for k, v in d.items() if isinstance(v, dict) and "V" in v}, "orli lungo l'osso, tappa peggiore:", d["risale"])
