@@ -1,6 +1,6 @@
 """Pose dell'animatic, sei al secondo (o di piu' con passo minore). Tempi e didascalie in taglio.py, il video lo monta animatic_video.py.
 
-blender -b --factory-startup -P src/animatic.py -- [w=1280 spp=24 passo=4 riprendi=1 solo=42,63 dove=render/animatic3] 0a 0b 1 2a 2c 3 4 4b 4c 5a 5a+ 5b 5b+ 6 7 8
+blender -b --factory-startup -P src/animatic.py -- [w=1280 spp=24 passo=4 riprendi=1 solo=42,63 piatto=1 dove=render/animatic3] 0a 0b 1 2a 2c 3 4 4b 4c 5a 5a+ 5b 5b+ 6 7 8
 5a e 5b si rendono due volte, con la luce di partenza e, con il +, quella di arrivo: il montaggio passa dall'una all'altra.
 Con riprendi=1 salta le pose gia' rese alla larghezza chiesta. solo = fotogrammi scelti al posto della sequenza.
 Non e' l'animazione: niente inerzia dei ricci e dei vestiti, niente curve di velocita', cammino approssimato.
@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bozze
+import movimento
 import prove_sorriso
 import storyboard as sb
 import taglio as tg
@@ -24,7 +25,7 @@ from taglio import tratto
 
 DOVE = "render/animatic3"
 # scena: voce di bozze.SCENE da cui si monta
-BASE = {"0a": "1A", "0b": "soffio", "1": "1B", "2a": "2A", "2c": "2C", "3": "pedala", "4": "4C", "4b": "dettaglio", "4c": "4C", "5a": "gesto", "5b": "ritmo", "6": "6B", "7": "scena-7-volo", "8": "chiusura"}
+BASE = {"0a": "1A", "0b": "soffio", "1": "1B", "2a": "2A", "2c": "2C", "3": "pedala", "4": "4C", "4b": "dettaglio", "4c": "4C", "5a": "gesto", "5b": "ritmo", "6": "6B", "7": "volo", "8": "chiusura"}
 FOCALE = {"4": 62, "4c": 62, "6": 70}                              # la testa e' piu' grande e l'85 le tagliava i ricci
 VERSO = np.array((.86, -.46, .06))                       # il vento, lo stesso nell'apertura e nella 4: da sinistra e da dietro
 # foglie nel vento: quante, centro della zona, mezza larghezza, quota da-a, misura in metri
@@ -44,7 +45,7 @@ def prepara():
     lookdev_parco.VISTE["tavola_2A"] = ("giorno", (-1.30, -3.05, .66), (-.24, 0, .60), 36, 2.0, 3.0, dict(sgombra=True))
     # di tre quarti, con viso e piedi insieme: la svolta si capisce solo se si vede lui che la scopre. Il cavalletto vicino
     # coprirebbe il gesto o davanti o dietro: in questa scena la camera non lo vede (vedi `main`), le ombre restano
-    parco.CAMERE["gesto"] = dict(parco.CAMERE["gambe"], pos=(-2.75, -2.35, .74), mira=(0, -.14, .68), focale=43, fuoco=3.5, fstop=.9)
+    parco.CAMERE["gesto"] = dict(parco.CAMERE["gambe"], pos=(-2.15, -2.90, .74), mira=(0, -.14, .68), focale=43, fuoco=3.5, fstop=.9, licenze=dict(parco.CAMERE["gambe"]["licenze"], quinte=-14.0))
     bozze.SCENE["gesto"] = dict(bozze.SCENE["5B"], camera="gesto", gira=[])
     # i calci inutili, quasi dalla stessa parte della 5a: il confronto con il gesto giusto e' immediato
     vecchia = lookdev_parco.VISTE[bozze.SCENE["3B"]["vista"]]
@@ -59,6 +60,9 @@ def prepara():
     parco.LUCI["ritmo caldo"] = mescola(parco.LUCI["primo sole"], parco.LUCI["sorriso"], .6)
     pelle.RIEMPI["ritmo caldo"] = mescola(pelle.RIEMPI["primo sole"], pelle.RIEMPI["sorriso"], .6)
     vestiti.SOLE_FELPA["ritmo caldo"] = vestiti.SOLE_FELPA["ritmo"]
+    # il volo di tre quarti: di fronte, con l'altalena indietro, le cosce puntavano alla camera e sembrava in piedi
+    parco.CAMERE["volo"] = dict(parco.CAMERE["scena_7"], pos=(-2.75, -4.95, .55), mira=(-.30, -.35, 1.0), focale=40)
+    bozze.SCENE["volo"] = dict(bozze.SCENE["scena-7-volo"], camera="volo")
     pos, mira = chiusura(tg.BUIO[0])
     parco.CAMERE["chiusura"] = dict(parco.CAMERE["scena_7"], pos=pos, mira=mira, focale=35, fstop=2.0, fuoco=8.0, ampiezza=36, testa=(-14, 0, 14), licenze={})
     bozze.SCENE["chiusura"] = dict(bozze.SCENE["scena-7-volo"], camera="chiusura")
@@ -158,8 +162,8 @@ def fatta(nome, w, dove):
 
 
 def gesto(f):
-    """Fase delle gambe nella 5a (0 raccolte, 2 distese), sempre insieme all'altalena: un gesto piccolo, poi uno pieno."""
-    return float(1.1 - .75 * tratto(f, 568, 594) + 1.1 * tratto(f, 600, 628) - 1.35 * tratto(f, 634, 662) + 1.9 * tratto(f, 666, 696))
+    """Fase delle gambe nella 5a (0 raccolte, 2 distese), sempre insieme all'altalena: il primo gia' deciso, con un attimo di attesa nel punto piu' indietro."""
+    return float(1.1 - 1.1 * tratto(f, 568, 592) + 1.95 * tratto(f, 598, 622) - 1.95 * tratto(f, 632, 662) + 2 * tratto(f, 666, 696))
 
 
 # bocche pari ai due lati: tonda per lo stupore della 6, appena socchiusa per l'idea della 4c
@@ -258,8 +262,8 @@ def recita(k, f, s):
     elif k in "78":
         alto = tratto(1 - a / ampiezza, .4, 1.8)
         esp = ("risata", .85 + .15 * alto, "felice")      # piena quando e' in alto; a meta' con "felice" diventava un ghigno
-        p["fase"] = 1.15 + .425 * p["fase"]               # di fronte, con le gambe raccolte sembra in piedi
-        p["gira"] = [*s["gira"], *prove_sorriso.testa_di("risata", "7C"), ("testa", "X", -13 * (1 - alto))]      # in basso il mento si alza
+        su = 22 * tratto(-(fase - 1), 0, 1)               # indietro alza le ginocchia: si deve vedere che e' seduto
+        p["gira"] = [*s["gira"], ("coscia.L", "X", -su), ("coscia.R", "X", -su), *prove_sorriso.testa_di("risata", "7C"), ("testa", "X", -13 * (1 - alto))]      # in basso il mento si alza
         vento = .012 * abs(math.sin(2 * math.pi * (f - 800) / tg.T))
     p["fase"] = min(max(p["fase"], 0), 2)
     return p, esp, sguardo, vento
@@ -299,13 +303,16 @@ def main(arg):
         sc, cam, ob, te, alt, _, c = bozze.monta(BASE[k], opz)
         libera()
         cam.data.lens = FOCALE.get(k, cam.data.lens)
-        if k in ("3", "4b", "5a", "5b"):
+        if k in ("3", "4b", "5a", "5b", "7"):
             alt["sx"].visible_camera = False
         if k == "5b":                                    # un fiore a un palmo dall'obiettivo faceva una macchia arancione nel cielo
             sgombra_obiettivo(cam)
         sole = bpy.data.objects["Sole"].data
         freddo, caldo = np.array(sole.color), np.array(bl.rgb("#ffdcae")[:3])
         foglie = Foglie(k) if k in FOGLIE else None
+        piatto = "piatto" in opz
+        if piatto:
+            movimento.piatto(sc, te)
         occhi = lambda: te["testa"].matrix_world @ Vector((0, 0, leonardo.QUOTA_OCCHI))
 
         def guarda(pos, mira):
@@ -318,7 +325,7 @@ def main(arg):
             P = np.empty(len(ricci.points) * 3, np.float32)
             ricci.attributes["position"].data.foreach_get("vector", P)
             scarto = cam.location - occhi()
-            if k in "78":                                # come `pannello` nelle tavole
+            if k in "78" and not piatto:                 # come `pannello` nelle tavole
                 fredda = [(bpy.data.objects["Sotto la felpa"].data, "energy"), (ob["felpa"].data.materials[0].node_tree.nodes["Contro il giallo"].outputs[0], "default_value")]
                 fredda = [(d, n, getattr(d, n)) for d, n in fredda]
         for f in F:
@@ -327,7 +334,7 @@ def main(arg):
                 natura.vento(tg.soffio(f))
             if foglie:
                 foglie.metti(f)
-            if nome in ("4", "4b", "4c", "5a"):          # con il vento le nuvole si aprono; il resto lo fa la 5a
+            if nome in ("4", "4b", "4c", "5a") and not piatto:          # con il vento le nuvole si aprono; il resto lo fa la 5a
                 sole.color = freddo + (caldo - freddo) * tratto(f, 440, 600)
             if k in ("0a", "1"):
                 _, pos, mira, *_ = sb.largo(float(np.interp(f, (1, 60, 121, 208), (1.16, 1.08, 1.06, .93))))
@@ -352,15 +359,23 @@ def main(arg):
                     setattr(d, n, v * float(np.interp(p["fase"], (0, 1, 2), (.22, .6, 1))))
                 ricci.attributes["position"].data.foreach_set("vector", P)
                 ricci.update_tag()
+                if piatto:                               # l'aria del dondolio la fa la molla; resta solo la folata
+                    sb.vento_nei_ricci(movimento.ricci(k, f), (0, 1, .1))
+                    vento *= k in ("4", "4c")
                 if vento:
                     sb.vento_nei_ricci(vento, (.80, -.50, .22) if k == "4c" or k == "4" else (.1, math.copysign(1, -math.sin(2 * math.pi * (f - 800) / tg.T)), .1))
                 altro = {"sguardo": sguardo} if sguardo else {}
                 if k in STUPORE:
                     altro |= stupore(te, STUPORE[k], 1 - tratto(f - a + 1, 10, 34), esp)
+                if piatto:
+                    altro |= movimento.palpebre(f, espressioni.valori(*esp))
                 espressioni.espressione(te, *esp, **altro)
                 bpy.context.view_layer.update()
                 lookdev_vestiti.riflesso(te, cam)
                 pelle.riempi_viso(te, cam, luce)
+                if piatto:
+                    os.makedirs(os.path.join(bozze.ROOT, base), exist_ok=True)
+                    movimento.traccia(os.path.join(bozze.ROOT, base, f"traccia-{k}.jsonl"), k, f, cam, te)
             sb.in_esclusiva(lambda: bl.render(sc, nome_di(f), dove if a <= f <= b else base))
 
 

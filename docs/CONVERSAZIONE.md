@@ -84,3 +84,5 @@ La risposta: stacchi sul movimento, luce continua, due dissolvenze (10 s e 33 s)
 > mi dai altro aggioanmento
 
 Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISIONI.md`, sezione 32).
+
+> procedi con le prime due correzzioni poi procedi con la prova di movimento. gli stacchi li vediamo dopo
