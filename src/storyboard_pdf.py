@@ -11,7 +11,7 @@ from PIL import Image
 import tavole as tv
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-USCITA = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/bozze/storyboard-leonardo-altalena.pdf")
+USCITA = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/bozze/storyboard-v3-leonardo-altalena.pdf")
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 INCHIOSTRO, TENUE, CORALLO, SALVIA, CARTA = "#33261f", "#7a6a5f", "#c24a2b", "#5d7f66", "#fbf8f3"
 COLORI = {"m": "#ff6a45", "c": "#ffffff", "v": "#cfeaff"}
@@ -66,8 +66,9 @@ def tavola(t):
         righe.append(("Poi", t["stacco"]))
     if "tecnica" in t:
         righe.append(("Nota", t["tecnica"]))
-    conferma = f'<p class="conferma"><b>Da confermare.</b> {t["conferma"]}</p>' if "conferma" in t else ""
-    nuova = '<span class="nuova">nuova</span>' if t.get("nuova") else ""
+    conferma = f'<p class="conferma"><b>Da scegliere.</b> {t["conferma"]}</p>' if "conferma" in t else ""
+    diverse = [str(d["n"]) for d in tv.DIFFERENZE if t["n"] in d["tavole"]]
+    nuova = f'<span class="nuova">vedi differenza {" e ".join(diverse)}</span>' if diverse else ""
     return f'''<div class="tavola"><div class="quadro"><img src="{uri(file_immagine(t), 1500)}">{frecce(t)}</div>
 <div class="testo"><div class="testa"><span class="num">{t["n"]}</span><span class="t">{virgola(tv.tempo(t["f"]))} s<br><i>fotogramma {t["f"]}</i></span>{nuova}</div>
 <h3>{t["titolo"]}</h3><p>{t["azione"]}</p><dl>{"".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in righe)}</dl>{conferma}</div></div>'''
@@ -85,6 +86,39 @@ def pagine_scene():
 <div class="dati"><span>{virgola(tv.tempo(a))}-{virgola(b / tv.FPS)} s, fotogrammi {a}-{b} ({virgola((b - a + 1) / tv.FPS)} s)</span><span>{s["camera"]}</span><span>{s["luce"]}</span></div></header>
 <p class="senso">{s["senso"]}</p>{"".join(tavola(t) for t in tt[i:i + per_pagina])}</section>'''
     return out
+
+
+def immagine(nome):
+    if "/" in nome:
+        return f"{ROOT}/{nome}"
+    return f"{ROOT}/render/differenze/{nome}.png" if nome[0] == "P" else file_immagine(next(t for t in tv.TAVOLE if t["n"] == nome))
+
+
+def differenze():
+    """Prima e adesso, due per pagina; poi le correzioni fatte dopo la revisione."""
+    voci = []
+    for d in tv.DIFFERENZE:
+        foto = lambda nomi, k: f'<div class="{k} n{len(nomi)}">' + "".join(f'<img src="{uri(immagine(n), 1200 if len(nomi) == 1 or not i else 600)}">' for i, n in enumerate(nomi)) + "</div>"
+        voci.append(f'''<div class="diff"><h3><b>{d["n"]}</b> {d["titolo"]} <i>scena {d["scena"]}</i></h3><div class="coppia"><div>{foto(d["prima"], "prima")}<p><b>Prima.</b> {d["era"]}</p></div>
+<div>{foto(d["dopo"], "dopo")}<p><b>Adesso.</b> {d["ora"]}</p></div></div><p class="perche">{d["perche"]}</p></div>''')
+    out = ""
+    for i in range(0, len(voci), 2):
+        sola = ' class="sola"' if len(voci) == i + 1 else ""            # l'ultima, se resta sola, usa tutta la pagina
+        out += f'<section{sola}><header><h2>Che cosa cambia</h2><div class="dati">A sinistra lo storyboard approvato il 28 dicembre, rifatto con lo stesso Leonardo. A destra la versione di adesso.</div></header>{"".join(voci[i:i + 2])}</section>'
+    celle = "".join(f'''<div><div class="coppia"><img src="{uri(f"{ROOT}/render/storyboard/cieca/{p}.jpg", 700)}"><img src="{uri(immagine(n), 700)}"></div><p><b>{n}</b> {testo}</p></div>''' for n, p, testo in tv.CORRETTE)
+    return out + f'<section><header><h2>Corrette dopo la revisione</h2><div class="dati">Errori trovati dal revisore nella versione 2. A sinistra prima, a destra adesso.</div></header><div class="corrette">{celle}</div></section>'
+
+
+def sorrisi():
+    """Le prove di sorriso e, per lo sforzo, dove guardarlo: due scelte che si fanno sulle immagini."""
+    P = f"{ROOT}/bozze/prove/sorriso"
+    cella = lambda f, titolo, testo: f'<div><img src="{uri(f, 1100)}"><p><b>{titolo}</b> {testo}</p></div>'
+    return f'''<section><header><h2>Il sorriso: bocca chiusa o denti scoperti?</h2><div class="dati">Prove con i denti nuovi, separati e con la fessura al centro.</div></header><div class="griglia">
+{cella(file_immagine(dict(n="6B")), "6B, bocca chiusa.", "Quella di adesso.")}{cella(f"{P}/6B-scoperta.jpg", "6B, scoperta.", SORRISI[0])}
+{cella(f"{P}/7C-felice.jpg", "7C, felice.", SORRISI[1])}{cella(f"{P}/7C-risata.jpg", "7C, risata.", SORRISI[2])}</div></section>'''
+
+
+SORRISI = ("Il momento in cui capisce.", "Sorriso largo, bocca socchiusa.", "Risata piena.")
 
 
 def colpo_occhio():
@@ -177,14 +211,23 @@ def pianta():
 <h3>Movimenti</h3><p>Due soli: l'avanzamento lento della 1 e la camera che accompagna la testa nella 6. Il resto è fermo.</p></div></div></section>'''
 
 
+def ritaglio(percorso, x1, y1, x2, y2, w):
+    """Riquadro in frazioni dell'immagine, salvato accanto alle altre differenze."""
+    im = Image.open(percorso).convert("RGB")
+    im = im.crop((round(x1 * im.width), round(y1 * im.height), round(x2 * im.width), round(y2 * im.height)))
+    f = f"{ROOT}/render/differenze/ritaglio_{os.path.basename(percorso).split('.')[0]}.png"
+    im.save(f)
+    return uri(f, w)
+
+
 def aperte():
-    voci = "".join(f"<tr><td>{t['n']}</td><td>{t['conferma']}</td></tr>" for t in tv.TAVOLE if "conferma" in t)
-    return f'''<section><header><h2>Cosa resta da decidere</h2></header><div class="aperte"><div>
-<h3>Segnate «da confermare» nelle tavole</h3><table>{voci}<tr><td>2</td><td>Tre stacchi brevi al posto di uno, con il dettaglio della mano. È una proposta nuova: rende chiara la salita senza doverla animare.</td></tr>
-<tr><td>4B</td><td>Il vento arriva da dietro e spinge avanti l'altalena. Così il ritmo che lui segue nasce lì e continua fino alla fine.</td></tr></table></div>
-<div><h3>Riguardano tutto il corto</h3><table><tr><td>Età</td><td>I revisori gli danno 6-7 anni. Per avvicinarlo ai 5: occhi un po' più grandi e mascella più stretta, con viso ed espressioni da rifare.</td></tr>
-<tr><td>Durata</td><td>25 secondi, 600 fotogrammi. Tempi delle scene uguali allo storyboard approvato: è cambiato solo il numero di stacchi dentro la 2.</td></tr></table>
-<h3>Che cosa sono queste immagini</h3><p>Fotogrammi fermi resi con il modello 3D del corto, non disegni. Mostrano inquadratura, posa e luce. Ricci, denti e alcuni dettagli del viso cambieranno prima dell'animazione.</p></div></div></section>'''
+    voci = "".join(f"<tr><td>{d['n']}</td><td>Scena {d['scena']}. {d['titolo']}: sì o no?</td></tr>" for d in tv.DIFFERENZE)
+    return f'''<section><header><h2>Lo sforzo: dove guardarlo</h2><div class="dati">Decisione rimandata. Nello storyboard sta nelle tavole 3B e 3C, di profilo e piccolo: ecco lo stesso viso da vicino.</div></header><div class="sforzo">
+<div><img src="{ritaglio(f"{ROOT}/bozze/scena-3-tentativi.png", .33, .06, .69, .62, 1100)}"><p><b>Tavola 3C, ingrandita.</b></p></div>
+<div><img src="{ritaglio(f"{ROOT}/bozze/espressioni.jpg", .53, .0, .735, .32, 700)}"><p><b>Labbra strette</b>, di fronte. È la versione di adesso, qui al massimo; nel film è al 60%.</p></div>
+<div><img src="{ritaglio(f"{ROOT}/concept/leonardo-B-espressioni.png", .70, .0, .965, .5, 700)}"><p><b>Denti stretti</b>, il disegno approvato. È un'illustrazione: in 3D non esiste ancora.</p></div></div>
+<div class="aperte"><div><h3>Da valutare</h3><table>{voci}</table></div><div><h3>Che cosa sono queste immagini</h3><p>Fotogrammi fermi resi con il modello 3D e lo stile di oggi. Il Leonardo più piccolo e i due stili nuovi sono prove a parte: qui dentro avrebbero confuso il confronto.</p>
+<h3 style="margin-top:4mm">Durata</h3><p>25 secondi, 600 fotogrammi, con i tempi approvati. Come si muove si vede nell'animatic.</p></div></div></section>'''
 
 
 def main():
@@ -192,7 +235,7 @@ def main():
     css = f'''@page {{ size: 297mm 210mm; margin: 0 }} * {{ box-sizing: border-box; margin: 0; padding: 0 }}
 body {{ font: 10.5pt/1.42 "Segoe UI", sans-serif; color: {INCHIOSTRO}; -webkit-print-color-adjust: exact }}
 section {{ width: 297mm; height: 210mm; padding: 11mm 13mm 9mm; background: {CARTA}; position: relative; overflow: hidden; page-break-after: always }}
-section::after {{ content: "Leonardo e l'altalena, storyboard del 29 dicembre 2026"; position: absolute; left: 13mm; bottom: 5mm; font-size: 7.5pt; color: {TENUE} }}
+section::after {{ content: "Leonardo e l'altalena, storyboard, versione 3, 29 dicembre 2026"; position: absolute; left: 13mm; bottom: 5mm; font-size: 7.5pt; color: {TENUE} }}
 section:not(.copertina) {{ counter-increment: p }} section:not(.copertina)::before {{ content: counter(p); position: absolute; right: 13mm; bottom: 5mm; font-size: 7.5pt; color: {TENUE} }} body {{ counter-reset: p 1 }}
 h2 {{ font-size: 19pt; font-weight: 600; line-height: 1.15 }} h2 b {{ color: {CORALLO}; margin-right: 1.5mm }} h2 small {{ font-size: 11pt; font-weight: 400; color: {TENUE} }}
 h3 {{ font-size: 12pt; font-weight: 600; margin-bottom: 1mm }}
@@ -210,12 +253,18 @@ dl {{ display: grid; grid-template-columns: 15mm 1fr; gap: .4mm 2mm; margin-top:
 .colonne {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm }}
 .pianta {{ display: flex; gap: 8mm; margin-top: 3mm }} .pianta svg {{ width: 203mm; flex: none }} .pianta h3 {{ margin-top: 4mm }}
 .aperte {{ display: grid; grid-template-columns: 1.25fr 1fr; gap: 12mm; margin-top: 5mm }} table {{ border-collapse: collapse; margin-bottom: 6mm }} td {{ vertical-align: top; padding: 1.8mm 3mm 1.8mm 0; border-top: .3mm solid #e4dcd1 }} td:first-child {{ font-weight: 700; color: {CORALLO}; width: 16mm }}
+.diff {{ margin-bottom: 3mm; height: 89mm }} .diff h3 b {{ color: {CORALLO}; font-size: 15pt; margin-right: 1mm }} .diff h3 i {{ font-weight: 400; font-style: normal; color: {TENUE}; font-size: 9pt; margin-left: 2mm }}
+.coppia {{ display: grid; grid-template-columns: 1fr 1fr; gap: 5mm }} .coppia img, .griglia img {{ width: 100%; display: block; border-radius: 1.2mm }} .diff p {{ font-size: 9.2pt; margin-top: 1mm }} .diff .perche {{ color: {SALVIA}; font-style: italic }}
+.diff img {{ height: 55.5mm; object-fit: cover }} .n3 {{ display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.5mm; height: 55.5mm }} .n3 img {{ height: 100%; min-height: 0 }} .n3 img:first-child {{ grid-row: 1 / 3 }}
+.sola .coppia {{ grid-template-columns: 1fr; gap: 3mm }} .sola .coppia > div {{ display: flex; gap: 6mm }} .sola .coppia .prima, .sola .coppia .dopo {{ width: 186mm; flex: none }} .sola .diff img {{ height: 77.9mm }} .sola .diff p {{ font-size: 10.5pt }}
+.corrette {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 8mm; margin-top: 5mm }} .corrette .coppia {{ gap: 1.5mm }} .corrette p, .griglia p {{ font-size: 9.2pt; margin-top: 1.2mm }} .corrette b {{ color: {CORALLO} }} .griglia {{ display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 6mm; margin-top: 3mm }}
+.sforzo {{ display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 5mm; margin: 2mm 0 6mm }} .sforzo img {{ width: 100%; height: 56mm; object-fit: cover; border-radius: 1.2mm; display: block }} .sforzo p {{ font-size: 9.2pt; margin-top: 1mm }}
 .copertina {{ padding: 0 }} .copertina img {{ width: 297mm; display: block }} .copertina div {{ padding: 11mm 15mm }} h1 {{ font-size: 34pt; font-weight: 600; line-height: 1.1 }} .copertina p {{ font-size: 12.5pt; margin-top: 3mm; color: {TENUE}; max-width: 230mm }}
 .legenda {{ display: flex; gap: 8mm; font-size: 9.5pt; margin-top: 5mm; color: {TENUE} }} .legenda i {{ display: inline-block; width: 9mm; height: 1.3mm; border-radius: 1mm; vertical-align: middle; margin-right: 2mm }}'''
     copertina = f'''<section class="copertina"><img src="{uri(f"{ROOT}/bozze/scena-7-volo.png", 1920, 90)}"><div><h1>Leonardo e l'altalena</h1>
-<p>Storyboard di lavoro: {n} tavole, 7 scene, 25 secondi. Formato 2,39:1, 24 fotogrammi al secondo.</p>
+<p>Storyboard, versione 3, con le differenze a confronto: {n} tavole, 7 scene, 25 secondi. Formato 2,39:1, 24 fotogrammi al secondo.</p>
 <div class="legenda" style="padding:0"><span><i style="background:{COLORI["m"]}"></i>movimento di Leonardo o dell'altalena</span><span><i style="background:repeating-linear-gradient(90deg,{INCHIOSTRO} 0 2mm,transparent 2mm 3.3mm)"></i>movimento di camera (bianco tratteggiato)</span><span><i style="background:#8fbfe0"></i>vento (azzurro)</span></div></div></section>'''
-    html = f'<!DOCTYPE html><html lang="it"><meta charset="utf-8"><title>Leonardo e l\'altalena, storyboard</title><style>{css}</style><body>{copertina}{colpo_occhio()}{grafico()}{pianta()}{pagine_scene()}{aperte()}</body></html>'
+    html = f'<!DOCTYPE html><html lang="it"><meta charset="utf-8"><title>Leonardo e l\'altalena, storyboard</title><style>{css}</style><body>{copertina}{colpo_occhio()}{differenze()}{sorrisi()}{grafico()}{pianta()}{pagine_scene()}{aperte()}</body></html>'
     p = f"{ROOT}/render/storyboard/storyboard.html"
     open(p, "w", encoding="utf-8").write(html)
     if os.path.exists(USCITA):
