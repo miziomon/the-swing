@@ -110,9 +110,9 @@ def _rendi(file):
     im.media_type = "MULTI_LAYER_IMAGE"
     im.file_format, im.color_depth, im.exr_codec = "OPEN_EXR_MULTILAYER", "32", "ZIPS"
     sc.render.filepath = file
-    t = time.time()
-    storyboard.in_esclusiva(lambda: bpy.ops.render.render(write_still=True))
-    return time.time() - t
+    preso = []                                           # il tempo si conta dal lock in poi, non mentre si aspetta la scheda
+    storyboard.in_esclusiva(lambda: (preso.append(time.time()), bpy.ops.render.render(write_still=True)))
+    return time.time() - preso[0]
 
 
 def passate(nome, w, spp, scala=2):

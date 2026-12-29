@@ -227,7 +227,7 @@ def bersaglio(T, tarature):
         c = ombra + (base - ombra) * gradino(.22, .46, t)[:, None]
         c = c + (lume - c) * gradino(.78, 1.0, t)[:, None]
         F[m] = c
-    return D, F, luce
+    return D, F
 
 
 def onda(P):
@@ -332,10 +332,10 @@ def pennella(T, tela, m, F, p, nome, tarature, freno=None):
         stendi(tela, cx[o], cy[o], lungo[o], largo[o], ang[o], co[o], copre[o].astype(np.float32), p["punta"], (r[4][o] * 9.99).astype(int))
 
 
-def sagoma(T, m, q, sfora, seme):
-    """La maschera nel rettangolo q, con il bordo dipinto a mano: un po' piu' larga e tremolante. Il tremolio segue il centro della figura."""
+def sagoma(T, m, q, sfora, seme, segue):
+    """La maschera nel rettangolo q, con il bordo dipinto a mano: un po' piu' larga e tremolante. segue: il tremolio si sposta con la figura."""
     u, k = T.u, sfoca(m[q].astype(np.float32), max(1.1, .5 * sfora) * T.u)
-    y, x = (float(a.mean()) for a in np.nonzero(m[::4, ::4]))
+    y, x = (float(a.mean()) for a in np.nonzero(m[::4, ::4])) if segue else (T.h / 4, T.w / 4)
     M = np.array([[1, 0, x * 4 - T.w - q[1].start], [0, 1, y * 4 - T.h - q[0].start]])
     r = cv2.warpAffine(trama(T.h * 2, T.w * 2, 14 * u, seme) + .6 * trama(T.h * 2, T.w * 2, 5 * u, seme + 1), M, k.shape[::-1])
     soglia = .5 - .16 * min(sfora, 2.2) + .17 * r * min(sfora + .3, 1)
@@ -343,7 +343,7 @@ def sagoma(T, m, q, sfora, seme):
 
 
 # --- ricci ------------------------------------------------------------------
-def ricci(T, tela, luce, D, tarature):
+def ricci(T, tela, tarature):
     """Ogni ciocca e' un nastro con il bordo a matita e due o tre segni di setola, disegnato a pezzi dal piu' lontano al piu' vicino."""
     m = T.di("ricci")
     if m.sum() < 60:
@@ -501,7 +501,7 @@ def carta(h, w, u, seme=5):
 # --- tavola -----------------------------------------------------------------
 def dipingi(T, tarature):
     u, h, w = T.u, T.h, T.w
-    D, F, luce = bersaglio(T, tarature)
+    D, F = bersaglio(T, tarature)
     grana = carta(h, w, u)
     tela = np.empty((h, w, 3), np.float32)
     tela[:] = CARTA
@@ -539,7 +539,7 @@ def dipingi(T, tarature):
                 lontano = cv2.distanceTransform((~vivo).astype(np.uint8), cv2.DIST_L2, 3) if vivo.any() else np.full((h, w), 1e3, np.float32)
                 freno = gradino(4 * u, 26 * u, lontano)
             pennella(T, foglio, m & ~vivo if nome == "pelle" else m, S, p, nome, tarature, freno)
-            a = sagoma(T, m, q, p["sfora"], 40 + 3 * n)
+            a = sagoma(T, m, q, p["sfora"], 40 + 3 * n, p.get("figura") or nome == "corda")
         else:
             pennella(T, tela, m, S, p, nome, tarature)
             continue
@@ -554,7 +554,7 @@ def dipingi(T, tarature):
             tela[q] += (segni[q] - tela[q]) * sfoca(m[q].astype(np.float32), .8 * u)[..., None]
         if nome == "vestiti":
             chioma = tela.copy()
-            r = ricci(T, chioma, luce, D, tarature)
+            r = ricci(T, chioma, tarature)
             if r is not None:
                 tela += (chioma - tela) * r[..., None]
     # occhi, bocca e ciglia restano puliti: tinta del render, senza pennellate
