@@ -66,3 +66,5 @@ La risposta: maglietta a maniche corte con un dinosauro crema. Il repository è 
 > come sta andando?
 
 > si ok scxarica i suoni e apri cartella in modo che possa ascoltarli poi quando belndere a finito mandami una mail per avvisarmi
+
+> suoni visti: cicale2, cigolio3 mentre il vento non si sente bene, cercane altri

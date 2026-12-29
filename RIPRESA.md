@@ -9,7 +9,7 @@
 1. Maglietta: fatta, rivista e unita in `main` (REVISIONI, sezione 30).
 2. Pose a 1280: in corso dalle 19:41, registro in `render/animatic2/log.txt`. Se si interrompe, rilanciare `bash src/animatic.sh riprendi=1 0a 0b 2c 4 4b 4c 3 1 2a 5a 5a+ 5b 5b+ 6 8 7` (prima togliere `render/.gpu` se è rimasto).
 3. Avvisare Maurizio per email quando Blender ha finito (chiesto da lui).
-4. Suoni: aspettare che scelga fra gli otto in `musica/suoni-da-ascoltare/`, poi montarli in `src/suoni.py` e aggiornare i titoli.
+4. Suoni: cigolio-3 e cicale-2 scelti e montati in `src/suoni.py`. Il vento si sceglie fra vento-3 e vento-7: copiarlo in `musica/suoni/` e cambiare `VENTO`, poi il credito in `src/titoli.py`.
 5. `.venv/Scripts/python.exe src/animatic_video.py`, controllo, lettura alla cieca, consegna.
 
 ## Aperto
