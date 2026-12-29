@@ -188,11 +188,14 @@ def monta(n, opz):
     M = bozze.monta(NOMI.get(n, n), opz)
     ricci.costruisci = vero
     sc, cam, ob, te, alt, s, c = M
-    if "libera" in t and "in_piedi" in t:
+    if "libera" in t and "in_piedi" in t or "fase" not in t and t:
         alt["perno"].rotation_euler = [math.radians(g) for g in (t["perno"][0], 0, t["perno"][1])]
     _vento[0] = t.get("ricci")
     if "ricci" in t:
         storyboard.vento_nei_ricci(*t["ricci"])
+    if "pannello" in t:
+        bpy.data.objects["Sotto la felpa"].data.energy *= t["pannello"]
+        ob["felpa"].data.materials[0].node_tree.nodes["Contro il giallo"].outputs[0].default_value *= t["pannello"]
     segna()
     bpy.context.view_layer.update()
     return M

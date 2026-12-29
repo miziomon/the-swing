@@ -26,7 +26,7 @@ STRATI = {
     "erba": dict(classi=("erba",), a=16, misura=(24, 13), lungo=5.0, sfora=5, scarto=.07, copre=.8, verso="erba", punta="filo", fondo=False),
     "tronco": dict(classi=("tronco",), a=16, misura=(20, 9), lungo=3.2, sfora=2, scarto=.05, copre=.75, verso="asse", punta="piatto"),
     "foglie": dict(classi=("foglie",), a=16, misura=(30, 15), lungo=1.5, sfora=4, scarto=.06, copre=.85, verso="macchia", punta="macchia"),
-    "fiori": dict(classi=("fiori", "granelli"), a=16, misura=(9,), lungo=1.3, sfora=2, scarto=.03, copre=.95, verso="macchia", punta="macchia", fondo=False),
+    "fiori": dict(classi=("fiori", "granelli"), a=16, misura=(9, 5), lungo=1.3, sfora=2, scarto=.03, copre=.95, verso="macchia", punta="macchia", fondo=False),
     "altalena": dict(classi=("legno", "metallo"), misura=(34, 15), lungo=5.0, sfora=1.5, scarto=.05, copre=.6, verso="asse", punta="piatto"),
     "corda": dict(classi=("corda",), misura=(9,), lungo=2.2, sfora=1, scarto=.10, copre=.6, verso="treccia", punta="piatto"),
     "scarpe": dict(classi=("scarpe",), figura=True, misura=(18,), lungo=2.2, sfora=.8, scarto=.03, copre=.4, verso="forma", punta="piatto"),
@@ -34,6 +34,8 @@ STRATI = {
     "vestiti": dict(classi=("felpa", "pantaloni"), figura=True, misura=(40, 20), lungo=2.8, sfora=1, scarto=.022, copre=.5, verso="forma", punta="piatto"),
     "pelle": dict(classi=("pelle", "unghie", "ciglia", "bocca", "occhio"), figura=True, misura=(34,), lungo=2.2, sfora=.6, scarto=.012, copre=.28, verso="forma", punta="piatto"),
 }
+# erba e margherite che stanno davanti a Leonardo si ripassano per ultime: dipinte prima, il bordo della figura le mangia
+STRATI["erba davanti"], STRATI["fiori davanti"] = dict(STRATI["erba"], davanti=True), dict(STRATI["fiori"], davanti=True)
 TRATTO = {"scarpe": np.array([.70, .72, .84], np.float32), "calze": np.array([.80, .77, .82], np.float32), "vestiti": np.array([.76, .79, .82], np.float32), "pelle": np.array([.90, .66, .62], np.float32)}
 OMBRA = {"pelle": (.90, .75, .72), "unghie": (.90, .75, .72), "felpa": (.72, .77, .78), "pantaloni": (.72, .66, .72), "scarpe": (.66, .68, .80), "chiaro": (.82, .79, .84)}
 
@@ -256,7 +258,7 @@ def pennella(T, tela, m, F, p, nome, tarature, freno=None):
         return
     Y, X = yy * passo, xx * passo
     z = T.z[Y, X]
-    fisso = nome in ("cielo", "lontano", "terra", "erba", "tronco", "foglie", "fiori", "arredi")
+    fisso = nome.split()[0] in ("cielo", "lontano", "terra", "erba", "tronco", "foglie", "fiori", "arredi")
     if nome == "cielo":
         q = np.stack([X / T.w * 1600, Y / T.w * 1600 * 2.2, 0 * X], -1).astype(np.float64)
         scala = None
@@ -301,7 +303,7 @@ def pennella(T, tela, m, F, p, nome, tarature, freno=None):
         largo = lato * (1.25 / np.sqrt(p["lungo"])) * (.8 + .5 * r[0]) * 1.15
         lungo = largo * p["lungo"] * (.8 + .4 * r[1])
         # una cella che appena spunta o sparisce fa una pennellata trasparente: niente scatti
-        piena = np.clip(area / (.30 * px * px), 0, 1) if nome not in ("erba", "fiori") else np.clip(area / (.05 * px * px), 0, 1)
+        piena = np.clip(area / (.30 * px * px), 0, 1) if nome.split()[0] not in ("erba", "fiori") else np.clip(area / (.05 * px * px), 0, 1)
         verso = p["verso"]
         forma = np.arctan2(nx, ny)                       # lungo il contorno: perpendicolare alla normale, con la y dello schermo in giu'
         forza = np.clip(np.hypot(nx, ny) * 2.2, 0, 1)
@@ -353,11 +355,11 @@ def ricci(T, tela, tarature):
     x, y, z = T.proietta(Q[..., :3])
     ng = Q.shape[1]
     t = np.linspace(0, 1, ng)
-    r = Q[..., 3] * T.f / z * (.65 + .35 * gradino(0, .35, t)) * (1 - .72 * gradino(.6, 1.05, t)) * .95
+    r = Q[..., 3] * T.f / z * (.65 + .35 * gradino(0, .35, t)) * (1 - .90 * gradino(.55, 1.0, t)) * .95
     ix, iy = np.clip(x.astype(int), 0, T.w - 1), np.clip(y.astype(int), 0, T.h - 1)
     zm = T.z.copy()
     zm[~m] = 1e3
-    vede = (z < zm[iy, ix] + Q[..., 3] * .9 + .004) & (T.cl[iy, ix] == T.nomi.index("ricci")) | (z < T.z[iy, ix])
+    vede = (z < zm[iy, ix] + Q[..., 3] * 1.5 + .006) & (T.cl[iy, ix] == T.nomi.index("ricci")) | (z < T.z[iy, ix])
     # luce sui ricci: piu' morbida della ciocca, cosi' il tono e' della massa e non del singolo capello
     L = sfoca(T.su(T.C @ np.array([.3, .59, .11], np.float32)) * m, 5 * u) / np.maximum(sfoca(m.astype(np.float32), 5 * u), .02)
     if "ricci" not in tarature:
@@ -404,7 +406,7 @@ def ricci(T, tela, tarature):
         base = scuro + (medio - scuro) * gradino(.10, .55, q)
         largo = max(r[c, s + 1], .6)
         orlo = 1 + (1.1 if grande > 8 else .75) * u / largo
-        segno = j2[c] > .28                                    # gli altri restano macchie di tono, senza contorno
+        segno = j2[c] > .10                                    # gli altri restano macchie di tono, senza contorno
         if segno:
             nastro(c, s, -orlo, orlo, scuro * .62)
         else:
@@ -413,10 +415,14 @@ def ricci(T, tela, tarature):
         if grande > 4:
             k = su[c, s + 1]
             nastro(c, s, -k * .45, -k * .97, base * (.82 if segno else .92))      # ombra sotto
+            if segno and largo > 5 * u:                            # due solchi: una ciocca di capelli, non un tubo
+                for o, w in ((.12 - .3 * j1[c], .035), (-.38 + .3 * j2[c], .028)):
+                    nastro(c, s, o - w, o + w, base * .72)
             luce_ = alto[c, s + 1] * gradino(.15, .85, q)          # falce di luce solo dove il ricciolo guarda in alto
             if luce_ > .12 and segno:
                 meta = .30 * luce_
-                nastro(c, s, k * (.42 - meta), k * (.42 + meta), base + (chiaro - base) * (.35 + .55 * luce_))
+                for o, w in ((.60, .42), (.26, .26)):              # luce spezzata in due setole
+                    nastro(c, s, k * (o - meta * w), k * (o + meta * w), base + (chiaro - base) * (.30 + .50 * luce_))
     tela[:] = im.astype(np.float32) / 255
     # la massa ha un bordo morbido; oltre il bordo escono solo i riccioli disegnati, mai davanti a cio' che li copre
     libero = sfoca((m | (T.z > np.median(z) + .12)).astype(np.float32), .8 * u)
@@ -511,6 +517,11 @@ def dipingi(T, tarature):
             m &= T.z >= p["da"]
         if "a" in p:
             m &= T.z < p["a"]
+        if "davanti" in p:
+            figura = T.di("pelle", "felpa", "pantaloni", "scarpe", "chiaro")
+            if not figura.any():
+                continue
+            m &= (T.z < np.median(T.z[figura]) - .05) & (sfoca(figura.astype(np.float32), 8 * u) > .02)
         if m.sum() < 60:
             continue
         # tutto cio' che riguarda lo strato si calcola solo nel rettangolo che lo contiene
