@@ -20,5 +20,5 @@ Si accende con `DENTI=latte`. Senza la variabile denti ed espressioni restano qu
 - `scoperta`: le sopracciglia sono un filo malinconiche.
 
 **Verifica senza `DENTI`, sulla 7C**: codice nuovo e codice di `7f1dccf` danno la stessa immagine (differenza media 0,02 su 255, massima 2).
-Attenzione: la scena, anche con il codice di prima, esce a caso in due versioni diverse (media 1,02, massima 223, soprattutto sui bordi dei pali). La causa non è stata trovata; nel film potrebbe dare uno sfarfallio.
+Attenzione: la scena, anche con il codice di prima, esce a caso in due versioni diverse (media 1,02, massima 223, soprattutto sui bordi dei pali). Causa trovata dopo questa prova e corretta in `bozze.monta`: le venature del legno cambiavano dalla seconda scena costruita nello stesso avvio.
 Prove: `src/prove_sorriso.py -- scena 7C risata` dentro Blender; `sorriso.py` prepara la cache, `prove_sorriso.py scene denti espressioni transizione` compone i fogli.

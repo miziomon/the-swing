@@ -67,7 +67,7 @@ python src/concept.py [nome ...]          # concept 2D mancanti, circa 0,10 $ l'
 ```
 Le prove si accendono con due variabili davanti a qualsiasi comando di Blender: `LEONARDO=cinque` per la variante più piccola, `DENTI=latte` per i denti nuovi e le espressioni `scoperta`, `felice`, `risata`. Senza, tutto resta com'era. I due stili hanno uno script ciascuno: `src/stile_flow.py` e `src/stile_pittorico.py` con `src/finitura_pittorica.py`. Dettagli e limiti in `docs/STILE-FLOW.md`, `docs/STILE-PITTORICO.md`, `docs/CINQUE-ANNI.md`, `docs/SORRISO.md`.
 
-**Da risolvere prima dei render lunghi**: la scena 7 esce a caso in due versioni un po' diverse da un avvio all'altro di Blender, soprattutto sui bordi illuminati dei pali. Con fotogrammi resi in più avvii darebbe uno sfarfallio. Su sei avvii la scena costruita ha modelli, luci e fibra del legno identici; cambia solo l'ordine degli angoli delle facce nei giunti fra corda e seduta. Che sia questo a cambiare i pali non è dimostrato: la causa resta aperta. Intanto conviene rendere ogni scena in un solo avvio.
+**Sfarfallio del legno, risolto il 29/12**: le venature venivano da un generatore casuale che non ripartiva, quindi la seconda scena costruita nello stesso avvio di Blender aveva un legno diverso. Ora `bozze.monta` lo fa ripartire ogni volta. Alcune tavole dello storyboard sono precedenti e hanno venature diverse fra loro.
 
 `.venv` (Python 3.12: numpy, scipy, opencv, scikit-image, pillow) serve per la finitura: il Python di Blender ha solo numpy.
 

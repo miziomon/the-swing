@@ -459,7 +459,7 @@ Revisore nuovo, solo fotogrammi ogni mezzo secondo, senza didascalie. La storia 
 | Composizione | 4 | Difetti evidenti (5 = nessuno) | 3 |
 | Continuità | 3 | | |
 
-Media 3,4. Le sei correzioni della sezione 24, rivotate così:
+Media 3,4. Il revisore non ha visto il prima e il dopo: questo è il mio confronto fra la sua lettura e le sei correzioni della sezione 24.
 - **Tengono**: direzioni degli stacchi («senza scavalcamenti») e taglio del corpo nella 5a.
 - **Non bastano**: la 3B che pedala somiglia ancora al gesto giusto; nella 5A le gambe sovrapposte sembrano ancora una; il salto di luce 4-5a si nota ancora; la felpa della 7 vira ancora al petrolio.
 
@@ -503,5 +503,22 @@ Sceglie i cinque anni: «più vulnerabile, meno derivativo». Chiede iridi un po
 - Occhio di profilo quasi bianco nella 1C, in tutti gli stili.
 - Denti di `scoperta` ancora un po' da adulto: meno e più tondi.
 - Ombra verticale della corda sulla felpa nella 6, sembra una macchia.
-- Pittorico: ricci troppo incisi, tratteggio sul viso, orecchio destro che si fonde con la guancia. **Corretti dopo il voto** (controllo interno, non rivotati); nella 6B la zona in ombra dei ricci resta piatta.
+- Pittorico: ricci troppo incisi, tratteggio sul viso, orecchio destro che si fonde con la guancia. Ritoccati dopo il voto e rivotati nella sezione 27.
 - Vicino a Flow: sopracciglia tagliate di netto, capelli a scaglie, neo che sembra sporco.
+
+## 27. Immagini definitive: secondo voto alla cieca (29/12/2026)
+Altro revisore nuovo. Pittorico dopo i ritocchi, e Leonardo di cinque anni con il sorriso nuovo.
+| | Pittorico | Cinque anni |
+|---|---|---|
+| Fascino | 3,5 | 4 |
+| Capelli | 2 | 4 |
+| Viso, occhi | 3 | 4 |
+| Unità con l'ambiente; naturalezza | 3 | 3,5 |
+| Leggibilità da lontano | 4 | |
+| Originalità | 2,5 | |
+| Assenza di difetti | 2 | |
+
+- **Pittorico**: «ha l'atmosfera, ma il personaggio va ridisegnato nei primi piani, a partire da capelli e orecchie». Graffi sul viso e linea sulla maglia non sono più segnalati; i capelli restano a 2.
+- **Cinque anni**: 5 anni nelle scene (4 e mezzo-6), 5-6 a figura intera. Il revisore precedente diceva 3-4. Somiglianza con Luca 3 su 5, «aria di famiglia, non copia» (2 per il precedente; il Leonardo di oggi ha 4).
+- **Sorrisi su questo viso**: `scoperta` sincerità 3, `risata` 4,5.
+- **Da fermare**: denti di `scoperta` troppi e squadrati (lo dicono due revisori); occhio di profilo e scarpe fra i fiori nella 1C pittorica; ricci e orecchio sinistro nei primi piani pittorici.

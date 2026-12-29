@@ -130,11 +130,13 @@ def monta(nome, opz):
     import altalena
     import bl
     import lookdev_parco
+    import natura
     import parco
     import pelle
     import vestiti
     s = SCENE[nome]
     sc = bl.reset()
+    natura._caso_fibra = np.random.default_rng(77)       # altrimenti la seconda scena dello stesso avvio avrebbe altre venature nel legno
     w = int(opz.get("w", 1920))
     bl.imposta_render(sc, int(opz.get("spp", 128)), w, round(w * 804 / 1920), blur=False)
     luce_del_sorriso()

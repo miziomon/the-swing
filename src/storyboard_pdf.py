@@ -106,7 +106,7 @@ def differenze():
         sola = ' class="sola"' if len(voci) == i + 1 else ""            # l'ultima, se resta sola, usa tutta la pagina
         out += f'<section{sola}><header><h2>Che cosa cambia</h2><div class="dati">A sinistra lo storyboard approvato il 28 dicembre, rifatto con lo stesso Leonardo. A destra la versione di adesso.</div></header>{"".join(voci[i:i + 2])}</section>'
     celle = "".join(f'''<div><div class="coppia"><img src="{uri(f"{ROOT}/render/storyboard/cieca/{p}.jpg", 700)}"><img src="{uri(immagine(n), 700)}"></div><p><b>{n}</b> {testo}</p></div>''' for n, p, testo in tv.CORRETTE)
-    return out + f'<section><header><h2>Corrette dopo la revisione</h2><div class="dati">Errori trovati dal revisore nella versione 2. A sinistra prima, a destra adesso.</div></header><div class="corrette">{celle}</div></section>'
+    return out + f'<section><header><h2>Corrette dopo la revisione</h2><div class="dati">Errori trovati dal revisore nella versione 2. A sinistra prima, a destra adesso. Dalla lettura di un secondo revisore ne risultano risolte due, 6A e il taglio della 5A: le altre vanno riprese prima di animare.</div></header><div class="corrette">{celle}</div></section>'
 
 
 def sorrisi():

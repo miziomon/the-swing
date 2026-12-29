@@ -18,7 +18,7 @@ Si accende con `LEONARDO=cinque` davanti a qualsiasi comando; senza, resta il Le
 - **Ricci**: via il ciuffo in mezzo alla fronte e le ciocche lunghe sul collo. Nuvola tonda di boccoli, fronte aperta ad arco, nuca corta. **Restano** neo sotto l'occhio sinistro, orecchio sinistro appena più sporgente, fessura fra gli incisivi, vestiti e corpo: a figura intera l'età scende meno che nel primo piano.
 
 ## Verifiche
-Sulle 32 pose di `espressioni.controlla` le palpebre non entrano mai nell'occhio, i denti non escono mai e hanno davanti almeno 1,4 mm di labbro (oggi 0,8). Senza la variabile la 6B è uguale a quella del codice di partenza `7f1dccf`: differenza media 0,02 su 255, massima 1. Rispetto a `render/storyboard/6B.png` entrambe differiscono allo stesso modo (media 0,30, massima 32, venature del palo e steccato): lo scarto non viene dalla variante. Probabile causa: il legno non è ripetibile, due render della 7C con lo stesso codice dell'altalena differiscono sui pali (massima 40, altrove 8).
+Sulle 32 pose di `espressioni.controlla` le palpebre non entrano mai nell'occhio, i denti non escono mai e hanno davanti almeno 1,4 mm di labbro (oggi 0,8). Senza la variabile la 6B è uguale a quella del codice di partenza `7f1dccf`: differenza media 0,02 su 255, massima 1. Rispetto a `render/storyboard/6B.png` entrambe differiscono allo stesso modo (media 0,30, massima 32): sono le venature di palo e steccato, che cambiavano da un lancio all'altro. Difetto corretto poi in `bozze.monta`.
 
 ## Difetti rimasti
 - Ricci: da vicino si leggono ancora ciocche tubolari; in cima due ciuffetti isolati, evidenti in controluce nella 7C.

@@ -107,9 +107,9 @@ DIFFERENZE = [
          perche="Per liberare il cielo ho ruotato di 25 gradi albero, scivolo e panchina. È un piccolo falso rispetto alla scena 1."),
 ]
 # corrette dopo la revisione alla cieca della versione 2: (tavola, immagine di prima, che cosa e' cambiato)
-CORRETTE = [("3B", "08", "Prima raccoglieva le gambe, come nel gesto giusto. Ora pedala."), ("5A", "14", "Il quadro tagliava il viso alla bocca. Ora parte sotto il collo, e la luce è a metà strada fra la 4 e la 5b."),
-            ("5B", "15", "Di profilo si vedeva una gamba sola. Ora sono sfalsate."), ("5D", "17", "Stessa correzione alle gambe."),
-            ("6A", "18", "Camera spostata dal lato delle altre."), ("7A", "20", "La felpa virava al petrolio. Ora è più vicina al suo verde.")]
+CORRETTE = [("3B", "08", "Prima raccoglieva le gambe, come nel gesto giusto. Ora pedala, ma somiglia ancora troppo al gesto giusto."), ("5A", "14", "Il quadro tagliava il viso alla bocca. Ora parte sotto il collo. Il salto di luce con la 4 si nota ancora."),
+            ("5B", "15", "Di profilo si vedeva una gamba sola. Ora sono sfalsate, ma nella 5A si legge ancora quasi una gamba sola."), ("5D", "17", "Stessa correzione alle gambe."),
+            ("6A", "18", "Camera spostata dal lato delle altre."), ("7A", "20", "La felpa virava al petrolio. Ora è più vicina al suo verde, ma vira ancora.")]
 
 # scena 3: l'altalena non oscilla, trema. Valori indicativi, passano per le tavole
 _TREMA = np.array([(169, 0), (184, 2), (197, -2), (210, 3), (223, -2.5), (236, 4), (251, -2), (268, 1), (288, 0)], float)
