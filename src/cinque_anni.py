@@ -40,7 +40,7 @@ def sfuma_orbita(t, V):
 
 
 def arco_ciglio(q):
-    """Corto, quasi dritto e staccato dal naso, al posto dell'arco lungo di oggi."""
+    """Corto, ad arco e staccato dal naso, al posto dell'arco lungo di oggi."""
     return [(2.55, q + 0.12), (3.45, q + 0.42), (4.55, q + 0.44), (5.55, q + 0.16), (6.35, q - 0.28)]
 
 
