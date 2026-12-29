@@ -167,7 +167,7 @@ class Tavola:
         # calzini, suola e lacci: campiture a parte, o il blu della tela ci sbava sopra
         self.nomi.append("chiaro")
         self.cl[(self.cl == self.nomi.index("scarpe")) & (self.tinta2.sum(-1) > 1.1)] = len(self.nomi) - 1
-        self.occhi = d["occhi"] if "occhi" in d else None
+        self.occhi = d["occhi"]
         self.vista, self.W, self.ciocche = d["vista"], d["proietta"], d["ciocche"]
         self.espo = float(d["esposizione"]) if "esposizione" in d else .3
         self.h, self.w = self.z.shape
@@ -175,6 +175,10 @@ class Tavola:
         self.su = lambda x: cv2.resize(x, (self.w, self.h), interpolation=cv2.INTER_LINEAR)
         self.Nc = self.N @ self.vista[:3, :3].T.astype(np.float32)      # normale vista dalla camera: x a destra, y in alto
         self.f = float(np.linalg.norm(self.W[0, :3])) * self.w / 2      # pixel per metro a un metro di distanza
+        # 1 su testa e collo, 0 su mani e gambe: conta la distanza dagli occhi, che non cambia con l'inquadratura
+        centri = self.occhi.mean(1)
+        d = np.linalg.norm(self.posto - centri.mean(0), axis=-1) / np.linalg.norm(centri[0] - centri[1])
+        self.viso = (gradino(2.7, 2.5, d) * self.di("pelle")).astype(np.float32)
 
     def di(self, *nomi):
         return np.isin(self.cl, [self.nomi.index(n) for n in nomi])
@@ -199,6 +203,10 @@ def bersaglio(T, tarature):
         t = np.median((c / np.maximum(a, .03))[k], 0) if k.sum() > 60 else np.ones(3)
         tarature["tono"] = t / t.max()
         tarature["grande"] = float(np.sqrt(np.median(T.f / np.maximum(T.z[figura], .3)) / T.u / 1100))
+    viso = T.viso
+    # dove una parte del viso passa dietro a un'altra (l'orecchio dietro la guancia) il tono scende: senza, si fondono
+    z = np.where(viso > 0, T.z, 0)
+    dietro = gradino(.006, .045, z - sfoca(z, 9 * T.u) / np.maximum(sfoca((viso > 0).astype(np.float32), 9 * T.u), .02)) * viso
     F, T.tono, T.rossore = D.copy(), np.ones((T.h, T.w), np.float32), np.zeros((T.h, T.w), np.float32)
     for nome in OMBRA:
         m = T.di(nome)
@@ -227,6 +235,11 @@ def bersaglio(T, tarature):
         ombra = base * np.array(OMBRA[nome], np.float32)
         lume = base + (np.array([1, .96, .86], np.float32) - base) * .30
         c = ombra + (base - ombra) * gradino(.22, .46, t)[:, None]
+        if nome == "pelle":                              # il viso non ha tratteggio: ombra piu' sfumata, guance e pieghe a campitura
+            v = viso[m][:, None]
+            piano = ombra + (base - ombra) * gradino(.10, .60, t)[:, None]
+            c = c + (piano * (1 - .4 * T.rossore[m][:, None] * (1 - TRATTO["pelle"])) - c) * v
+            c = c * (1 - dietro[m][:, None] * (1 - np.array(OMBRA["pelle"], np.float32)) * .9)
         c = c + (lume - c) * gradino(.78, 1.0, t)[:, None]
         F[m] = c
     return D, F
@@ -346,7 +359,7 @@ def sagoma(T, m, q, sfora, seme, segue):
 
 # --- ricci ------------------------------------------------------------------
 def ricci(T, tela, tarature):
-    """Ogni ciocca e' un nastro con il bordo a matita e due o tre segni di setola, disegnato a pezzi dal piu' lontano al piu' vicino."""
+    """Ogni ciocca e' un nastro: ombra da un lato, una pennellata di luce dall'altro, a pezzi dal piu' lontano al piu' vicino. Poche righe: incise sembravano trucioli."""
     m = T.di("ricci")
     if m.sum() < 60:
         return None
@@ -375,8 +388,8 @@ def ricci(T, tela, tarature):
     grande = np.median(r[vede]) / u if vede.any() else 0
     # la massa: due toni piatti, su cui poi si disegnano i riccioli
     im, fatti = (np.clip(tela, 0, 1) * 255).astype(np.uint8), np.zeros((T.h, T.w), np.uint8)
-    q = np.clip((np.log(np.maximum(sfoca(L, 6 * u), 1e-4)) - a) / (b - a), 0, 1)[..., None]
-    massa = scuro * .80 + (medio - scuro) * .75 * gradino(.35, .75, q)
+    q = np.clip((np.log(np.maximum(sfoca(L, 12 * u), 1e-4)) - a) / (b - a), 0, 1)[..., None]
+    massa = scuro * .80 + (medio - scuro) * .75 * gradino(.20, .85, q)
     dentro = sfoca(m.astype(np.float32), 3 * u) > .06
     im[dentro] = (massa[dentro] * 255).astype(np.uint8)
     dx, dy = np.gradient(x, axis=1), np.gradient(y, axis=1)
@@ -387,7 +400,6 @@ def ricci(T, tela, tarature):
     v = cv2.blur(vede.astype(np.float32), (9, 1))
     r = r * gradino(.12, .85, v) * (1 - .35 * gradino(.10, 0, t))
     alto = gradino(.25, .95, np.abs(ny))
-    massa_ = massa[iy, ix].mean(1)
     passo = 2
     pezzi = [(z[c, s:s + passo + 2].mean(), c, s) for c in range(len(Q)) for s in range(0, ng - passo - 1, passo) if v[c, s + 1] > .12 and r[c, s + 1] > 1.1 * u]
     pezzi.sort(reverse=True)
@@ -399,31 +411,31 @@ def ricci(T, tela, tarature):
         B = np.stack([x[c, e] + nx[c, e] * r[c, e] * a, y[c, e] + ny[c, e] * r[c, e] * a], -1)
         P = [np.round(np.vstack([A, B[::-1]]) * 16).astype(np.int32)]
         cv2.fillPoly(im, P, tuple(float(v) * 255 for v in np.clip(colore, 0, 1)), cv2.LINE_AA, 4)
-        if da < -1:
+        if da <= -1:
             cv2.fillPoly(fatti, P, 255, cv2.LINE_AA, 4)
     for _, c, s in pezzi:
-        q = float(tn[c, s:s + passo + 2].mean()) + .30 * (j1[c] - .5)
-        base = scuro + (medio - scuro) * gradino(.10, .55, q)
-        largo = max(r[c, s + 1], .6)
-        orlo = 1 + (1.1 if grande > 8 else .75) * u / largo
-        segno = j2[c] > .10                                    # gli altri restano macchie di tono, senza contorno
-        if segno:
-            nastro(c, s, -orlo, orlo, scuro * .62)
-        else:
-            base = base * .55 + massa_[c] * .45
-        nastro(c, s, -1, 1, base)
-        if grande > 4:
-            k = su[c, s + 1]
-            nastro(c, s, -k * .45, -k * .97, base * (.82 if segno else .92))      # ombra sotto
-            if segno and largo > 5 * u:                            # due solchi: una ciocca di capelli, non un tubo
-                for o, w in ((.12 - .3 * j1[c], .035), (-.38 + .3 * j2[c], .028)):
-                    nastro(c, s, o - w, o + w, base * .72)
-            luce_ = alto[c, s + 1] * gradino(.15, .85, q)          # falce di luce solo dove il ricciolo guarda in alto
-            if luce_ > .12 and segno:
-                meta = .30 * luce_
-                for o, w in ((.60, .42), (.26, .26)):              # luce spezzata in due setole
-                    nastro(c, s, k * (o - meta * w), k * (o + meta * w), base + (chiaro - base) * (.30 + .50 * luce_))
-    tela[:] = im.astype(np.float32) / 255
+        q = float(tn[c, s:s + passo + 2].mean()) + .45 * (j1[c] - .5)
+        base = scuro + (medio - scuro) * gradino(.05, .65, q)
+        largo, k = max(r[c, s + 1], .6), su[c, s + 1]
+        base = base * (.86 + .34 * j1[c])                      # anche nell'ombra un ricciolo si distingue dal vicino
+        segno = j2[c] > .30                                    # due riccioli su tre si staccano dalla massa, gli altri sono macchie di tono
+        base = base * (.90 if segno else .55) + massa[iy[c, s + 1], ix[c, s + 1]] * (.10 if segno else .45)
+        if segno:                                              # contorno solo sul lato in ombra, e spezzato lungo la ciocca
+            calca = gradino(-.75, .25, np.sin(s * .55 + 6.3 * j1[c]))
+            orlo = 1 + (1.7 if grande > 8 else 1.0) * u / largo * calca
+            nastro(c, s, -orlo if k > 0 else -1.02, orlo if k < 0 else 1.02, base * .56)
+        nastro(c, s, -1 if segno else -.99, 1, base)           # le macchie non allargano la sagoma
+        if grande > 3 and segno:
+            nastro(c, s, -k * .30, -k * .97, base * .80)       # ombra sotto
+            luce_ = alto[c, s + 1] * (.24 + .76 * gradino(.15, .85, q))      # luce solo dove il ricciolo guarda in alto, in una pennellata larga
+            if luce_ > .12:
+                nastro(c, s, k * (.42 - .34 * luce_), k * (.42 + .34 * luce_), base + (chiaro - base) * (.20 + .42 * luce_))
+    # inchiostro bagnato: il disegno si scioglie un po' nella sua massa, come il fondale
+    a_, k = im.astype(np.float32), fatti.astype(np.float32)[..., None] / 255
+    largo = min(grande, 14) * .45 * u
+    mosso = sfoca(a_ * k, largo) / np.maximum(sfoca(k[..., 0], largo), .02)[..., None]
+    a_ += (sfoca(a_, .6 * u) * .84 + mosso * .16 - a_) * k * m[..., None]
+    tela[:] = a_ / 255
     # la massa ha un bordo morbido; oltre il bordo escono solo i riccioli disegnati, mai davanti a cio' che li copre
     libero = sfoca((m | (T.z > np.median(z) + .12)).astype(np.float32), .8 * u)
     fronte = sfoca((m | (T.z > np.median(z) - .20) & T.di("pelle")).astype(np.float32), .8 * u)
@@ -433,8 +445,6 @@ def ricci(T, tela, tarature):
 
 def occhi_piccoli(T, tela):
     """Nei campi larghi l'occhio sono pochi pixel e il riflesso lo sbianca: si ridisegna l'iride, scura, con un punto di luce."""
-    if T.occhi is None:
-        return
     dove = sfoca(T.di("occhio").astype(np.float32), .5 * T.u)
     for giro in T.occhi:                                 # contorno dell'iride nel mondo, (n, 3)
         x, y, _ = T.proietta(giro)
@@ -480,13 +490,14 @@ def matita(T, tela, grana):
     tutta[sfoca(ricci_.astype(np.float32), 2 * u) > .15] = 0         # verso i capelli il bordo lo fanno i ricci
     linee = np.maximum(linee, tutta)
     # pieghe dentro la stessa superficie: dita, orecchio, braccio davanti al busto
-    z, N = np.where(figura, T.z, 0), T.N
-    salto = np.zeros_like(linee)
+    z, N, viso = np.where(figura, T.z, 0), T.N, T.viso
+    salto, stoffa = np.zeros_like(linee), np.where(pelle, .010, .035)      # sulla stoffa solo i salti veri: una piega lieve faceva una riga isolata
     for asse in (0, 1):
         z2, n2, f2 = np.roll(z, -1, asse), np.roll(N, -1, asse), np.roll(figura, -1, asse)
-        salto = np.maximum(salto, (figura & f2 & ((np.abs(z2 - z) > .010) | pelle & ((N * n2).sum(-1) < .72))).astype(np.float32))
+        salto = np.maximum(salto, (figura & f2 & ((np.abs(z2 - z) > stoffa) | pelle & ((N * n2).sum(-1) < .72))).astype(np.float32))
+        salto = np.maximum(salto, 2.2 * ((np.abs(z2 - z) > .05) & (viso > 0) & (np.roll(viso, -1, asse) > 0)))      # l'orecchio dietro la guancia: segno pieno
     salto[T.di("occhio", "bocca", "ciglia")] = 0
-    pieghe = sfoca(salto, .75 * u)
+    pieghe = sfoca(salto.astype(np.float32), .75 * u)
     linee = np.maximum(linee, gradino(.16, .42, pieghe) * .7 * np.clip(press, 0, 1))
     for nomi, forza in ((("legno", "metallo"), .34), (("corda",), .42)):
         fuori = bordo(T.di(*nomi), 1.6, forza)
@@ -556,13 +567,13 @@ def dipingi(T, tarature):
             continue
         tela[q] += (foglio[q] - tela[q]) * a[..., None]
         if p.get("figura"):                              # tratteggio a matita nell'ombra, e sulle guance
-            zona = gradino(.42, .18, T.tono) * (m & ~vivo if nome == "pelle" else m)
+            zona = gradino(.42, .18, T.tono) * (1 - T.viso) * (m & ~vivo if nome == "pelle" else m)
             if nome == "pelle":
-                zona = np.maximum(zona * .7, T.rossore)
+                zona = np.maximum(zona * .7, T.rossore * (1 - T.viso))
                 zona = zona * gradino(6 * u, 40 * u, lontano)
             segni = tela.copy()
-            pennella(T, segni, zona > .05, S * TRATTO[nome], dict(p, misura=(13,), lungo=11.0, copre=.5, punta="matita", verso="tratto"), nome + " tratto", tarature, zona)
-            tela[q] += (segni[q] - tela[q]) * sfoca(m[q].astype(np.float32), .8 * u)[..., None]
+            pennella(T, segni, zona > .05, S * TRATTO[nome], dict(p, misura=(13,), lungo=11.0, copre=.36, punta="matita", verso="tratto"), nome + " tratto", tarature, zona)
+            tela[q] += (segni[q] - tela[q]) * (sfoca(m[q].astype(np.float32), .8 * u) * (1 - T.viso[q]))[..., None]
         if nome == "vestiti":
             chioma = tela.copy()
             r = ricci(T, chioma, tarature)
