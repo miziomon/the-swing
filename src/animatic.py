@@ -280,7 +280,7 @@ def recita(k, f, s):
         dopo = [movimento.calcio(t - 3, g) for g in "RL"]                # busto, testa e piedi arrivano dopo
         sforzo, resa = float(np.mean([max(movimento.calcio(t - r, g), 0) for r in range(1, 9) for g in 'RL']) * 2.4), tratto(t, 62, 84)
         p.update(fase=.55 - .32 * sforzo + .25 * resa + .10 * tratto(t, 76, 84) - .26 * tratto(t, 84, 95), perno=(a, movimento.torce(t) - 4 * resa), ginocchio=.9 + max(dx, 0),
-                 gira=[("stinco.R", "X", -20 - 66 * dx + 10 * dopo[1]), ("coscia.R", "X", -14 * dx), ("stinco.L", "X", -18 - 74 * sx + 10 * dopo[0]), ("coscia.L", "X", -16 * sx),
+                 gira=[("stinco.R", "X", -15 - 69 * dx + 10 * dopo[1]), ("coscia.R", "X", -14 * dx), ("stinco.L", "X", -24 - 68 * sx + 10 * dopo[0]), ("coscia.L", "X", -16 * sx),
                        ("piede.R", "X", 22 * (dopo[0] - dx)), ("piede.L", "X", 22 * (dopo[1] - sx)),
                        ("testa", "X", 5 * sforzo + 11 * resa - 3 * tratto(t, 77, 85) + 6 * tratto(t, 86, 97)), ("testa", "Z", -15 + 5 * (dopo[0] - dopo[1]) + 4 * tratto(t, 66, 80))])
         p["piu"] = {"clavicola.L": 7 * max(dopo[0], 0), "clavicola.R": 7 * max(dopo[1], 0)}          # la spalla opposta sente lo sforzo
@@ -299,7 +299,7 @@ def recita(k, f, s):
         sguardo = (-5 + 20 * su + 3 * giu, -17 + 26 * su)
         vento = .036 * max(tg.soffio(f) - .1, 0)
         if k == "4c":                                    # smette di guardarsi le gambe e sceglie un punto davanti a se'
-            avanti = tratto(f, 538, 545)
+            avanti = tratto(f, 538, 543)
             sguardo, viso = (-2 + 6 * avanti, -14 + 12 * avanti), idea(f)
             p["gira"] = [("testa", "X", 14 - 7 * tratto(f, 540, 552) + 2 * tratto(f, 553, 564)), ("testa", "Z", -2 * tratto(f, 540, 553)), ("testa", "Y", 5 * tratto(f, 543, 554))]
     elif k == "4b":                                      # le gambe vanno da sole: seguono la seduta in ritardo, una un po' dopo l'altra
@@ -316,11 +316,12 @@ def recita(k, f, s):
             molla = lambda q: .5 * tratto(f, q - 6, q) * (1 - tratto(f, q + 1, q + 5))
             p["piu"] = {"colonna": 5 * stringe, "petto": 5 * stringe, "clavicola.L": 5 * stringe, "clavicola.R": 5 * stringe, "dita.R": molla(577), "dita.L": molla(581)}
             su = tratto(f, 634, 648)                     # si guarda le gambe; appena lei risponde alza gli occhi
-            p["gira"] += [("testa", "X", 10 - 12 * su + testa), ("testa", "Z", -16)]
+            avanti = tratto(f, 644, 658) * (1 - tratto(f, 666, 680))      # la seconda volta si raccoglie guardando gia' dove vuole arrivare
+            p["gira"] += [("testa", "X", 10 - 12 * su - 9 * avanti + testa), ("testa", "Z", -16 + 5 * su)]
             esp = ("scoperta", .6 * tratto(f, 632, 650), "concentrazione")
             sguardo = (-6, -16 + 20 * su)
             sforzo = tratto(f, 580, 594) * (1 - tratto(f, 628, 640)) + .45 * tratto(f, 656, 666) * (1 - tratto(f, 676, 690))      # fronte e palpebre strette finche' spinge
-            viso = {c: v * sforzo for c, v in dict(corruga=.4, aggrotta_sx=.12, aggrotta_dx=.18, palpebra_ride_sx=.35, palpebra_ride_dx=.42, sx=.10, dx=.12).items()}
+            viso = {c: v * sforzo for c, v in dict(corruga=.4, aggrotta_sx=.12, aggrotta_dx=.18, palpebra_ride_sx=.35, palpebra_ride_dx=.42, sx=.10, dx=.12, angolo_alto_sx=.35, angolo_alto_dx=.25).items()}
             prima = 1 - tratto(f, 566, 582)              # il viso con cui finisce la 4c
             for c, v in scarto(espressioni.valori("sorriso", .2, "curiosita"), espressioni.valori(*esp)).items() if prima else ():
                 viso[c] = viso.get(c, 0) + v * prima
