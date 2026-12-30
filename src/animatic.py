@@ -33,7 +33,7 @@ VERSO = np.array((.55, -.83, .06))                       # il vento, lo stesso n
 FOGLIE = {"0a": (60, (0, -.6), 2.6, (.25, 2.2), .095), "1": (16, (0, -.6), 2.6, (.25, 1.8), .095), "0b": (30, (0, 0), 1.1, (.25, 1.5), .052), "4": (44, (0, .75), .65, (.55, 1.60), .050)}
 # la foglia che si riconosce: una strada sola nel mondo (fotogramma, x, y, z), la stessa per 0a e 0b. Passa fra le corde a 43, la
 # seduta si muove da 46; accanto alla corda perde il vento, fa un giro e lo riprende
-_STRADA = [(24, -1.55, 2.35, .30), (34, -.72, 1.15, 1.05), (43, -.03, 0, 1.38), (49, .24, -.47, 1.22), (55, .42, -.74, .92), (61, .54, -.86, .98), (67, .68, -1.06, 1.18), (74, 1.02, -1.64, 1.22), (82, 1.55, -2.5, 1.25)]
+_STRADA = [(24, -1.55, 2.35, .30), (34, -.72, 1.15, 1.05), (43, -.03, 0, 1.38), (49, .22, -.37, 1.20), (55, .38, -.56, .97), (61, .50, -.69, 1.04), (67, .66, -1.01, 1.20), (74, 1.02, -1.64, 1.22), (82, 1.55, -2.5, 1.25)]
 # misura, da che parte guarda (gradi: 0 = verso -Y, -90 = verso -X; gira verso la camera della 0b) e strada. Nella 4 passa dietro la sua spalla destra, riappare sopra la sinistra e sfila davanti alla corda, lontana dal viso
 STRADA = {"0a": (.16, (-25, -72), _STRADA), "0b": (.16, (-25, -72), _STRADA),
           "4": (.08, (-28, -28), [(391, -.55, 2.6, .55), (399, -.10, 1.42, .74), (405, .06, .56, .75), (409, .13, .16, .79), (413, .21, -.16, .86), (418, .29, -.36, .95), (423, .37, -.52, 1.05), (428, .52, -.80, 1.08), (434, .85, -1.35, 1.12)])}
@@ -182,15 +182,14 @@ class Foglie:
         self.ob.data.update()
 
 
-def fronde(f, quanto=.9, ritardo=8):
-    """Nella 4 la chioma vicina risponde alla folata, piano e un attimo dopo i ricci. La forza del vento e' una sola per tutto il parco:
-    il ritardo si ottiene dalla cedevolezza di quella chioma."""
+def fronde(f, quanto=1.3, ritardo=8):
+    """Nella 4 l'albero vicino risponde alla folata, piano e un attimo dopo i ricci: si piega dal piede di un grado col vento e oscilla
+    appena. Le foglie da sole, cosi' sfocate, non si vedrebbero muovere."""
     import bpy
-    o = bpy.data.objects["Albero chioma"]
-    md = o.modifiers["Semina"]
-    presa = next(s.identifier for s in md.node_group.interface.items_tree if s.name == "Cedevolezza")
-    getattr(md.properties.inputs, presa).value = quanto * tg.soffio(f - ritardo) / tg.soffio(f)
-    o.update_tag()
+    u = f - tg.SOFFIO_4 - ritardo
+    a = math.radians(quanto) * ((tg.soffio(f - ritardo) - .1) / .9 + (.3 * tratto(u, 0, 14) * math.exp(-u / 30) * math.sin(2 * math.pi * u / 26) if u > 0 else 0))
+    for nome in ("Albero", "Albero chioma"):
+        bpy.data.objects[nome].rotation_euler[:2] = -VERSO[1] * a, VERSO[0] * a
 
 
 def strada(f, K):

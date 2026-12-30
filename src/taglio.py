@@ -25,7 +25,7 @@ DISSOLVENZE, META = {}, 6                                # scena che entra: scen
 # da quale fotogramma vale, sigla, titolo, azione
 TAVOLE = [
     (1, "0A", "Il parco vuoto", "Nessuno. L'altalena è ferma, la camera avanza piano."),
-    (SOFFIO_0, "0A", "Arriva il vento", "Un soffio da sinistra piega l'erba e porta foglie e petali."),
+    (SOFFIO_0, "0A", "Arriva il vento", "Un soffio da dietro piega l'erba verso di noi e porta foglie e petali; una, dorata, passa fra le corde."),
     (61, "0B", "L'altalena si muove", "Da vicino: il vento spinge la seduta vuota, che comincia a dondolare. Sembra un invito."),
     (121, "1B", "Entra Leonardo", "Cammina nell'erba e guarda solo l'altalena, che dondola ancora."),
     (175, "1C", "Si ferma", "Resta a guardarla prima del montante."),

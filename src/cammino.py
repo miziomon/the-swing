@@ -90,7 +90,7 @@ def pose(t, dita={}):
     alto = sum(w * _altezza(corpo, t + d) for d, w in ((-1.5, .2), (-.5, .3), (.5, .3), (1.5, .2))) - .65 * (1 - tratto(t, 58, 78)) - .9 * tratto(t, 70, 75) * (1 - tratto(t, 76, 86))     # l'ultimo passo si assesta
     va = 1 - tratto(t, 50, 72)                           # quanto sta ancora camminando
     u = t - 60
-    slancio = 7 * math.exp(-u / 7) * math.sin(2 * math.pi * u / 24) if u > 0 else 0.0         # fermi i piedi, il busto va ancora un po' avanti
+    slancio = 12 * math.exp(-u / 9) * math.sin(2 * math.pi * u / 24) if u > 0 else 0.0         # fermi i piedi, il busto va ancora un po' avanti
     respiro = math.sin(2 * math.pi * (t - 70) / 52) * tratto(t, 66, 78)
     curioso = 5 * tratto(t, 74, 88)
     apre = (P[1][0] - P[0][0]) / 30 * va                 # positivo: gamba sinistra avanti
@@ -152,7 +152,7 @@ def mano(t):
     palmo gia' dietro la corda, a 20 tocca (e' tg.PRESA), poi stringe; ferma una corda sola, quindi la tavola gira un poco."""
     s, u = tratto, t - 20
     return dict(braccio=.80 + .20 * s(t, -4, 8), dita=.14 + .10 * s(t, 7, 12) - .10 * s(t, 12, 16) + .86 * s(t, 18, 24),
-                lontana=(27 - 11 * s(t, -3, 8) + 1.8 * s(t, 8, 12) - 17.8 * s(t, 13, 20), 3.2 * (1 - s(t, 17, 21))),
+                lontana=(27 - 11 * s(t, -3, 7) + .8 * s(t, 7, 10) - 16.8 * s(t, 10, 20.5), 3.2 * (1 - s(t, 17, 21))),
                 piega=1.5 * s(t, 0, 9) - 1.5 * s(t, 9, 13) + 5 * s(t, 13, 21) - 2.5 * s(t, 26, 36),
                 gira_corda=4.5 * s(u, 0, 5) * math.exp(-u / 11) * math.sin(2 * math.pi * u / 24) if u > 0 else 0.0)
 
