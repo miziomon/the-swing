@@ -72,7 +72,7 @@ ESTREMI = {
     "3": [(289, 0), (305, 1.3), (334, -2.4), (363, 2.2), (392, -1)],
     "4": _SOFFIO, "4b": _SOFFIO, "4c": _SOFFIO,
     "5a": _GESTO, "5b": _GESTO,                          # si sta spegnendo; il primo gesto la riprende
-    "6": _PASSO(732, 28), "7": _PASSO(800, 40), "8": _PASSO(936, 36),
+    "6": _PASSO(732, 28), "7": _PASSO(800, 40), "8": [(936 + 34 * i, (40 - 1.5 * i) * (-1) ** i) for i in range(8)],      # il primo arco e' ancora quello della 7, poi cala piano
 }
 
 
