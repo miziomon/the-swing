@@ -72,10 +72,10 @@ def mescola(uscita, nome=SCELTA, coda=0):
     volo = (tg.SCENE["7"][0][0] - 1) / tg.FPS
     m = leggi(f"{ROOT}/musica/lyria-{nome}.mp3", RIPRESA[nome] - volo)
     s = lambda f: (f - 1) / tg.FPS
-    # entra piano, si fa da parte per il sospiro e per il soffio, se ne va con l'immagine: sul nero resta l'altalena
-    m *= np.interp(suoni.t, (0, 1.5, 15.2, 16.0, 17.0, 18.2, s(tg.BUIO[0]), s(tg.BUIO[1]) + .4), (0, 1, 1, .5, .5, 1, 1, 0))
+    # entra piano, si fa da parte per il sospiro e per tutto il soffio (risale quando lui si guarda le gambe), se ne va con l'immagine: sul nero resta l'altalena
+    m *= np.interp(suoni.t, (0, 1.5, 15.2, 16.0, 18.8, 20.0, s(tg.BUIO[0]), s(tg.BUIO[1]) + .4), (0, 1, 1, .5, .5, 1, 1, 0))
     m *= np.interp(suoni.t, (RISATA_DA, RISATA_DA + .5, 40.2, 41.5), (1, .6, .6, 1))      # sotto la risata
-    mix = m * 10 ** (-7 / 20) + risata() * 1.6 + suoni.main(f"{ROOT}/bozze/suoni-provvisori.wav")[1]
+    mix = m * 10 ** (-7 / 20) + risata() * 1.6 * 10 ** (float(os.environ.get("RISATA_DB", 0)) / 20) + suoni.main(f"{ROOT}/bozze/suoni-provvisori.wav")[1]
     if coda:
         fine = leggi(f"{ROOT}/musica/lyria-{nome}.mp3", CODA_DA)[:, :round(coda * suoni.SR)] * 10 ** (-7 / 20)
         fine *= np.interp(np.arange(fine.shape[1]) / suoni.SR, (0, .08, coda - .5, coda), (0, 1, 1, 0))

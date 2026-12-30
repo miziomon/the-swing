@@ -37,10 +37,10 @@ Ogni indicazione di [REVISIONE-THE-SWING-V1.md](REVISIONE-THE-SWING-V1.md), una 
 | 31 | 6 7 | La bocca si apre 2-3 fotogrammi prima dello stacco, se sembra chiusa quando parte la risata | C | P ? | |
 | 32 | 7 | Cielo dietro i ricci nel punto più alto (899-905), sedile che non confonde le gambe | C | L | |
 | 33 | 8 | Il primo arco si raccorda alla scena 7, poi l'ampiezza cala | C | P | |
-| 34 | 8 | Chiusura più breve: nero 12 fotogrammi prima | M | G ≠ | no, resta |
-| 35 | suono | La seconda folata si riconosce; la musica risale solo con lo sguardo alle gambe | M | G | |
-| 36 | suono | Uno sfregamento breve della corda quando la mano si chiude | M | G | |
-| 37 | suono | Risata: copia con 2 dB in meno | M | G ≠ | |
-| 38 | titoli | Due cartelli fissi (5 e 6 secondi), ruoli più chiari, musica riallineata | M | G ≠ | |
-| 39 | titoli | Via il collegamento al repository finché è privato, nella copia per il pubblico | M | G | |
+| 34 | 8 | Chiusura più breve: nero 12 fotogrammi prima | M | G ≠ | no: a Maurizio la chiusura va bene lunga (30/12) |
+| 35 | suono | La seconda folata si riconosce; la musica risale solo con lo sguardo alle gambe | M | G | musica a metà fino a 18,8 s; da ascoltare |
+| 36 | suono | Uno sfregamento breve della corda quando la mano si chiude | M | G | fatto, dal fruscio registrato; da ascoltare |
+| 37 | suono | Risata: copia con 2 dB in meno | M | G ≠ | copia da fare al montaggio |
+| 38 | titoli | Due cartelli fissi (5 e 6 secondi), ruoli più chiari, musica riallineata | M | G ≠ | no: i titoli restano quelli della v1, decisione di Maurizio (30/12) |
+| 39 | titoli | Via il collegamento al repository finché è privato, nella copia per il pubblico | M | G | da fare solo quando il film si pubblica |
 | 40 | tutte | Prova muta mostrata a chi non conosce la storia, con le due domande del documento | M | | |

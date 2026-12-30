@@ -14,6 +14,7 @@ from scipy.signal import butter, sosfilt
 import taglio as tg
 
 VENTO, CIGOLIO, CICALE = "vento-6", "cigolio-3", "cicale-2"
+PRESA = 227                                              # fotogramma in cui la mano si chiude (cammino.mano)
 VENTO_DA = 20.0                                          # secondo da cui parte la registrazione del vento
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 48000
@@ -66,7 +67,7 @@ def cicale():
 def cigolio():
     """La registrazione ha due voci, una per l'andata e una per il ritorno: si tagliano e si posano una per una fra un punto estremo e
     l'altro dell'altalena. Ampiezza maggiore = piu' forte; ogni volta l'intonazione cambia appena, altrimenti si sente la ripetizione."""
-    A = np.array([tg.angolo(f) for f in fotogrammi])
+    A = np.array([tg.angolo(f, tg.montata(f)) for f in fotogrammi])
     x = sosfilt(butter(2, 160, "highpass", fs=SR, output="sos"), leggi(CIGOLIO)).mean(0)
     voci = [x[round(a * SR):round(b * SR)] for a, b in ((.18, 1.12), (1.40, 2.36))]
     vicino = dict(zip(tg.SCENE, (.5, 1, .45, .8, .8, .9, .8, 1, .8, 1, .65, .7, .65, .55)))
@@ -84,12 +85,23 @@ def cigolio():
         v = np.interp(np.arange(0, len(v) - 1, passo), np.arange(len(v)), v)
         v *= np.interp(np.arange(len(v)) / SR, (0, .03, len(v) / SR - .05, len(v) / SR), (0, 1, 1, 0))
         k = round((f / tg.FPS + .14) * SR)
-        v = v[:N - k] * vicino[tg.scena(min(f + 8, tg.FINE))] * min(ampia / 22, 1) ** .7 * rng.uniform(.85, 1.1)
+        v = v[:N - k] * vicino[tg.montata(min(f + 8, tg.FINE))] * min(ampia / 22, 1) ** .7 * rng.uniform(.85, 1.1)
         lato = .5 + (.08 if corsa > 0 else -.08)
         out[0, k:k + len(v)] += v * 2 * (1 - lato)
         out[1, k:k + len(v)] += v * 2 * lato
     tetto = 6 * out.std()                                 # gli schiocchi della registrazione sono secchi: si arrotondano
     return tetto * np.tanh(out / tetto)
+
+
+def presa():
+    """Le dita che si chiudono sulla corda: un quarto di secondo del fruscio vero, stretto sui medi e a piccoli strappi."""
+    n, out = round(.26 * SR), np.zeros((2, N))
+    x = sosfilt(butter(2, (350, 3200), "bandpass", fs=SR, output="sos"), leggi(VENTO, 31.0)[:, :n])
+    u = np.arange(n) / SR
+    strappi = .35 + .65 * np.abs(np.sin(2 * np.pi * (26 * u - 30 * u ** 2)))
+    k = round((PRESA - 1) / tg.FPS * SR)
+    out[:, k:k + n] = x / np.abs(x).max() * strappi * np.interp(u, (0, .03, .09, .26), (0, 1, .7, 0))
+    return out
 
 
 def misura(x):
@@ -98,7 +110,7 @@ def misura(x):
 
 def main(uscita):
     porta = lambda x, db: x * 10 ** ((db - misura(x)) / 20)
-    pezzi = dict(vento=porta(vento(), -39), cicale=porta(cicale(), -46), cigolio=porta(cigolio(), -39))
+    pezzi = dict(vento=porta(vento(), -39), cicale=porta(cicale(), -46), cigolio=porta(cigolio(), -39), presa=presa() * .05)
     # la coda: il parco si spegne con l'immagine, sul nero resta l'altalena
     for k in ("vento", "cicale"):
         pezzi[k] *= np.interp(t, (0, .4, tg.BUIO[0] / 24, tg.BUIO[1] / 24 + .3), (0, 1, 1, 0))
