@@ -15,6 +15,7 @@ COLORI = [("Pelle", "#e0a27c"), ("Unghie", "#e0a27c"), ("Felpa", "#6f9482"), ("T
           ("Acciaio", "#c9ced2"), ("Zinco", "#8d9296"), ("Terreno", "#a9bd88"), ("Anticaduta", "#dcc3a0"), ("Corteccia", "#8c6f5a"), ("Foglie nel vento", "#e2c23c"), ("Petali nel vento", "#e79a92"), ("Foglie", "#7fa562")]
 VIA = ("Prato", "Fiori", "Sassi", "Nuvola", "Polline", "Petali", "Peluria")
 BATTITI = (165, 227, 262, 335, 397, 421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
+CHIUSO = .80                                             # oltre, la riga delle ciglia finisce sotto la palpebra e l'occhio sembra cancellato
 PALPEBRA = (.5, 1, .9, .55, .25, .08)                    # scende in due fotogrammi, risale in quattro
 
 
@@ -150,7 +151,7 @@ def palpebre(f, valori):
     for q in BATTITI:
         if 0 <= f - q < len(PALPEBRA):
             c = PALPEBRA[f - q]
-            return {o: valori[o] + (.97 - valori[o]) * c for o in ("sx", "dx")}
+            return {o: valori[o] + (CHIUSO - valori[o]) * c for o in ("sx", "dx")}
     return {}
 
 
