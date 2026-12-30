@@ -182,14 +182,23 @@ class Foglie:
         self.ob.data.update()
 
 
-def fronde(f, quanto=1.3, ritardo=8):
-    """Nella 4 l'albero vicino risponde alla folata, piano e un attimo dopo i ricci: si piega dal piede di un grado col vento e oscilla
-    appena. Le foglie da sole, cosi' sfocate, non si vedrebbero muovere."""
+def fronde(quanto=2.0, ritardo=8):
+    """Nella 4 l'albero sfocato a destra risponde alla folata, piano e un attimo dopo i ricci: si piega dal piede e oscilla appena.
+    Le foglie da sole, cosi' sfocate, non si vedrebbero muovere. E' una delle istanze di «Quinte»: restituisce chi la piega al fotogramma f."""
     import bpy
-    u = f - tg.SOFFIO_4 - ritardo
-    a = math.radians(quanto) * ((tg.soffio(f - ritardo) - .1) / .9 + (.3 * tratto(u, 0, 14) * math.exp(-u / 30) * math.sin(2 * math.pi * u / 26) if u > 0 else 0))
-    for nome in ("Albero", "Albero chioma"):
-        bpy.data.objects[nome].rotation_euler[:2] = -VERSO[1] * a, VERSO[0] * a
+    from mathutils import Matrix, Vector
+    me = bpy.data.objects["Quinte"].data
+    i = min(range(len(me.vertices)), key=lambda i: (me.vertices[i].co.xy - Vector((31.6, 34.5))).length)
+    rot = me.attributes["rot"].data[i]
+    dritto = Matrix.Rotation(rot.vector.z, 3, "Z")
+
+    def piega(f):
+        u = f - tg.SOFFIO_4 - ritardo
+        onda = .3 * tratto(u, 0, 14) * math.exp(-u / 30) * math.sin(2 * math.pi * u / 26) if u > 0 else 0
+        a = math.radians(quanto) * ((tg.soffio(f - ritardo) - .1) / .9 + onda)
+        rot.vector = (Matrix.Rotation(a, 3, Vector((-VERSO[1], VERSO[0], 0))) @ dritto).to_euler()
+        me.update()
+    return piega
 
 
 def strada(f, K):
@@ -563,13 +572,14 @@ def main(arg):
             espressioni.espressione(te, *esp, **altro)
             return p, vento
 
+        albero = fronde() if k == "4" else None
         for f in F:
             sc.frame_set(f)                              # erba e chiome leggono il tempo da qui
             natura.vento(tg.soffio(f))
             if foglie:
                 foglie.metti(f)
-            if k == "4":
-                fronde(f)
+            if albero:
+                albero(f)
             if aria:
                 aria.metti(f)
             if nome in ("4", "4b", "4c", "5a") and not piatto:          # con il vento le nuvole si aprono; il resto lo fa la 5a
