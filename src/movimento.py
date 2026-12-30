@@ -12,9 +12,9 @@ import taglio as tg
 # inizio del nome del materiale: colore. Il primo che combacia; occhi, denti e lingua restano i loro
 COLORI = [("Pelle", "#e0a27c"), ("Unghie", "#e0a27c"), ("Felpa", "#6f9482"), ("Twill", "#cdb58c"), ("Filo", "#cdb58c"), ("Tela", "#3f62a0"), ("Gomma", "#f1ede4"), ("Righe", "#f1ede4"),
           ("Fettuccia", "#f1ede4"), ("Maglia", "#f1ede4"), ("Ricci", "#3a241b"), ("Sopracciglia", "#3a241b"), ("Ciglia", "#1f1512"), ("Larice", "#d3a168"), ("Corda", "#a98458"), ("Corallo", "#e0664b"),
-          ("Acciaio", "#c9ced2"), ("Zinco", "#8d9296"), ("Terreno", "#a9bd88"), ("Anticaduta", "#dcc3a0"), ("Corteccia", "#8c6f5a"), ("Foglie nel vento", "#e2c23c"), ("Petali nel vento", "#e79a92"), ("Foglie", "#7fa562")]
+          ("Acciaio", "#c9ced2"), ("Zinco", "#8d9296"), ("Terreno", "#a9bd88"), ("Anticaduta", "#dcc3a0"), ("Corteccia", "#8c6f5a"), ("Foglie nel vento", "#7f9a34"), ("Foglia d'oro", "#f0a020"), ("Petali nel vento", "#e79a92"), ("Foglie", "#7fa562")]
 VIA = ("Prato", "Fiori", "Sassi", "Nuvola", "Polline", "Petali", "Peluria")
-BATTITI = (165, 227, 262, 335, 397, 421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
+BATTITI = (165, 229, 262, 335, 397, 421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
 CHIUSO = .80                                             # oltre, la riga delle ciglia finisce sotto la palpebra e l'occhio sembra cancellato
 PALPEBRA = (.5, 1, .9, .55, .25, .08)                    # scende in due fotogrammi, risale in quattro
 

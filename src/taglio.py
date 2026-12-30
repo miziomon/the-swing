@@ -25,7 +25,7 @@ DISSOLVENZE, META = {}, 6                                # scena che entra: scen
 # da quale fotogramma vale, sigla, titolo, azione
 TAVOLE = [
     (1, "0A", "Il parco vuoto", "Nessuno. L'altalena è ferma, la camera avanza piano."),
-    (SOFFIO_0, "0A", "Arriva il vento", "Un soffio da sinistra piega l'erba e porta foglie e petali."),
+    (SOFFIO_0, "0A", "Arriva il vento", "Un soffio da dietro piega l'erba verso di noi e porta foglie e petali; una, dorata, passa fra le corde."),
     (61, "0B", "L'altalena si muove", "Da vicino: il vento spinge la seduta vuota, che comincia a dondolare. Sembra un invito."),
     (121, "1B", "Entra Leonardo", "Cammina nell'erba e guarda solo l'altalena, che dondola ancora."),
     (175, "1C", "Si ferma", "Resta a guardarla prima del montante."),
@@ -61,14 +61,33 @@ def folata(f, estremo, gradi, tau, dura=7, passi=28):
     return gradi * out
 
 
+PRESA = 219                                              # la mano di Leonardo tocca la corda (2a)
+
+
+def fermata(f, tau=12, giro=62):
+    """Dal contatto della mano in poi: il braccio e' una molla che cede e si smorza. Riparte dalla posizione e dalla velocita' che
+    l'altalena aveva, quindi sul contatto non c'e' ne' salto ne' spigolo."""
+    a, v, u, w = angolo(PRESA, "1"), (angolo(PRESA + .5, "1") - angolo(PRESA - .5, "1")), f - PRESA, 2 * math.pi / giro
+    return math.exp(-u / tau) * (a * math.cos(w * u) + (v + a / tau) / w * math.sin(w * u))
+
+
+def storta(f, gradi=4.0, tau=42, giro=39):
+    """Gradi di cui la seduta vuota gira su se stessa: la folata prende prima un lato della tavola, poi le corde la riportano. Il giro e'
+    quello di una tavola appesa per i due capi, T diviso radice di tre."""
+    u = f - 43
+    return gradi * tratto(u, 0, 7) * math.exp(-u / tau) * math.sin(2 * math.pi * u / giro) if u > 0 else 0.0
+
+
 _onde = lambda estremo, gradi, tau, n: [(estremo + 34 * i, folata(estremo + 34 * i, estremo, gradi, tau)) for i in range(n)]
-FOLATE = {"vuota": (63, -9.5, 250), "bimbo": (426, -9, 215)}                   # primo estremo, gradi, smorzamento: con Leonardo sopra l'aiuto e' poco
+FOLATE = {"vuota": (63, -9.5, 250), "bimbo": (426, -9, 215), "seduto": (267, -.9, 14)}     # primo estremo, gradi, smorzamento: con Leonardo sopra l'aiuto e' poco
 _VUOTA = [(1, 0), (42, 0), *_onde(*FOLATE["vuota"], 6)]
+_FERMATA = [*_VUOTA, (FINE, 0)]
+_SEDUTO = [(1, 0), (246, 0), *_onde(*FOLATE["seduto"], 2), (FINE, 0)]            # sedendosi l'ha smossa appena
 _PASSO = lambda a, gradi: [(a + 34 * i, gradi * (-1) ** i) for i in range(8)]
 _SOFFIO = [(385, 0), (405, 0), *_onde(*FOLATE["bimbo"], 6)]
 _GESTO = [*_SOFFIO[-3:], (630, -11.5), (664, 16), (698, -20), (732, 23), (766, -26), (800, 28)]
 ESTREMI = {
-    "0a": _VUOTA, "0b": _VUOTA, "1": _VUOTA, "2a": [(1, 0), (FINE, 0)], "2c": [(1, 0), (FINE, 0)],
+    "0a": _VUOTA, "0b": _VUOTA, "1": _VUOTA, "2a": _FERMATA, "2c": _SEDUTO,
     "3": [(289, 0), (305, 1.3), (334, -2.4), (363, 2.2), (392, -1)],
     "4": _SOFFIO, "4b": _SOFFIO, "4c": _SOFFIO,
     "5a": _GESTO, "5b": _GESTO,                          # si sta spegnendo; il primo gesto la riprende
@@ -83,8 +102,11 @@ def scena(f):
 def angolo(f, s=None):
     s = s or scena(f)
     E = ESTREMI[s]
-    if E is _VUOTA or E is _SOFFIO:
-        return folata(f, *FOLATE["vuota" if E is _VUOTA else "bimbo"])
+    if E is _FERMATA and f > PRESA:
+        return fermata(f)
+    for quale, sue in (("vuota", (_VUOTA, _FERMATA)), ("bimbo", (_SOFFIO,)), ("seduto", (_SEDUTO,))):
+        if any(E is x for x in sue):
+            return folata(f, *FOLATE[quale])
     i = next(i for i in range(len(E) - 1) if f <= E[i + 1][0])
     (a, x), (b, y) = E[i], E[i + 1]
     return x + (y - x) * (1 - math.cos(math.pi * (f - a) / (b - a))) / 2

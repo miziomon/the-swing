@@ -14,7 +14,7 @@ from scipy.signal import butter, sosfilt
 import taglio as tg
 
 VENTO, CIGOLIO, CICALE = "vento-6", "cigolio-3", "cicale-2"
-PRESA = 227                                              # fotogramma in cui la mano si chiude (cammino.mano)
+PRESA = tg.PRESA + 2                                    # la mano tocca la corda e subito si chiude
 VENTO_DA = 20.0                                          # secondo da cui parte la registrazione del vento
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 48000

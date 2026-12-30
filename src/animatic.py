@@ -28,9 +28,15 @@ DOVE = "render/animatic3"
 # scena: voce di bozze.SCENE da cui si monta
 BASE = {"0a": "1A", "0b": "soffio", "1": "1B", "2a": "2A", "2c": "2C", "3": "pedala", "4": "4C", "4b": "dettaglio", "4c": "4C", "5a": "gesto", "5b": "ritmo", "6": "6B", "7": "volo", "8": "chiusura"}
 FOCALE = {"4": 62, "4c": 62, "6": 70}                              # la testa e' piu' grande e l'85 le tagliava i ricci
-VERSO = np.array((.86, -.46, .06))                       # il vento, lo stesso nell'apertura e nella 4: da sinistra e da dietro
+VERSO = np.array((.55, -.83, .06))                       # il vento, lo stesso nell'apertura e nella 4: da dietro, un po' da sinistra, verso di noi
 # foglie nel vento: quante, centro della zona, mezza larghezza, quota da-a, misura in metri
-FOGLIE = {"0a": (60, (-.3, -2.2), 2.6, (.25, 2.2), .095), "1": (16, (-.3, -2.2), 2.6, (.25, 1.8), .095), "0b": (30, (0, 0), 1.1, (.25, 1.5), .052), "4": (44, (0, .75), .65, (.55, 1.60), .050)}
+FOGLIE = {"0a": (60, (0, -.6), 2.6, (.25, 2.2), .095), "1": (16, (0, -.6), 2.6, (.25, 1.8), .095), "0b": (30, (0, 0), 1.1, (.25, 1.5), .052), "4": (44, (0, .75), .65, (.55, 1.60), .050)}
+# la foglia che si riconosce: una strada sola nel mondo (fotogramma, x, y, z), la stessa per 0a e 0b. Passa fra le corde a 43, la
+# seduta si muove da 46; accanto alla corda perde il vento, fa un giro e lo riprende
+_STRADA = [(24, -1.55, 2.35, .30), (34, -.72, 1.15, 1.05), (43, -.03, 0, 1.38), (49, .22, -.37, 1.20), (55, .38, -.56, .97), (61, .50, -.69, 1.04), (67, .66, -1.01, 1.20), (74, 1.02, -1.64, 1.22), (82, 1.55, -2.5, 1.25)]
+# misura, da che parte guarda (gradi: 0 = verso -Y, -90 = verso -X; gira verso la camera della 0b) e strada. Nella 4 passa dietro la sua spalla destra, riappare sopra la sinistra e sfila davanti alla corda, lontana dal viso
+STRADA = {"0a": (.16, (-25, -72), _STRADA), "0b": (.16, (-25, -72), _STRADA),
+          "4": (.08, (-28, -28), [(391, -.55, 2.6, .55), (399, -.10, 1.42, .74), (405, .06, .56, .75), (409, .13, .16, .79), (413, .21, -.16, .86), (418, .29, -.36, .95), (423, .37, -.52, 1.05), (428, .52, -.80, 1.08), (434, .85, -1.35, 1.12)])}
 T8 = ((.84, 1.92, 1.7), (1.12, 2.4, 2.4), (1.16, 3.0, 2.1))      # chiusura: distanza (come in sb.largo), quota, quota mirata; da, a, quanto parte piano
 
 
@@ -128,7 +134,8 @@ class Foglie:
         n, (cx, cy), largo, (z0, z1), misura = FOGLIE[k]
         r = np.random.default_rng(5)
         self.q = tg.SOFFIO_4 if k == "4" else tg.SOFFIO_0
-        verde = alberi.lamina("Foglie nel vento", "#7f9a34", "#d8c04c", nebbia=False)
+        self.nasce, self.via = k != "0b", np.zeros(n, bool)
+        verde, oro = alberi.lamina("Foglie nel vento", "#7f9a34", "#d8c04c", nebbia=False), alberi.lamina("Foglia d'oro", "#f2a01c", "#ffd257", nebbia=False)
         m, N, b, out = materiale("Petali nel vento")
         b.inputs["Base Color"].default_value = bl.rgb("#f6b9ab")
         M, self.F = Maglia(), []
@@ -136,21 +143,81 @@ class Foglie:
             V, F, _ = parco._petalo(r, 1.0, .55 if i % 3 else .75, .1, r.uniform(.4, 1.3), 6, .1)
             M.aggiungi(V - V.mean(0), F, int(i % 3 == 0))
             self.F.append((V - V.mean(0)) * misura * r.uniform(.75, 1.25))
-        self.ob = M.oggetto("Foglie nel vento", (verde, m))
+        self.oro = None
+        if k in STRADA:
+            V, F, x = parco._petalo(np.random.default_rng(3), 1.0, .62, .12, .9, 14)
+            V[:, 1] *= np.minimum(np.minimum(5 * x + .1, 3.2 * (1 - x) + .04), 1)      # a punta, con il picciolo: un petalo cosi' grande sembrava carta
+            M.aggiungi(V - V.mean(0), F, 2)
+            self.oro = (V - V.mean(0)) * STRADA[k][0], STRADA[k][1], np.array(STRADA[k][2], float)
+        self.ob = M.oggetto("Foglie nel vento", (verde, m, oro))
         lato = np.array((-VERSO[1], VERSO[0], 0))
         self.C = np.c_[np.full(n, cx), np.full(n, cy), r.uniform(z0, z1, n)] + lato * r.uniform(-largo, largo, (n, 1))
-        self.ritardo = np.sort(r.uniform(.0, 1.9, n)) if k in ("0a", "4") else r.uniform(*((.2, 2.6) if k == "0b" else (2.6, 4.4)), n)
+        self.ritardo = np.sort(r.uniform(.3 * (k == "0a"), 1.9, n)) if k in ("0a", "4") else r.uniform(*((-.3, 2.2) if k == "0b" else (2.6, 4.4)), n)
         self.passo, self.giri, self.fasi = r.uniform(2.3, 3.6, n), r.uniform(1.0, 2.6, (n, 3)), r.uniform(0, 6.28, (n, 3))
+
+    def dove(self, f):
+        """Dove sono le foglie, da quanti secondi e quanto sono gia' grandi: si staccano dall'erba poco prima dell'altalena, senza
+        attraversare tutto il prato."""
+        t = (f - self.q) / tg.FPS - self.ritardo
+        s = self.passo * t - (0 if self.q == tg.SOFFIO_4 else .8)
+        P = self.C + VERSO * s[:, None]
+        P[:, 2] += .16 * np.sin(2.6 * t + self.fasi[:, 0]) + .05 * np.sin(6 * t + self.fasi[:, 1])
+        P[:, 1] += .12 * np.sin(2.1 * t + self.fasi[:, 2])
+        su = np.clip((s + 3.4) / 1.4, 0, 1) if self.nasce else np.ones(len(s))
+        su = su * su * (3 - 2 * su) * ~self.via
+        P[:, 2] = .1 + (P[:, 2] - .1) * su
+        return P, t, np.minimum(3 * su, 1)
+
+    def libera_viso(self, camera, viso, fotogrammi, raggio=.24):
+        """Toglie chi in qualche momento passerebbe fra la camera e il viso."""
+        for f in fotogrammi:
+            P, o = self.dove(f)[0], np.array(camera)
+            d = np.array(viso(f)) - o
+            t = (P - o) @ d / (d @ d)
+            self.via |= (t > 0) & (t < 1) & (np.linalg.norm(P - o - t[:, None] * d, axis=1) < raggio * t)
+        print(f"  foglie: {self.via.sum()} di {len(self.via)} sarebbero passate davanti al viso", flush=True)
 
     def metti(self, f):
         from mathutils import Euler
-        t = (f - self.q) / tg.FPS - self.ritardo
-        P = self.C + VERSO * (self.passo * t - (0 if self.q == tg.SOFFIO_4 else .8))[:, None]
-        P[:, 2] += .16 * np.sin(2.6 * t + self.fasi[:, 0]) + .05 * np.sin(6 * t + self.fasi[:, 1])
-        P[:, 1] += .12 * np.sin(2.1 * t + self.fasi[:, 2])
-        V = [v @ np.array(Euler(g * 2.2 * s + a).to_matrix()).T + p for v, g, s, a, p in zip(self.F, self.giri, t, self.fasi, P)]
+        gira = lambda g: np.array(Euler(g).to_matrix()).T
+        P, t, su = self.dove(f)
+        V = [v @ gira(g * 2.2 * q + a) * k + p for v, g, q, a, p, k in zip(self.F, self.giri, t, self.fasi, P, su)]
+        if self.oro:
+            v, (da, a), K = self.oro
+            u = f - K[0, 0]                              # sfarfalla ma non si mette mai di taglio: la si deve riconoscere
+            g = gira((1.25 + .4 * math.sin(.36 * u + 2), .7 * math.sin(.23 * u), math.radians(da + (a - da) * tratto(f, 46, 58)) + .35 * math.sin(.19 * u + 1)))
+            V.append(v @ g * tratto(f, K[0, 0], K[0, 0] + 5) * (1 - tratto(f, K[-1, 0] - 3, K[-1, 0])) + strada(f, K))
         self.ob.data.vertices.foreach_set("co", np.concatenate(V).astype(np.float32).ravel())
         self.ob.data.update()
+
+
+def fronde(quanto=2.0, ritardo=8):
+    """Nella 4 l'albero sfocato a destra risponde alla folata, piano e un attimo dopo i ricci: si piega dal piede e oscilla appena.
+    Le foglie da sole, cosi' sfocate, non si vedrebbero muovere. E' una delle istanze di «Quinte»: restituisce chi la piega al fotogramma f."""
+    import bpy
+    from mathutils import Matrix, Vector
+    me = bpy.data.objects["Quinte"].data
+    i = min(range(len(me.vertices)), key=lambda i: (me.vertices[i].co.xy - Vector((31.6, 34.5))).length)
+    rot = me.attributes["rot"].data[i]
+    dritto = Matrix.Rotation(rot.vector.z, 3, "Z")
+
+    def piega(f):
+        u = f - tg.SOFFIO_4 - ritardo
+        onda = .3 * tratto(u, 0, 14) * math.exp(-u / 30) * math.sin(2 * math.pi * u / 26) if u > 0 else 0
+        a = math.radians(quanto) * ((tg.soffio(f - ritardo) - .1) / .9 + onda)
+        rot.vector = (Matrix.Rotation(a, 3, Vector((-VERSO[1], VERSO[0], 0))) @ dritto).to_euler()
+        me.update()
+    return piega
+
+
+def strada(f, K):
+    """Il punto al fotogramma f di una curva liscia che passa per le righe (fotogramma, x, y, z) di K."""
+    T, X = K[:, 0], K[:, 1:]
+    m, f = np.gradient(X, T, axis=0), min(max(f, T[0]), T[-1])
+    i = min(int(np.searchsorted(T, f, "right")) - 1, len(T) - 2)
+    h = T[i + 1] - T[i]
+    u = (f - T[i]) / h
+    return (2 * u ** 3 - 3 * u ** 2 + 1) * X[i] + (u ** 3 - 2 * u ** 2 + u) * h * m[i] + (3 * u ** 2 - 2 * u ** 3) * X[i + 1] + (u ** 3 - u ** 2) * h * m[i + 1]
 
 
 class Aria:
@@ -249,6 +316,37 @@ def sgombra_obiettivo(posti, raggio=2.4):
     bm.free()
 
 
+def sentiero(cam, davanti=1.9):
+    """Dove Leonardo cammina e, da li', per `davanti` metri verso la camera l'erba e' calpestata e non ci sono fiori: si devono vedere
+    gli appoggi, soprattutto l'ultimo."""
+    import bmesh
+    import bpy
+    g, o = math.radians(cammino.GIRO), np.array(cam.matrix_world.translation)[:2]
+    A = np.array([(cammino.FINE[0] - q * math.sin(g), cammino.FINE[1] + q * math.cos(g)) for q in np.arange(-.15, 1.9, .06)])
+    V = (o - A) / np.linalg.norm(o - A, axis=1, keepdims=True)
+
+    def scarto(P):
+        """Quanto e' folta l'erba in P: 0 sul sentiero, 1 da 35 centimetri in poi."""
+        d = np.full(len(P), 9.0)
+        for a, v in zip(A, V):
+            u = np.clip((P - a) @ v, 0, davanti)
+            d = np.minimum(d, np.linalg.norm(P - a - u[:, None] * v, axis=1))
+        return np.array([tratto(x, .12, .35) for x in d])
+    me = bpy.data.objects["Prato"].data
+    P, M = (np.empty(len(me.vertices) * 3, np.float32) for _ in range(2))
+    me.vertices.foreach_get("co", P)
+    me.attributes["misura"].data.foreach_get("vector", M)
+    M = M.reshape(-1, 3) * (.3 + .7 * scarto(P.reshape(-1, 3)[:, :2]))[:, None]
+    me.attributes["misura"].data.foreach_set("vector", M.astype(np.float32).ravel())
+    me = bpy.data.objects["Fiori"].data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    s = scarto(np.array([v.co[:2] for v in bm.verts]))
+    bmesh.ops.delete(bm, geom=[v for v, x in zip(list(bm.verts), s) if x < .6], context="VERTS")
+    bm.to_mesh(me)
+    bm.free()
+
+
 def recita(k, f, s):
     """Posa, espressione, sguardo, vento nei ricci e ritocchi al viso (quanto aggiungere a ogni voce di espressioni.valori) al fotogramma f."""
     a, t = tg.angolo(f, k), f - tg.SCENE[k][0][0] + 1
@@ -257,17 +355,29 @@ def recita(k, f, s):
     p, esp, sguardo, vento, viso = dict(s, fase=fase, perno=(a, 0)), ("sorriso", 1.0, "neutro"), None, 0.0, {}
     if k == "1":                                         # cammina guardando l'altalena; fermo, la segue con la testa mentre dondola
         segue = tratto(t, 62, 76)
+        p["perno"] = (a, tg.storta(f))
         p["in_piedi"] = cammino.arriva(t, (-1 + 2.5 * segue * a / 10, 3 - 4 * tratto(t, 20, 62)))
         esp, sguardo = ("curiosita", .55 + .35 * tratto(t, 50, 78), "neutro"), (-27 + 12 * tratto(t, 36, 64) + 4 * segue * a / 10, 3)      # verso la camera: di profilo pieno l'iride girata dall'altra parte lasciava l'occhio bianco
-    elif k == "2a":                                      # la mano si avvicina, esita, stringe; solo dopo alza gli occhi, poi guarda la seduta
-        su, giu, gesto = tratto(t, 19, 26) * (1 - tratto(t, 31, 38)), tratto(t, 31, 38), cammino.mano(t + 4 * tratto(t, 2, 14))
-        p["perno"] = (a, gesto["gira_corda"])
-        p["in_piedi"] = sb.mano_sulla_corda(.304, .036, 2, (8 + 2 * tratto(t, 9, 17) - 16 * su + 3 * giu, 17 + 5 * su + 10 * giu), **gesto)
-        esp, sguardo = ("curiosita", .35 + .25 * tratto(t, 6, 14) + .2 * su, "neutro"), (13 - 4 * su, -11 + 23 * su - 2 * giu)
-    elif k == "2c":
+    elif k == "2a":                                      # la mano aspetta la corda, la prende al volo e la ferma; solo dopo alza gli occhi, poi guarda la seduta
+        u = f - tg.PRESA                                 # fotogrammi dal contatto
+        su, giu, gesto = tratto(u, 10, 17) * (1 - tratto(u, 21, 28)), tratto(u, 21, 28), cammino.mano(u + 20)
+        storta, tocca = tg.storta(f) + gesto.pop("gira_corda"), tg.angolo(tg.PRESA, k)
+        dondola = a if u > 0 else tocca + (a - tocca) * tratto(u, -5, 0)      # prima del contatto la mano va dove la corda sara'
+        respiro = math.sin(2 * math.pi * (f - 196) / 50)
+        p["perno"] = (a, storta)
+        p["in_piedi"] = sb.mano_sulla_corda(.304, .036, 2, (8 + 2 * tratto(u, -3, 4) - 16 * su + 3 * giu - .5 * respiro, 17 + .5 * a + 5 * su + 10 * giu), **gesto, gira_corda=storta, dondola=dondola, respiro=respiro)
+        esp, sguardo = ("curiosita", .35 + .25 * tratto(u, -6, 2) + .2 * su, "neutro"), (13 + .9 * a - 4 * su, -11 + 23 * su - 2 * giu)      # con gli occhi segue la corda che passa
+    elif k == "2c":                                      # si assesta su un fianco, poi un piede cerca il terreno, due volte, e non lo trova
+        cerca = tratto(t, 9, 16) * (1 - tratto(t, 27, 35))
+        tocca = sum(math.sin(math.pi * min(max((t - q) / 6, 0), 1)) ** 2 for q in (15, 21))
+        fianco = -2.5 + 7.5 * tratto(t, 2, 14) - 3 * tratto(t, 26, 36)
         dondola = math.sin(2 * math.pi * t / 30)
         onda = lambda r: math.sin(2 * math.pi * (t - r) / 30)            # i piedi dondolano e il corpo li sente: prima il busto, poi la testa
-        p.update(fase=1 - .08 * onda(3) + .06 * math.sin(2 * math.pi * t / 44), gira=[("testa", "X", 7 + 2.2 * onda(7) - 3 * tratto(t, 8, 30)), ("testa", "Y", 2.6 * onda(11)), ("testa", "Z", 4 * tratto(t, 14, 36)), ("stinco.L", "X", 7 * dondola), ("stinco.R", "X", -7 * dondola)])
+        p["fase"] = 1 - .08 * onda(3) + .06 * math.sin(2 * math.pi * t / 44)
+        p["in_piedi"] = sb.seduto_storto(p["fase"], s["modo"], fianco, [
+            ("testa", "X", 7 + 2.2 * onda(7) - 3 * tratto(t, 8, 30) + 3 * cerca), ("testa", "Y", 2.6 * onda(11) - .5 * fianco), ("testa", "Z", 4 * tratto(t, 14, 36)),
+            ("stinco.L", "X", 7 * dondola * (1 - cerca) + (6 - 13 * tocca) * cerca), ("stinco.R", "X", -7 * dondola * (1 - .5 * cerca)),
+            ("coscia.L", "X", 4 * cerca), ("piede.L", "X", (15 + 18 * tocca) * cerca), ("piede.R", "X", -4 * onda(4))])
         esp, sguardo = ("sorriso", .4 + .4 * tratto(t, 6, 24), "curiosita"), (-2, -15)
     elif k == "3":                                       # una gamba per volta, sempre piu' in fretta; poi si ferma, un ultimo calcio svogliato, si arrende
         dx, sx = movimento.calcio(t, "R"), movimento.calcio(t, "L")
@@ -370,7 +480,7 @@ def main(arg):
     import natura
     import parco
     import pelle
-    from mathutils import Vector
+    from mathutils import Matrix, Vector
     assert leonardo.VARIANTE == "cinque" and espressioni.LATTE
     opz = {"w": 1280, "spp": 24, "dove": DOVE, **dict(a.split("=", 1) for a in arg if "=" in a)}
     passo, dove, solo = int(opz.get("passo", 4)), opz.pop("dove"), opz.pop("solo", "")
@@ -416,6 +526,9 @@ def main(arg):
             fiore["Coat Weight"].default_value, fiore["Roughness"].default_value, fiore["Specular IOR Level"].default_value = 0, .7, 0
         if k == "5b":                                    # un fiore a un palmo dall'obiettivo faceva una macchia arancione nel cielo
             sgombra_obiettivo([ritmo(f)[0] for f in range(a, b + 1, 12)])
+        if k == "1":
+            sentiero(cam)
+        next(n for n in natura._gruppo_semina().nodes if n.bl_idname == "FunctionNodeAxisAngleToRotation").inputs[0].default_value = (-VERSO[1], VERSO[0], 0)      # erba e chiome si piegano dove vanno le foglie
         foglie = Foglie(k) if k in FOGLIE else None
         piatto, mosso = "piatto" in opz, "mosso" in opz
         sc.render.use_motion_blur = mosso
@@ -438,6 +551,9 @@ def main(arg):
             P = np.empty(len(ricci.points) * 3, np.float32)
             ricci.attributes["position"].data.foreach_get("vector", P)
             scarto = cam.location - occhi()
+            if k == "4":
+                perno, h, g0 = alt["perno"].matrix_world.translation.copy(), occhi(), alt["perno"].rotation_euler.x
+                foglie.libera_viso(cam.location, lambda f: perno + Matrix.Rotation(math.radians(tg.angolo(f, k)) - g0, 3, "X") @ (h - perno), range(a, b + 1))
             if k in "78" and not piatto:                 # come `pannello` nelle tavole
                 fredda = [(bpy.data.objects["Sotto la felpa"].data, "energy"), (ob["felpa"].data.materials[0].node_tree.nodes["Contro il giallo"].outputs[0], "default_value")]
                 fredda = [(d, n, getattr(d, n)) for d, n in fredda]
@@ -458,7 +574,7 @@ def main(arg):
                 p, esp, sguardo, vento, viso = recita(k, f, s)
                 bozze.posa(ob, alt, p, c, p["fase"])
             # l'angolo lo decide sempre il taglio, non la posa
-            alt["perno"].rotation_euler = [math.radians(g) for g in (tg.angolo(f, k), 0, p["perno"][1] if ob else 1.5 * math.sin(f / 9) * tg.soffio(f))]
+            alt["perno"].rotation_euler = [math.radians(g) for g in (tg.angolo(f, k), 0, p["perno"][1] if ob else tg.storta(f))]
             bpy.context.view_layer.update()
             if not ob:
                 return None
@@ -473,11 +589,14 @@ def main(arg):
             espressioni.espressione(te, *esp, **altro)
             return p, vento
 
+        albero = fronde() if k == "4" else None
         for f in F:
             sc.frame_set(f)                              # erba e chiome leggono il tempo da qui
             natura.vento(tg.soffio(f))
             if foglie:
                 foglie.metti(f)
+            if albero:
+                albero(f)
             if aria:
                 aria.metti(f)
             if mosso:                                    # le chiavi del fotogramma prima e di quello dopo; f per ultimo, cosi' la posa resta sua
@@ -504,7 +623,7 @@ def main(arg):
                 ricci.update_tag()
                 sb.vento_nei_ricci(movimento.ricci(k, f), (0, 1, .1))    # l'aria del dondolio la fa la molla; resta solo la folata
                 if vento and k in ("4", "4c"):
-                    sb.vento_nei_ricci(vento, (.80, -.50, .22))
+                    sb.vento_nei_ricci(vento, (*VERSO[:2] * .945, .22))      # la stessa corrente delle foglie
                 bpy.context.view_layer.update()
                 lookdev_vestiti.riflesso(te, cam)
                 pelle.riempi_viso(te, cam, luce)
