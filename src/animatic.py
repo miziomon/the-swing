@@ -312,7 +312,7 @@ def recita(k, f, s):
         mostra = prove_sorriso.testa_di(f"curiosita-scoperta-{e:.3f}")
         nasce, apre, respiro = tratto(t, 23, 38), tratto(t, 44, 62), tratto(t, 36, 46) * (1 - tratto(t, 47, 60))
         # una guancia, con la sua palpebra, parte due fotogrammi prima; nel respiro le labbra si riavvicinano; la bocca si apre con la risata (853)
-        scappa, chiude, scoppia = tratto(t, 20, 27) * (1 - tratto(t, 28, 38)), tratto(t, 35, 44) * (1 - tratto(t, 45, 57)), tratto(t, 58, 64)
+        scappa, chiude, scoppia = tratto(t, 20, 27) * (1 - tratto(t, 28, 38)), .55 * tratto(t, 35, 44) * (1 - tratto(t, 45, 57)), tratto(t, 58, 64)
         p.update(fase=1 - a / 45, gira=[("testa", "Z", 9 * tratto(-a, -20, 30)), ("testa", "X", -.75 * (a + 4) + 15 * tratto(-a, -20, 30) - 3.5 * respiro + 2 * apre), ("testa", "Y", 2.5 * nasce), *mostra])
         # indietro col busto, sotto la guancia spuntava l'orecchio lontano: mento un poco piu' giu' e viso piu' girato
         esp, sguardo = ("scoperta", e, "curiosita"), (-8 + 5 * nasce, 4 + 4 * respiro - 2 * apre)
