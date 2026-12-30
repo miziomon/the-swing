@@ -52,7 +52,9 @@ def prepara():
     vecchia = lookdev_parco.VISTE[bozze.SCENE["3B"]["vista"]]
     lookdev_parco.VISTE["pedala"] = (vecchia[0], (-3.05, -1.95, .74), (0, -.14, .68), 43, vecchia[4], 3.5, vecchia[6])
     bozze.SCENE["pedala"] = {c: v for c, v in bozze.SCENE["3B"].items() if c != "stretta"} | dict(vista="pedala")
-    parco.CAMERE["ritmo"] = dict(parco.CAMERE["indietro"], pos=(-6.1, -3.2, .40), mira=(0, -.12, .93), focale=52, fuoco=6.8)
+    # albero, scivolo e panchina girano a destra, oltre il cavalletto lontano, dov'e' gia' l'albero della 5a: dietro di lui solo prato e siepe
+    pos, mira = ritmo(732)
+    parco.CAMERE["ritmo"] = dict(parco.CAMERE["indietro"], pos=pos, mira=mira, focale=56, fuoco=6.3, licenze=dict(parco.CAMERE["indietro"]["licenze"], quinte=-30.0))
     bozze.SCENE["ritmo"] = dict(bozze.SCENE["5D"], camera="ritmo")
     parco.CAMERE["dettaglio"] = dict(parco.CAMERE["gambe"], luce=bozze.SCENE["4C"]["luce"], mira=(0, -.15, .39), focale=58)
     bozze.SCENE["dettaglio"] = dict(bozze.SCENE["5B"], camera="dettaglio", gira=[])
@@ -61,8 +63,9 @@ def prepara():
     parco.LUCI["ritmo caldo"] = mescola(parco.LUCI["primo sole"], parco.LUCI["sorriso"], .6)
     pelle.RIEMPI["ritmo caldo"] = mescola(pelle.RIEMPI["primo sole"], pelle.RIEMPI["sorriso"], .6)
     vestiti.SOLE_FELPA["ritmo caldo"] = vestiti.SOLE_FELPA["ritmo"]
-    # il volo di tre quarti: di fronte, con l'altalena indietro, le cosce puntavano alla camera e sembrava in piedi
-    parco.CAMERE["volo"] = dict(parco.CAMERE["scena_7"], pos=(-2.75, -4.95, .55), mira=(-.30, -.35, 1.0), focale=40)
+    # il volo di tre quarti: di fronte, con l'altalena indietro, le cosce puntavano alla camera e sembrava in piedi; piu' di lato, in
+    # alto davanti (899-905) il montante lontano gli finiva dietro la testa invece del cielo
+    parco.CAMERE["volo"] = dict(parco.CAMERE["scena_7"], pos=(-1.85, -5.31, .50), mira=(-.30, -.35, 1.0), focale=40)
     bozze.SCENE["volo"] = dict(bozze.SCENE["scena-7-volo"], camera="volo")
     pos, mira = chiusura(tg.BUIO[0])
     parco.CAMERE["chiusura"] = dict(parco.CAMERE["scena_7"], pos=pos, mira=mira, focale=35, fstop=2.0, fuoco=8.0, ampiezza=36, testa=(-14, 0, 14), licenze={})
@@ -84,6 +87,14 @@ def mescola(a, b, k):
     if isinstance(a, str):
         return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - k) + int(b[i:i + 2], 16) * k):02x}" for i in (1, 3, 5))
     return a * (1 - k) + b * k
+
+
+def ritmo(f):
+    """Camera della 5b: scivola piano di lato, da 30 a 36 gradi davanti al profilo. Ferma, il montante lontano toccava o i ricci
+    quando e' tutto avanti (698, 766) o il naso quando e' tutto indietro (732, 790); cosi' resta una striscia di sfondo ogni volta."""
+    k = (f - tg.SCENE["5b"][0][0]) / 111
+    g, d = math.radians(30 + 6 * k), 6.5 - .3 * k
+    return (-d * math.cos(g), -.12 - d * math.sin(g), .5), (0, -.12, .85)
 
 
 def chiusura(f):
@@ -226,14 +237,15 @@ def stupore(te, forma, k, esp):
     return {c: v.get(c, 0) * (1 - k) + x * k for c, x in forma.items()}
 
 
-def sgombra_obiettivo(cam, raggio=1.6):
-    """Toglie i fiori troppo vicini alla camera."""
+def sgombra_obiettivo(posti, raggio=1.6):
+    """Toglie i fiori troppo vicini alla camera, in uno qualunque dei posti dove passa."""
     import bmesh
     import bpy
+    from mathutils import Vector
     me = bpy.data.objects["Fiori"].data
     bm = bmesh.new()
     bm.from_mesh(me)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.co - cam.matrix_world.translation).length < raggio], context="VERTS")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if any((v.co - Vector(p)).length < raggio for p in posti)], context="VERTS")
     print(f"  fiori: ne restano {len(bm.verts)} di {len(me.vertices)}", flush=True)
     bm.to_mesh(me)
     bm.free()
@@ -381,7 +393,7 @@ def main(arg):
         F = [f for f in F if a - prima <= f <= b + dopo and not (opz.get("riprendi") and fatta(nome_di(f), int(opz["w"]), base if f > b or f < a else dove))]
         if not F:
             continue
-        libera = in_movimento(chiusura, (945, 982, 1020, 1060)) if k == "8" else lambda: None
+        libera = in_movimento(chiusura, (945, 982, 1020, 1060)) if k == "8" else in_movimento(ritmo, (681, 736, 792)) if k == "5b" else lambda: None
         s = bozze.SCENE[BASE[k]]
         sc, cam, ob, te, alt, _, c = bozze.monta(BASE[k], opz)
         libera()
@@ -396,7 +408,7 @@ def main(arg):
             fiore = bpy.data.materials["Petalo giallo"].node_tree.nodes["Principled BSDF"].inputs      # un riflesso fermo sembrava una lampadina nel prato
             fiore["Coat Weight"].default_value, fiore["Roughness"].default_value, fiore["Specular IOR Level"].default_value = 0, .7, 0
         if k == "5b":                                    # un fiore a un palmo dall'obiettivo faceva una macchia arancione nel cielo
-            sgombra_obiettivo(cam)
+            sgombra_obiettivo([ritmo(f)[0] for f in range(a, b + 1, 12)])
         sole = bpy.data.objects["Sole"].data
         freddo, caldo = np.array(sole.color), np.array(bl.rgb("#ffdcae")[:3])
         foglie = Foglie(k) if k in FOGLIE else None
@@ -434,8 +446,8 @@ def main(arg):
             elif k == "0b":
                 q = (f - a) / (b - a)
                 guarda((-3.05 + .20 * q, -.50, .60), (0, -.06, .80))
-            elif k == "8":
-                guarda(*chiusura(f))
+            elif k in ("5b", "8"):
+                guarda(*(ritmo if k == "5b" else chiusura)(f))
             p = sguardo = None
             if ob:
                 p, esp, sguardo, vento, viso = recita(k, f, s)
@@ -481,7 +493,7 @@ def main(arg):
             bpy.context.view_layer.update()
             if ob:
                 p, vento = fatto
-                if k in ("4", "4c", "6", "7", "8"):
+                if k in ("4", "4c", "5b", "6", "7", "8"):
                     cam.data.dof.focus_distance = (Vector(cam.location) - occhi()).length - .12
                 for d, n, v in fredda:
                     setattr(d, n, v * float(np.interp(p["fase"], (0, 1, 2), (.22, .6, 1))))
