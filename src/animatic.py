@@ -388,6 +388,7 @@ def main(arg):
         if "margine" in opz:                             # qualche fotogramma in piu' ai tre stacchi netti da ritoccare: cosi' non si rifa' la scena
             prima, dopo = 8 * (k in ("0b", "2a", "3")), 8 * (k in ("0a", "1", "2c"))
         nome_di = lambda f: f"{f:04d}" if a <= f <= b else f"oltre/{k}-{f:04d}"
+        posto = lambda f: dove if a <= f <= b or "film" in opz else base
         F = [int(x) for x in solo.split(",")] if solo else [*range(a - prima, min(b, tg.BUIO[1]) + 1 + dopo, passo)]
         if "film" in opz:                                 # solo quello che si vede; con margine=8 anche otto fotogrammi per lato, per ritoccare gli stacchi
             m = int(opz.get("margine", 0))
@@ -396,7 +397,7 @@ def main(arg):
             if nome.endswith("+"):                       # prima la luce calda non c'entra ancora
                 da = max(da, next(f for f in range(da, al) if tg.caldo(f)))
             F, prima, dopo = [f for f in F if solo and da <= f <= al] if solo else [*range(da, al + 1, passo)], max(a - da, 0), max(al - b, 0)
-        F = [f for f in F if a - prima <= f <= b + dopo and not (opz.get("riprendi") and fatta(nome_di(f), int(opz["w"]), base if f > b or f < a else dove))]
+        F = [f for f in F if a - prima <= f <= b + dopo and not (opz.get("riprendi") and fatta(nome_di(f), int(opz["w"]), posto(f)))]
         if not F:
             continue
         libera = in_movimento(chiusura, (945, 982, 1020, 1060)) if k == "8" else in_movimento(ritmo, (681, 736, 792)) if k == "5b" else lambda: None
@@ -509,7 +510,7 @@ def main(arg):
                 pelle.riempi_viso(te, cam, luce)
                 os.makedirs(os.path.join(bozze.ROOT, base), exist_ok=True)
                 movimento.traccia(os.path.join(bozze.ROOT, base, f"traccia-{k}.jsonl"), k, f, cam, te)
-            sb.in_esclusiva(lambda: bl.render(sc, nome_di(f), dove if a <= f <= b else base))
+            sb.in_esclusiva(lambda: bl.render(sc, nome_di(f), posto(f)))
 
 
 if __name__ == "__main__":
