@@ -548,7 +548,7 @@ def _fiori(rng, camera, sgombra=False):
 
 def _bianco():
     m, N, b, out = materiale("Acciaio bianco")
-    b.inputs["Base Color"].default_value = bl.rgb("#eceae4")
+    b.inputs["Base Color"].default_value = bl.rgb("#7f8a8c")      # bianco pieno, al sole rubava lo sguardo alla seduta vuota
     b.inputs["Roughness"].default_value = 0.32
     b.inputs["Coat Weight"].default_value = 0.3
     foschia(N, out)

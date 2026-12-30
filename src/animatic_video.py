@@ -24,8 +24,12 @@ DA, FINO = (int(x) for x in sys.argv[3:5]) if len(sys.argv) > 4 else (1, tg.FINE
 PROVA = len(sys.argv) > 4
 W, H, A = 1920, 804 if FILM else 1080, 804
 FONDO, CHIARO, TENUE, CORALLO, SPENTO = "#1d1815", "#f3ece2", "#a3958a", "#e8694a", "#4a3f38"
-CALDO = {"5a": (0, .8), "5b": (.55, 1)}                    # quanta luce d'arrivo a inizio e fine scena: allo stacco i due cieli combaciano
 carattere = functools.cache(lambda n, grassetto=False: ImageFont.truetype("segoeuib.ttf" if grassetto else "segoeui.ttf", n))
+
+
+def caldo(f):
+    """Quanto della luce d'arrivo, da 0 a 1: neutra finche' la prima spinta non riesce, poi si scalda con il ritmo fino alla 6."""
+    return tg.tratto(f, 630, 793)
 
 
 @functools.lru_cache(4)
@@ -45,9 +49,7 @@ def immagine(posa):
     s, k, nome = posa
     im = Image.open(f"{POSE}/{nome}.png").convert("RGB")
     if s in ("5a", "5b") and "/" not in nome and not PROVA:              # la luce si scalda senza stacchi: stessa posa resa con due luci
-        (a, b), _ = tg.SCENE[s]
-        x, y = CALDO[s]
-        im = Image.blend(im, Image.open(f"{POSE}/calda/{k:04d}.png").convert("RGB"), x + (y - x) * (k - a) / (b - a))
+        im = Image.blend(im, Image.open(f"{POSE}/calda/{k:04d}.png").convert("RGB"), caldo(k))
     return im.resize((W, A), Image.LANCZOS)
 
 
