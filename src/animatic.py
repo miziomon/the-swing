@@ -375,6 +375,9 @@ def main(arg):
             prima, dopo = 8 * (k in ("0b", "2a", "3")), 8 * (k in ("0a", "1", "2c"))
         nome_di = lambda f: f"{f:04d}" if a <= f <= b else f"oltre/{k}-{f:04d}"
         F = [int(x) for x in solo.split(",")] if solo else [*range(a - prima, min(b, tg.BUIO[1]) + 1 + dopo, passo)]
+        if "film" in opz:                                 # solo quello che si vede, stacchi compresi
+            da, al = tg.visibili(k)
+            F, prima, dopo = [f for f in F if solo and da <= f <= al] if solo else [*range(da, al + 1, passo)], max(a - da, 0), max(al - b, 0)
         F = [f for f in F if a - prima <= f <= b + dopo and not (opz.get("riprendi") and fatta(nome_di(f), int(opz["w"]), base if f > b or f < a else dove))]
         if not F:
             continue

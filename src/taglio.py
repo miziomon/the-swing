@@ -17,8 +17,10 @@ SCENE = {
     "5a": ((565, 680), "Il gesto giusto"), "5b": ((681, 792), "Trova il ritmo"), "6": ((793, 860), "Il sorriso"), "7": ((861, 944), "Il volo"),
     "8": ((945, 1120), "La chiusura"),
 }
-# dove passa del tempo lo stacco e' una dissolvenza: 12 fotogrammi, meta' per parte. Gli altri stacchi cadono sul movimento
-DISSOLVENZE, META = {"2c": "2a", "6": "5b"}, 6            # scena che entra: scena che esce
+# Il montaggio (30/12, revisione di Maurizio) non coincide con i limiti delle scene, che restano l'origine dei tempi della
+# recitazione: qui il fotogramma in cui una scena entra davvero, se e' un altro.
+STACCHI = {"0b": 54, "2a": 201, "3": 285}
+DISSOLVENZE, META = {}, 6                                # scena che entra: scena che esce. Fino alla v1 erano {"2c": "2a", "6": "5b"}
 
 # da quale fotogramma vale, sigla, titolo, azione
 TAVOLE = [
@@ -47,10 +49,24 @@ TAVOLE = [
 
 # Punti estremi (fotogramma, gradi; positivo = indietro). Dal soffio della 4 in poi cadono sempre ogni 34 fotogrammi: agli stacchi
 # cambia l'ampiezza, mai il tempo. Nella 3 i calci la smuovono appena, col suo tempo lento.
-_VUOTA = [(1, 0), (SOFFIO_0 + 4, 0), (63, -13), (97, 12), (131, -12), (165, 10), (199, -8), (233, 6)]
+def folata(f, estremo, gradi, tau, dura=7, passi=28):
+    """Una spinta di `dura` fotogrammi e poi moto libero che si smorza (tau, in fotogrammi). Il primo estremo cade a `estremo`,
+    di `gradi`; gli altri ogni T/2. Con le mezze cosinusoidi la seduta partiva e frenava come premendo un interruttore."""
+    w, da, out = 2 * math.pi / T, estremo - T / 4 - dura / 2, 0.0
+    for i in range(passi):
+        s = (i + .5) / passi
+        u = f - da - s * dura
+        if u > 0:
+            out += math.sin(w * u) * math.exp(-(u - T / 4) / tau) * 2 * math.sin(math.pi * s) ** 2 / passi
+    return gradi * out
+
+
+_onde = lambda estremo, gradi, tau, n: [(estremo + 34 * i, folata(estremo + 34 * i, estremo, gradi, tau)) for i in range(n)]
+FOLATE = {"vuota": (63, -9.5, 250), "bimbo": (426, -9, 215)}                   # primo estremo, gradi, smorzamento: con Leonardo sopra l'aiuto e' poco
+_VUOTA = [(1, 0), (42, 0), *_onde(*FOLATE["vuota"], 6)]
 _PASSO = lambda a, gradi: [(a + 34 * i, gradi * (-1) ** i) for i in range(8)]
-_SOFFIO = [(385, 0), (SOFFIO_4, 0), (426, -11), (460, 10), (494, -9), (528, 8), (562, -6.5), (596, 6)]
-_GESTO = [(528, 8), (562, -6.5), (596, 6), (630, -13), (664, 16), (698, -20), (732, 23), (766, -26), (800, 28)]
+_SOFFIO = [(385, 0), (405, 0), *_onde(*FOLATE["bimbo"], 6)]
+_GESTO = [*_SOFFIO[-3:], (630, -11.5), (664, 16), (698, -20), (732, 23), (766, -26), (800, 28)]
 ESTREMI = {
     "0a": _VUOTA, "0b": _VUOTA, "1": _VUOTA, "2a": [(1, 0), (FINE, 0)], "2c": [(1, 0), (FINE, 0)],
     "3": [(289, 0), (305, 1.3), (334, -2.4), (363, 2.2), (392, -1)],
@@ -65,10 +81,25 @@ def scena(f):
 
 
 def angolo(f, s=None):
-    E = ESTREMI[s or scena(f)]
+    s = s or scena(f)
+    E = ESTREMI[s]
+    if E is _VUOTA or E is _SOFFIO:
+        return folata(f, *FOLATE["vuota" if E is _VUOTA else "bimbo"])
     i = next(i for i in range(len(E) - 1) if f <= E[i + 1][0])
     (a, x), (b, y) = E[i], E[i + 1]
     return x + (y - x) * (1 - math.cos(math.pi * (f - a) / (b - a))) / 2
+
+
+def montata(f):
+    """La scena che si vede al fotogramma f, con gli stacchi del montaggio."""
+    return [k for k, ((a, _), _) in SCENE.items() if STACCHI.get(k, a) <= f][-1]
+
+
+def visibili(k):
+    """Primo e ultimo fotogramma della scena che restano nel film."""
+    N = list(SCENE)
+    dopo = N[N.index(k) + 1:][:1]
+    return STACCHI.get(k, SCENE[k][0][0]), STACCHI.get(dopo[0], SCENE[dopo[0]][0][0]) - 1 if dopo else min(SCENE[k][0][1], BUIO[1])
 
 
 def tratto(f, a, b):

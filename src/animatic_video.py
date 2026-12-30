@@ -31,7 +31,7 @@ carattere = functools.cache(lambda n, grassetto=False: ImageFont.truetype("segoe
 @functools.lru_cache(4)
 def posa(f, s=None):
     """File dell'ultima posa resa nella stessa scena. Con `s` si puo' chiedere una scena poco prima o poco dopo i suoi limiti."""
-    s = s or tg.scena(f)
+    s = s or tg.montata(f)
     a, b = tg.SCENE[s][0]
     nome = lambda k: f"{k:04d}" if a <= k <= b else f"oltre/{s}-{k:04d}"
     k = next((k for k in range(f, a - 9, -1) if os.path.exists(f"{POSE}/{nome(k)}.png")), None)
@@ -54,7 +54,7 @@ def immagine(posa):
 def inquadratura(f):
     """L'immagine del fotogramma f, con le dissolvenze di taglio.py."""
     for entra, esce in tg.DISSOLVENZE.items():
-        a = tg.SCENE[entra][0][0]
+        a = tg.STACCHI.get(entra, tg.SCENE[entra][0][0])
         if -tg.META <= f - a < tg.META:
             return Image.blend(immagine(posa(f, esce)), immagine(posa(f, entra)), (f - a + tg.META + .5) / (2 * tg.META))
     return immagine(posa(f))
