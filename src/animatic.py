@@ -56,7 +56,7 @@ def prepara():
     bozze.SCENE["pedala"] = {c: v for c, v in bozze.SCENE["3B"].items() if c != "stretta"} | dict(vista="pedala")
     parco.CAMERE["ritmo"] = dict(parco.CAMERE["indietro"], pos=(-6.1, -3.2, .40), mira=(0, -.12, .93), focale=52, fuoco=6.8)
     bozze.SCENE["ritmo"] = dict(bozze.SCENE["5D"], camera="ritmo")
-    parco.CAMERE["dettaglio"] = dict(parco.CAMERE["gambe"], luce=bozze.SCENE["4C"]["luce"], mira=(0, -.15, .39), focale=58)
+    parco.CAMERE["dettaglio"] = dict(parco.CAMERE["gambe"], luce=bozze.SCENE["4C"]["luce"], mira=(0, -.15, .42), focale=50)      # largo quanto basta a vedere busto e mano fermi: non fa fatica
     bozze.SCENE["dettaglio"] = dict(bozze.SCENE["5B"], camera="dettaglio", gira=[])
     # dalla luce fredda della 4 al tramonto della 6 senza salti: la 5a arriva a meta' strada, la 5b fa il resto
     bozze.luce_del_sorriso()
@@ -311,10 +311,11 @@ def recita(k, f, s):
         busto = lambda q: min(max(g(q, True), 0), 2)
         p.update(fase=busto(f), gira=movimento.gambe(busto(f), g(f), g(f - 1.5), g(f - 3), g(f - 4.5)))
         testa = 12 * (busto(f) - busto(f - 4))           # il busto va indietro e lei resta un attimo dov'era
+        p["piu"] = {"anca": -2.5 * tratto(busto(f), .3, 1.5)}              # distendendosi non scivola sulla tavola: il bacino ruota sul posto
         if k == "5a":
             stringe = tratto(f, 578, 586) * (1 - tratto(f, 600, 616))      # riapre appena le dita, le richiude, e ci si raccoglie attorno
             molla = lambda q: .5 * tratto(f, q - 6, q) * (1 - tratto(f, q + 1, q + 5))
-            p["piu"] = {"colonna": 5 * stringe, "petto": 5 * stringe, "clavicola.L": 5 * stringe, "clavicola.R": 5 * stringe, "dita.R": molla(577), "dita.L": molla(581)}
+            p["piu"] |= {"colonna": 5 * stringe, "petto": 5 * stringe, "clavicola.L": 5 * stringe, "clavicola.R": 5 * stringe, "dita.R": molla(577), "dita.L": molla(581)}
             su = tratto(f, 634, 648)                     # si guarda le gambe; appena lei risponde alza gli occhi
             avanti = tratto(f, 644, 658) * (1 - tratto(f, 666, 680))      # la seconda volta si raccoglie guardando gia' dove vuole arrivare
             p["gira"] += [("testa", "X", 10 - 12 * su - 9 * avanti + testa), ("testa", "Z", -16 + 5 * su)]
@@ -328,6 +329,8 @@ def recita(k, f, s):
             for c, v in idea(564).items() if prima else ():
                 viso[c] = viso.get(c, 0) + v * prima
         else:
+            tira = 5 * tratto(f, 726, 738) * (1 - tratto(f, 746, 760))      # la terza spinta la fa anche con le spalle
+            p["piu"] |= {"clavicola.L": tira, "clavicola.R": tira}
             p["gira"] += [("testa", "X", testa), *((o, x, .3 * v * g(f - 3) / 2) for o, x, v in sb.SFALSATE)]
             esp, sguardo = ("sorriso", .45 + .45 * tratto(t, 10, 60), "concentrazione"), (-10 - 4 * g(f), 2)
     elif k == "6":                                       # stupore, un primo mezzo sorriso, un respiro, e il sorriso si apre; la risata scoppia allo stacco
@@ -421,7 +424,7 @@ def main(arg):
         cam.data.lens = FOCALE.get(k, cam.data.lens)
         if k in ("3", "4b", "5a", "5b", "7"):
             alt["sx"].visible_camera = False
-        if k == "3":
+        if k in ("3", "5a"):                             # raccolto, col busto in avanti, il pantaloncino usciva dall'orlo
             sb.orlo_sui_pantaloncini(ob)
         if k in "78":
             sb.maglietta_su(ob)
