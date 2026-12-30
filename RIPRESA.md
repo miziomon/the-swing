@@ -1,5 +1,6 @@
-> **Notte del 29/12, lavoro in corso.** Maurizio ha dato il via: animazione vera in tre gruppi (altalena e gambe; camminata e mano; viso), prova a colori piatti e revisore dopo ogni gruppo, poi render finale appena il revisore dice ok a tutto. Gli stacchi dopo il render finale.
-> Codice: `src/animatic.py` (`recita`), `src/movimento.py`, `src/cammino.py`. Prove in `render/mv2`. Prova: `bash src/animatic.sh piatto=1 passo=1 w=1280 spp=6 dove=render/mv2 SCENE`. Finale: `bash src/animatic.sh mosso=1 passo=1 w=1920 spp=64 riprendi=1 dove=render/finale SCENE` (con 5a+ e 5b+), 10-20 s a fotogramma, circa 5 ore. Al massimo due Blender insieme; se uno viene ucciso, `rmdir render/.gpu`.
+> **Notte fra 29 e 30/12: render finale in corso** (`bash render/finale.sh`, partito verso l'1:25). Tutte le scene hanno l'ok di un revisore (REVISIONI, sezione 34). Se si interrompe: nessun Blender in corso, `rmdir render/.gpu`, poi di nuovo `bash render/finale.sh`, che riparte da dove era arrivato. Registri in `render/fin1.txt`, `fin2.txt`, `fin3.txt`.
+> Dopo: `.venv/Scripts/python.exe src/animatic_video.py render/finale bozze/the-swing-v1.mp4 film`, controllare durata, audio, dissolvenze e titoli. Gli stacchi (2,5, 8,7 e 12,0 secondi, dissolvenza a 33) si vedono con Maurizio dopo il film.
+> Al massimo due Blender insieme.
 
 # Da dove riprendere (29/12/2026, sera)
 

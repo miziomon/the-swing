@@ -31,7 +31,7 @@ FOCALE = {"4": 62, "4c": 62, "6": 70}                              # la testa e'
 VERSO = np.array((.86, -.46, .06))                       # il vento, lo stesso nell'apertura e nella 4: da sinistra e da dietro
 # foglie nel vento: quante, centro della zona, mezza larghezza, quota da-a, misura in metri
 FOGLIE = {"0a": (60, (-.3, -2.2), 2.6, (.25, 2.2), .095), "1": (16, (-.3, -2.2), 2.6, (.25, 1.8), .095), "0b": (30, (0, 0), 1.1, (.25, 1.5), .052), "4": (44, (0, .75), .65, (.55, 1.60), .050)}
-T8 = [(945, .84, 1.12, 1.16), (982, .98, 1.16, 1.3), (1060, 1.92, 2.4, 3.0)]      # chiusura: fotogramma, distanza (come in sb.largo), quota, quota mirata
+T8 = ((.84, 1.92, 1.7), (1.12, 2.4, 2.4), (1.16, 3.0, 2.1))      # chiusura: distanza (come in sb.largo), quota, quota mirata; da, a, quanto parte piano
 
 
 def prepara():
@@ -88,9 +88,8 @@ def mescola(a, b, k):
 def chiusura(f):
     """Camera dell'ultima scena: percorre all'indietro la strada dell'apertura e si alza, con partenza e arrivo morbidi."""
     s = lambda x: tratto(x, 928, 1062)                   # prima del nero e' gia' ferma
-    q = 945 + (1060 - 945) * (s(f) - s(945)) / (1 - s(945))
-    F, K, Z, M = zip(*T8)
-    k, z, mz = (float(np.interp(q, F, v)) for v in (K, Z, M))
+    u = max((s(f) - s(945)) / (1 - s(945)), 0)           # una curva sola: con una tappa in mezzo la camera strappava
+    k, z, mz = (a + (b - a) * u ** e for a, b, e in T8)
     p = sb.LARGO["mira"] + (sb.LARGO["pos"] - sb.LARGO["mira"]) * k
     return (float(p[0]), float(p[1]), z), (*map(float, sb.LARGO["mira"][:2]), mz)
 
@@ -203,9 +202,9 @@ def recita(k, f, s):
         p["in_piedi"] = cammino.arriva(t, (-1 + 2.5 * segue * a / 10, 3 - 4 * tratto(t, 20, 62)))
         esp, sguardo = ("curiosita", .55 + .35 * tratto(t, 50, 78), "neutro"), (4 + 5 * segue * a / 10, 5)
     elif k == "2a":                                      # la mano si avvicina, esita, stringe; solo dopo alza gli occhi, poi guarda la seduta
-        su, giu, peso, gesto = tratto(t, 23, 30) * (1 - tratto(t, 33, 41)), tratto(t, 33, 41), tratto(t, 14, 26), cammino.mano(t)
+        su, giu, gesto = tratto(t, 19, 26) * (1 - tratto(t, 31, 38)), tratto(t, 31, 38), cammino.mano(t + 4 * tratto(t, 2, 14))
         p["perno"] = (a, gesto["gira_corda"])
-        p["in_piedi"] = sb.mano_sulla_corda(.316 - .012 * peso, .046 - .010 * peso, 4 * peso - 2, (8 + 2 * tratto(t, 12, 20) - 16 * su + 3 * giu, 17 + 5 * su + 10 * giu), **gesto)
+        p["in_piedi"] = sb.mano_sulla_corda(.304, .036, 2, (8 + 2 * tratto(t, 9, 17) - 16 * su + 3 * giu, 17 + 5 * su + 10 * giu), **gesto)
         esp, sguardo = ("curiosita", .35 + .25 * tratto(t, 6, 14) + .2 * su, "neutro"), (13 - 4 * su, -11 + 23 * su - 2 * giu)
     elif k == "2c":
         dondola = math.sin(2 * math.pi * t / 30)
@@ -253,12 +252,13 @@ def recita(k, f, s):
         e = .15 + .85 * tratto(t, 1, 20)
         mostra = prove_sorriso.testa_di(f"curiosita-scoperta-{e:.3f}")
         nasce, apre, respiro = tratto(t, 23, 38), tratto(t, 44, 62), tratto(t, 36, 46) * (1 - tratto(t, 47, 60))
-        p.update(fase=1 - a / 45, gira=[("testa", "Z", 6 * tratto(-a, 4, 26)), ("testa", "X", -.75 * (a + 4) + 15 * tratto(-a, 4, 26) - 3.5 * respiro + 2 * apre), ("testa", "Y", 2.5 * nasce), *mostra])
+        p.update(fase=1 - a / 45, gira=[("testa", "Z", 6 * tratto(-a, -20, 30)), ("testa", "X", -.75 * (a + 4) + 15 * tratto(-a, -20, 30) - 3.5 * respiro + 2 * apre), ("testa", "Y", 2.5 * nasce), *mostra])
         # indietro col busto, sotto la guancia spuntava l'orecchio lontano: mento un poco piu' giu' e viso piu' girato
         esp, sguardo = ("scoperta", e, "curiosita"), (-8 + 5 * nasce, 4 + 4 * respiro - 2 * apre)
         if t > 23:
             esp = ("felice", .40 * nasce + .36 * apre, "scoperta")
-        viso = {"palpebra_ride_sx": .16 * nasce, "palpebra_ride_dx": .16 * nasce, "guancia_gonfia_sx": .25 * nasce, "guancia_gonfia_dx": .2 * nasce, "sx": -.10 * respiro, "dx": -.10 * respiro}
+        viso = {"palpebra_ride_sx": .16 * nasce, "palpebra_ride_dx": .16 * nasce, "guancia_gonfia_sx": .25 * nasce, "guancia_gonfia_dx": .2 * nasce, "sx": -.10 * respiro, "dx": -.10 * respiro,
+                "ciglio_centro_sx": .3 * respiro, "ciglio_centro_dx": .3 * respiro}      # nel respiro le sopracciglia si alzano appena
     elif k in "78":
         alto, ah, vede = tratto(1 - a / ampiezza, .4, 1.8), movimento.ride(f), movimento.guarda_su(f)
         esp = ("risata", .85 + .15 * alto, "felice")      # piena quando e' in alto; a meta' con "felice" diventava un ghigno
@@ -266,8 +266,9 @@ def recita(k, f, s):
         p["fase"] = fasi[0] - .05 * ah                    # le spalle sussultano
         su = 22 * tratto(-(fase - 1), 0, 1)               # indietro alza le ginocchia: si deve vedere che e' seduto
         p["gira"] = [*s["gira"], ("coscia.L", "X", -su), ("coscia.R", "X", -su), *movimento.gambe(*fasi), *prove_sorriso.testa_di("risata", "7C"),
+                     *((o, "X", -9 * tratto(fasi[1], 1.3, 2)) for o in ("stinco.L", "stinco.R")),      # in alto davanti le gambe si distendono del tutto
                      ("testa", "X", -13 * (1 - alto) + 7 * (fasi[0] - fasi[3]) + 2.2 * ah - 3 * vede), ("testa", "Y", 3 * math.sin(2 * math.pi * (f - 868) / 136))]      # in basso il mento si alza
-        viso = {"apertura": .10 * ah - .30 * vede, "palpebra_luna_sx": -.62 * vede, "palpebra_luna_dx": -.58 * vede, "palpebra_dentro_sx": .6 * vede, "palpebra_dentro_dx": .65 * vede,
+        viso = {"apertura": .26 * ah - .08 - .24 * vede, "palpebra_luna_sx": -.62 * vede, "palpebra_luna_dx": -.58 * vede, "palpebra_dentro_sx": .6 * vede, "palpebra_dentro_dx": .65 * vede,
                 "palpebra_fuori_sx": .4 * vede, "palpebra_fuori_dx": .5 * vede, "sx": -.12 * vede, "dx": -.10 * vede}
         sguardo = (0, 6 * vede)
     p["fase"] = min(max(p["fase"], 0), 2)
@@ -335,6 +336,8 @@ def main(arg):
         cam.data.lens = FOCALE.get(k, cam.data.lens)
         if k in ("3", "4b", "5a", "5b", "7"):
             alt["sx"].visible_camera = False
+        if k == "3":
+            sb.orlo_sui_pantaloncini(ob)
         if k == "5b":                                    # un fiore a un palmo dall'obiettivo faceva una macchia arancione nel cielo
             sgombra_obiettivo(cam)
         sole = bpy.data.objects["Sole"].data

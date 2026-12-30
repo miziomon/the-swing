@@ -179,6 +179,9 @@ def mano_sulla_corda(accanto, dietro, giro, testa, braccio=1.0, dita=1.0, lontan
     return metti
 
 
+APRE = 75.0                                              # gradi
+
+
 def in_piedi_alla_corda(o, accanto, dietro, giro, braccio=1.0, dita=1.0, lontana=(0.0, 0.0), piega=0.0, gira_corda=0.0):
     """Le matrici di mano_sulla_corda. o: le pose pronte di corpo.py (dita e corda)."""
     import cammino
@@ -191,7 +194,7 @@ def in_piedi_alla_corda(o, accanto, dietro, giro, braccio=1.0, dita=1.0, lontana
             radice = np.eye(4)
             radice[:3, :3] = corpo._rot((0, 0, 1), giro)
             radice[:3, 3] = corda - accanto * 100, dietro * 100, 0
-            tiene = lambda R: corpo._braccio(corpo.muovi(posa, R), o["corda"], 81 - giro)[0]
+            tiene = lambda R, apre=0.0: corpo._braccio(corpo.muovi(posa, R), o["corda"], 81 - giro - apre)[0]
             presa = tiene(radice)
             if any(lontana) or gira_corda:               # la mano si sposta: e' come tenere la corda da un corpo spostato al contrario
                 M = corpo.muovi({**posa, **presa}, radice)
@@ -201,7 +204,10 @@ def in_piedi_alla_corda(o, accanto, dietro, giro, braccio=1.0, dita=1.0, lontana
                 palmo *= np.sign(palmo[:2] @ (np.array((corda, 0)) - a[:2])) / np.linalg.norm(palmo)
                 fuori = np.eye(4)
                 fuori[:3, 3] = lungo * lontana[0] + palmo * lontana[1] + (0, corda * math.sin(math.radians(gira_corda)), 0)
-                presa = tiene(fuori @ radice)
+                # _braccio tiene il gomito fuori dal fianco contando dal centro dell'altalena: spostato il corpo, si sposta anche quel limite
+                limite, corpo.GOMITO_X = corpo.GOMITO_X, corpo.GOMITO_X + .72 * fuori[0, 3]
+                presa = tiene(fuori @ radice, APRE * min(lontana[0] / 16, 1))       # lontana, la mano punta in avanti: di lato il gomito finirebbe nella pancia
+                corpo.GOMITO_X = limite
             fianco = dict(braccio=rx(-4) @ corpo._rot((0, 1, 0), 22), avambraccio=rx(-14))
             posa.update({n: cammino.verso(fianco.get(n, I), R, braccio) for n, R in presa.items()})
         else:
@@ -229,6 +235,31 @@ def _sotto_la_manica(ob, fino=7.0):
     w = x.modifiers.new("Orlo al braccio", "SHRINKWRAP")
     w.target, w.vertex_group, w.wrap_method, w.wrap_mode, w.offset = ob["corpo"], g.name, "NEAREST_SURFACEPOINT", "OUTSIDE_SURFACE", .006
     x.modifiers.move(x.modifiers.find(w.name), x.modifiers.find("Scheletro") + 1)
+
+
+def orlo_sui_pantaloncini(ob):
+    """La stoffa e' calcolata a gambe pari: nei calci, con una coscia piu' alta dell'altra, il pantaloncino bucava l'orlo della
+    maglietta. Qui l'orlo gli resta appoggiato sopra. Il bersaglio e' una copia senza spessore: quello interno trarrebbe in inganno."""
+    import bpy
+    import vestiti
+    x, f, sotto = ob["felpa"], vestiti.pronti()["felpa"], ob["pantaloncini"].copy()
+    bpy.context.collection.objects.link(sotto)
+    sotto.hide_render = True
+    for m in [m for m in sotto.modifiers if m.type != "ARMATURE"]:
+        sotto.modifiers.remove(m)
+    z = f["V"][:, 2] - f["V"][f["parte"] == 0, 2].min()
+    g = x.vertex_groups.new(name="_orlo_sotto")
+    for i in np.flatnonzero((f["parte"] == 0) & (z < 11)):
+        g.add([int(i)], float(np.clip((11 - z[i]) / 4, 0, 1)), "REPLACE")
+    nomi = ("Orlo sui pantaloncini", "Orlo morbido", "Orlo di nuovo sopra")      # la lisciatura lo riabbassa di un filo
+    for n in nomi[::2]:
+        w = x.modifiers.new(n, "SHRINKWRAP")
+        w.target, w.vertex_group, w.wrap_method, w.wrap_mode, w.offset = sotto, g.name, "NEAREST_SURFACEPOINT", "OUTSIDE", .0045
+    m = x.modifiers.new(nomi[1], "SMOOTH")
+    m.vertex_group, m.factor, m.iterations = g.name, .5, 6
+    dopo = max(x.modifiers.find(n) for n in ("Scheletro", "Fianchi"))
+    for i, n in enumerate(nomi, 1):
+        x.modifiers.move(x.modifiers.find(n), dopo + i)
 
 
 def _scheletro(ob, D, corpo, Matrix):

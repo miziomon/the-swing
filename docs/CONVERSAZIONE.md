@@ -94,3 +94,5 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > procedi con l'ordine che hai previsto. rifai prova dopo ogni gruppo e fai controllare ad un revisore. quando il revisiore dice ok a tutto inizia a fare il rendering finale. procedi senza fermati sperando di aver finito antro domani mattina. gli stacchi li ottimizziamo dopo il rendering finale sperando di non dover rifare tutto. fai attenzione alla qualità dei movimenti
 
 > se serve usa più agenti in parallelo
+
+> a che punto sei?

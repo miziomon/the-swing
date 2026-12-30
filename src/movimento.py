@@ -14,7 +14,7 @@ COLORI = [("Pelle", "#e0a27c"), ("Unghie", "#e0a27c"), ("Felpa", "#6f9482"), ("T
           ("Fettuccia", "#f1ede4"), ("Maglia", "#f1ede4"), ("Ricci", "#3a241b"), ("Sopracciglia", "#3a241b"), ("Ciglia", "#1f1512"), ("Larice", "#d3a168"), ("Corda", "#a98458"), ("Corallo", "#e0664b"),
           ("Acciaio", "#c9ced2"), ("Zinco", "#8d9296"), ("Terreno", "#a9bd88"), ("Anticaduta", "#dcc3a0"), ("Corteccia", "#8c6f5a"), ("Foglie nel vento", "#e2c23c"), ("Petali nel vento", "#e79a92"), ("Foglie", "#7fa562")]
 VIA = ("Prato", "Fiori", "Sassi", "Nuvola", "Polline", "Petali", "Peluria")
-BATTITI = (165, 231, 262, 335, 397, 421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
+BATTITI = (165, 227, 262, 335, 397, 421, 533, 571, 649, 727, 818)                 # quando chiude gli occhi
 PALPEBRA = (.5, 1, .9, .55, .25, .08)                    # scende in due fotogrammi, risale in quattro
 
 
@@ -118,7 +118,9 @@ def ride(f):
 
 
 def guarda_su(f):
-    """0-1: quando l'altalena e' in alto davanti (902, 970, 1038) apre gli occhi per vedere quanto e' alto."""
+    """0-1: quando l'altalena e' in alto davanti (902, 1038) apre gli occhi per vedere quanto e' alto; a 970 no, sarebbe un'abitudine."""
+    if 936 < f < 1004:
+        return 0.0
     u = (f - 902 + 34) % 68 - 34
     return tg.tratto(u, -11, -4) * (1 - tg.tratto(u, 7, 15))
 

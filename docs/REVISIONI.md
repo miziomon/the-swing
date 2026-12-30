@@ -670,3 +670,9 @@ Revisore nuovo a ogni giro, strisce ogni 2-4 fotogrammi più i fotogrammi singol
 **Gruppo 1, altalena e gambe: tutto pronto.** Calci 4 (era 2,5), folata 4 (4), gambe mosse dal vento 4,5 (3), prima spinta 4,5 (3,5), dondolio largo 4 (3,5). Aggiunti dopo: un sospiro quando si arrende e il calcio della gamba vicina un po' più alto.
 
 **Gruppo 2, camminata e mano, primo giro.** Camminata 4 (2,5): pronta. Mano sulla corda 2,5 (2): da rifare, la mano partiva già sovrapposta alla corda e l'esitazione non si leggeva. Rifatta: parte a 21 cm, si ferma a 15 con un piccolo ritiro, va col palmo dietro la corda, tocca, stringe, la corda cede; gli occhi si alzano solo dopo la presa.
+
+**Gruppo 3, viso e volo, primo giro.** Stupore e sorriso 4: pronta (facoltativo il respiro, aggiunto con le sopracciglia; ammorbidito il mento, che a 849 scendeva troppo in fretta). Volo 4: pronta (facoltative accolte: la bocca segue gli scoppi di risata, in alto le ginocchia si distendono di più). Chiusura 3: da rifare solo la camera, che a 981-984 andava di colpo tre volte più veloce; ora è una curva sola.
+
+**Revisione conclusiva (revisore nuovo, 30/12 all'1:03).** Fermata 4, mano 4, volo 4,5, chiusura 4: tutte pronte. Accolte le facoltative più utili: lo sguardo in alto dura di più, i piedi stanno fermi mentre afferra la corda, in chiusura gli occhi non si riaprono a ogni giro. Questi ritocchi li ho controllati io sui fotogrammi, il revisore non li ha rivisti.
+
+**Collaudo del finale.** Un fotogramma a qualità piena per scena: memoria video 4,8 GB su 6. Trovato e corretto un difetto che i colori piatti nascondevano: nei calci il pantaloncino bucava l'orlo della maglietta.
