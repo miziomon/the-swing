@@ -18,6 +18,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bozze
 import cammino
+import espressioni
 import movimento
 import prove_sorriso
 import storyboard as sb
@@ -44,9 +45,10 @@ def prepara():
     bozze.SCENE["soffio"] = dict(vista="soffio")
     # a figura intera, in piedi davanti alla seduta: da vicino sembrava gia' seduto
     lookdev_parco.VISTE["tavola_2A"] = ("giorno", (-1.30, -3.05, .66), (-.24, 0, .60), 36, 2.0, 3.0, dict(sgombra=True))
-    # di tre quarti, con viso e piedi insieme: la svolta si capisce solo se si vede lui che la scopre. Il cavalletto vicino
+    # viso e piedi insieme, perche' si veda lui che la scopre, e dallo stesso lato dei calci inutili della 3: abbastanza di fianco da
+    # confrontare le gambe con il dettaglio della 4b. Il cavalletto vicino
     # coprirebbe il gesto o davanti o dietro: in questa scena la camera non lo vede (vedi `main`), le ombre restano
-    parco.CAMERE["gesto"] = dict(parco.CAMERE["gambe"], pos=(-2.15, -2.90, .74), mira=(0, -.14, .68), focale=43, fuoco=3.5, fstop=.9, licenze=dict(parco.CAMERE["gambe"]["licenze"], quinte=-14.0))
+    parco.CAMERE["gesto"] = dict(parco.CAMERE["gambe"], pos=(-2.86, -2.26, .74), mira=(0, -.14, .68), focale=43, fuoco=3.5, fstop=.9, licenze=dict(parco.CAMERE["gambe"]["licenze"], quinte=-14.0))
     bozze.SCENE["gesto"] = dict(bozze.SCENE["5B"], camera="gesto", gira=[])
     # i calci inutili, quasi dalla stessa parte della 5a: il confronto con il gesto giusto e' immediato
     vecchia = lookdev_parco.VISTE[bozze.SCENE["3B"]["vista"]]
@@ -239,6 +241,20 @@ def sgombra_obiettivo(cam, raggio=1.6):
     bm.free()
 
 
+def scarto(a, b):
+    """Quanto manca, voce per voce, per vedere l'espressione `a` al posto di `b` (due uscite di espressioni.valori)."""
+    return {c: a.get(c, 0) - b.get(c, 0) for c in {**a, **b} if c != "sguardo"}
+
+
+def idea(f):
+    """Il viso della 4c dal momento in cui alza gli occhi (539): un punto davanti a lui, il dubbio «e se provassi?», e alla fine solo un
+    accenno di sorriso. Quanto aggiungere all'espressione della scena; la 5a riparte da qui."""
+    chiude, dubbio, accenno = tratto(f, 537, 545), tratto(f, 541, 548) * (1 - tratto(f, 555, 563)), tratto(f, 553, 564)
+    lati = dict(aggrotta_dx=.60 * dubbio, ciglio_centro_sx=.35 * dubbio, palpebra_ride_dx=.30 * dubbio + .18 * accenno, palpebra_ride_sx=.12 * dubbio + .20 * accenno,
+                angolo_alto_sx=.50 * accenno, angolo_alto_dx=.42 * accenno, bocca_sorriso_sx=.42 * accenno, bocca_sorriso_dx=.34 * accenno)
+    return dict(lati, apertura=-.36 * chiude, bocca_o=-.62 * chiude, labbra_avanti=-.10 * chiude - .35 * accenno, labbra_strette=.30 * dubbio, bocca_lato=.85 * dubbio, corruga=.45 * dubbio)
+
+
 def recita(k, f, s):
     """Posa, espressione, sguardo, vento nei ricci e ritocchi al viso (quanto aggiungere a ogni voce di espressioni.valori) al fotogramma f."""
     a, t = tg.angolo(f, k), f - tg.SCENE[k][0][0] + 1
@@ -267,33 +283,49 @@ def recita(k, f, s):
                  gira=[("stinco.R", "X", -20 - 66 * dx + 10 * dopo[1]), ("coscia.R", "X", -14 * dx), ("stinco.L", "X", -18 - 74 * sx + 10 * dopo[0]), ("coscia.L", "X", -16 * sx),
                        ("piede.R", "X", 22 * (dopo[0] - dx)), ("piede.L", "X", 22 * (dopo[1] - sx)),
                        ("testa", "X", 5 * sforzo + 11 * resa - 3 * tratto(t, 77, 85) + 6 * tratto(t, 86, 97)), ("testa", "Z", -15 + 5 * (dopo[0] - dopo[1]) + 4 * tratto(t, 66, 80))])
-        esp = ("delusione", .8 * tratto(t, 60, 80), "sforzo") if t > 68 else ("sforzo", .6 * tratto(t, 14, 40), "concentrazione") if t > 14 else ("concentrazione", tratto(t, 1, 14), "sorriso")
-        if t > 58:
+        p["piu"] = {"clavicola.L": 7 * max(dopo[0], 0), "clavicola.R": 7 * max(dopo[1], 0)}          # la spalla opposta sente lo sforzo
+        esp = ("concentrazione", tratto(t, 0, 17), "sorriso") if t <= 17 else ("sforzo", .6 * tratto(t, 17, 40), "concentrazione")
+        if t > 58:                                       # perde la speranza mentre ancora prova: prima cedono guance e occhi, poi gli angoli della bocca
             esp = ("delusione", .4 + .4 * tratto(t, 62, 82), "concentrazione")
+            tesa, resa_viso = espressioni.valori("sforzo", .6, "concentrazione"), espressioni.valori(*esp)
+            viso = {c: x * (1 - (tratto(t, 60, 68) if c.startswith(espressioni.DELLA_BOCCA) else tratto(t, 58, 66))) for c, x in scarto(tesa, resa_viso).items()}
         sguardo = (-8, -10 - 7 * resa)
     elif k in ("4", "4c"):
         q = tg.SOFFIO_4
         su, giu = tratto(f, q + 3, q + 16) * (1 - tratto(f, q + 42, q + 56)), tratto(f, q + 42, q + 56) * (1 - .8 * tratto(f, 540, 554))
         sospiro = math.sin(math.pi * min(t / 24, 1))
         p.update(fase=1 - .012 * tg.angolo(f - 4, k), gira=[("testa", "X", 9 - 9 * su + 5 * giu - 3 * sospiro), ("testa", "Z", -7 * su)])
-        esp = ("curiosita", .6 * tratto(f, q + 3, q + 16), "delusione") if f < q + 57 else ("sorriso", .2 + .5 * tratto(f, 536, 556), "curiosita")
+        esp = ("curiosita", .6 * tratto(f, q + 3, q + 16), "delusione") if f < q + 57 else ("sorriso", .2, "curiosita")
         sguardo = (-5 + 20 * su + 3 * giu, -17 + 26 * su)
         vento = .036 * max(tg.soffio(f) - .1, 0)
+        if k == "4c":                                    # smette di guardarsi le gambe e sceglie un punto davanti a se'
+            avanti = tratto(f, 538, 545)
+            sguardo, viso = (-2 + 6 * avanti, -14 + 12 * avanti), idea(f)
+            p["gira"] = [("testa", "X", 14 - 7 * tratto(f, 540, 552) + 2 * tratto(f, 553, 564)), ("testa", "Z", -2 * tratto(f, 540, 553)), ("testa", "Y", 5 * tratto(f, 543, 554))]
     elif k == "4b":                                      # le gambe vanno da sole: seguono la seduta in ritardo, una un po' dopo l'altra
-        dietro = lambda r: tg.angolo(f - r, k) / 9.5
-        p.update(fase=1 - .012 * tg.angolo(f - 4, k), gira=[("stinco.L", "X", 21 * dietro(5)), ("stinco.R", "X", 16 * dietro(8)), ("piede.L", "X", 9 * dietro(9)), ("piede.R", "X", 7 * dietro(12))])
+        dietro = lambda r: tg.angolo(f - r, k) / 6.2     # molli: la tavola inverte per prima, poi gli stinchi, le punte per ultime
+        p.update(fase=1 - .012 * tg.angolo(f - 4, k), gira=[("stinco.L", "X", -5 + 24 * dietro(12)), ("stinco.R", "X", 3 + 21 * dietro(15)), ("piede.L", "X", 6 + 14 * dietro(19)), ("piede.R", "X", 8 + 13 * dietro(22))])
         esp = ("curiosita",)
-    elif k in ("5a", "5b"):                              # prima il busto che tira le corde, poi le ginocchia, i piedi per ultimi
+    elif k in ("5a", "5b"):                              # busto e gambe hanno tempi loro (vedi `spinta`); la gamba destra un filo dopo, i piedi per ultimi
         g = movimento.spinta
-        p.update(fase=g(f), gira=movimento.gambe(g(f), g(f - 2), g(f - 3.5), g(f - 5), g(f - 6.5)))
-        testa = 12 * (g(f) - g(f - 4))                   # il busto va indietro e lei resta un attimo dov'era
+        busto = lambda q: min(max(g(q, True), 0), 2)
+        p.update(fase=busto(f), gira=movimento.gambe(busto(f), g(f), g(f - 1.5), g(f - 3), g(f - 4.5)))
+        testa = 12 * (busto(f) - busto(f - 4))           # il busto va indietro e lei resta un attimo dov'era
         if k == "5a":
+            stringe = tratto(f, 578, 586) * (1 - tratto(f, 600, 616))      # riapre appena le dita, le richiude, e ci si raccoglie attorno
+            molla = lambda q: .5 * tratto(f, q - 6, q) * (1 - tratto(f, q + 1, q + 5))
+            p["piu"] = {"colonna": 5 * stringe, "petto": 5 * stringe, "clavicola.L": 5 * stringe, "clavicola.R": 5 * stringe, "dita.R": molla(577), "dita.L": molla(581)}
             su = tratto(f, 634, 648)                     # si guarda le gambe; appena lei risponde alza gli occhi
             p["gira"] += [("testa", "X", 10 - 12 * su + testa), ("testa", "Z", -16)]
-            esp = ("concentrazione", tratto(f, 572, 590), "sorriso") if f < 630 else ("scoperta", .6 * tratto(f, 632, 650), "concentrazione")
+            esp = ("scoperta", .6 * tratto(f, 632, 650), "concentrazione")
             sguardo = (-6, -16 + 20 * su)
             sforzo = tratto(f, 580, 594) * (1 - tratto(f, 628, 640)) + .45 * tratto(f, 656, 666) * (1 - tratto(f, 676, 690))      # fronte e palpebre strette finche' spinge
-            viso = {c: v * sforzo for c, v in dict(corruga=.5, aggrotta_sx=.24, aggrotta_dx=.3, palpebra_ride_sx=.35, palpebra_ride_dx=.42, sx=.10, dx=.12).items()}
+            viso = {c: v * sforzo for c, v in dict(corruga=.4, aggrotta_sx=.12, aggrotta_dx=.18, palpebra_ride_sx=.35, palpebra_ride_dx=.42, sx=.10, dx=.12).items()}
+            prima = 1 - tratto(f, 566, 582)              # il viso con cui finisce la 4c
+            for c, v in scarto(espressioni.valori("sorriso", .2, "curiosita"), espressioni.valori(*esp)).items() if prima else ():
+                viso[c] = viso.get(c, 0) + v * prima
+            for c, v in idea(564).items() if prima else ():
+                viso[c] = viso.get(c, 0) + v * prima
         else:
             p["gira"] += [("testa", "X", testa), *((o, x, .3 * v * g(f - 3) / 2) for o, x, v in sb.SFALSATE)]
             esp, sguardo = ("sorriso", .45 + .45 * tratto(t, 10, 60), "concentrazione"), (-10 - 4 * g(f), 2)
@@ -439,6 +471,7 @@ def main(arg):
             p = sguardo = None
             if ob:
                 p, esp, sguardo, vento, viso = recita(k, f, s)
+                movimento.PIU = p.get("piu", {})
                 bozze.posa(ob, alt, p, c, p["fase"])
             # l'angolo lo decide sempre il taglio, non la posa
             alt["perno"].rotation_euler = [math.radians(g) for g in (tg.angolo(f, k), 0, p["perno"][1] if ob else 1.5 * math.sin(f / 9) * tg.soffio(f))]

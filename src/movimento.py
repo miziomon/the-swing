@@ -76,24 +76,59 @@ def ricci(k, f, prima=30, hertz=1.7, smorza=.32, aria=.016, raggio=1.35):
     return x
 
 
+# Gradi in piu' a "bacino", "colonna", "petto" e alle spalle "clavicola.L" e ".R" (positivi = su), centimetri all'"anca", e quanto sono
+# aperte le dita (0-1, "dita.L" e ".R"): corpo.py li riceve prima di cercare la corda con le braccia. Con `gira`, che viene dopo, le mani se ne staccherebbero. Lo riempie `posa` di animatic.py.
+PIU = {}
+
+
 def morbido():
     """Fra le tre pose del dondolio gli angoli erano spezzate: passando dal centro la testa cambiava velocita' di colpo. Qui lo
     spigolo si arrotonda, al massimo di un grado. Non si tocca corpo.py: le forme dei vestiti sono calcolate su quel codice."""
+    import cammino
     import corpo
+    posa_altalena, braccio, lato_di = corpo.posa_altalena, corpo._braccio, {}
+
+    def posa(fase, dita, corda, lato=1, **m):
+        lato_di["ora"] = "clavicola.L" if lato > 0 else "clavicola.R"
+        chiuse = 1 - PIU.get("dita.L" if lato > 0 else "dita.R", 0)
+        return posa_altalena(fase, {n: cammino.verso(np.eye(3), R, chiuse) for n, R in dita.items()} if chiuse < 1 else dita, corda, lato=lato, **m)
+
+    def spalla(D, corda, giro):
+        g = PIU.get(lato_di["ora"], 0)
+        if not g:
+            return braccio(D, corda, giro)
+        P, C = D["petto"][:3, :3], D["clavicola"].copy()
+        capo, R = corpo.OSSA["clavicola"][0], corpo._rot((0, 1, 0), -g)
+        C[:3, 3] += C[:3, :3] @ (capo - R @ capo)
+        C[:3, :3] = C[:3, :3] @ R
+        rel, info = braccio({**D, "clavicola": C}, corda, giro)
+        return {**rel, "clavicola": P.T @ C[:3, :3]}, info
+    corpo.posa_altalena, corpo._braccio = posa, spalla
 
     def angolo(nome, t, r=.3):
         a, b, c = (corpo.POSE[f][nome] for f in corpo.FASI)
         u = np.asarray(t, float) - 1
-        return b + np.where(u < 0, b - a, c - b) * u + (c - 2 * b + a) * np.where(np.abs(u) < r, (r - np.abs(u)) ** 2 / (4 * r), 0)
+        return b + np.where(u < 0, b - a, c - b) * u + (c - 2 * b + a) * np.where(np.abs(u) < r, (r - np.abs(u)) ** 2 / (4 * r), 0) + PIU.get(nome, 0)
     corpo._angolo = angolo
 
 
-def spinta(f):
-    """Il gesto della 5a e della 5b: 0 raccolto, 2 disteso. Appena l'altalena lascia il punto piu' indietro (596, 664, 732) si
-    distende, resta disteso fin dopo il punto piu' avanti, e si raccoglie tornando."""
-    g = 1.1 * (1 - tg.tratto(f, 568, 591))
-    for q, forza in ((596, 1.9), (664, 2.0), (732, 2.0)):
-        g += forza * (tg.tratto(f, q + 1, q + 23) - tg.tratto(f, q + 38, q + 63))
+# Le spinte della 5a e della 5b, ognuna preparata a modo suo: il punto piu' indietro, la forza (gambe, busto), quando si raccoglie (da, a), quando le
+# gambe si distendono (dal punto piu' indietro: da, a) e quando le segue il busto. La prima e' una prova: raccolto e fermo in attesa, poi
+# le gambe, e solo dopo il busto. Nella seconda sa gia' quando partire. Nella terza tira con tutto il corpo, e le gambe seguono.
+SPINTE = ((596, (1.95, 1.45), (570, 588), (1, 15), (5, 23)), (664, (2.0, 1.7), (636, 658), (-2, 13), (0, 18)), (732, (2.0, 2.0), (701, 727), (0, 21), (-3, 20)))
+
+
+def spinta(f, busto=False):
+    """Il gesto della 5a e della 5b: 0 raccolto, 2 disteso; quello delle gambe o, con `busto`, quello del busto. Resta disteso fin
+    dopo il punto piu' avanti, cedendo appena, e si raccoglie tornando."""
+    s, r = tg.tratto, 3 * busto                          # anche raccogliendosi il busto arriva dopo
+    g = (1.0 if busto else 1.25) * (1 - s(f, SPINTE[0][2][0] + r, SPINTE[0][2][1] + r))
+    for i, (q, forza, _, *parte) in enumerate(SPINTE):
+        da, a = parte[busto]
+        via = SPINTE[i + 1][2] if i < 2 else (770, 795)
+        g += (forza[busto] - .15 * s(f, q + a, q + 40)) * s(f, q + da, q + a) * (1 - s(f, via[0] + r, via[1] + r))
+    if not busto:                                        # un attimo prima di partire le gambe si caricano ancora un po'
+        g -= .16 * s(f, 588, 596) * (1 - s(f, 596, 602))
     return float(g)
 
 
