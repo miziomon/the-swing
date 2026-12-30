@@ -51,7 +51,7 @@ def prepara():
     vecchia = lookdev_parco.VISTE[bozze.SCENE["3B"]["vista"]]
     # l'ombra dei tentativi, un po' meno fonda: dal sole della 2c ci si entrava di colpo
     O = parco.LUCI["ombra"]
-    parco.LUCI["mezza ombra"] = dict(mescola(O, parco.LUCI["giorno"], .4), sole=O["sole"], boschetto=O["boschetto"][:2])
+    parco.LUCI["mezza ombra"] = dict(mescola(O, parco.LUCI["giorno"], .3), sole=O["sole"], boschetto=O["boschetto"][:3])
     pelle.RIEMPI["mezza ombra"] = "#fbeedd", 1.9
     lookdev_parco.VISTE["pedala"] = ("mezza ombra", (-3.05, -1.95, .74), (0, -.14, .68), 43, vecchia[4], 3.5, vecchia[6])
     bozze.SCENE["pedala"] = {c: v for c, v in bozze.SCENE["3B"].items() if c != "stretta"} | dict(vista="pedala")
@@ -89,7 +89,7 @@ def mescola(a, b, k):
 
 def ritmo(f):
     """Camera della 5b: scivola piano di lato, da 30 a 36 gradi davanti al profilo. Ferma, il montante lontano toccava o i ricci
-    quando e' tutto avanti (698, 766) o il naso quando e' tutto indietro (732, 790); cosi' resta una striscia di sfondo ogni volta."""
+    quando e' tutto avanti (698, 766) o il naso quando e' tutto indietro (732); cosi' resta una striscia di sfondo tutte e tre le volte."""
     k = (f - tg.SCENE["5b"][0][0]) / 111
     g, d = math.radians(30 + 6 * k), 6.5 - .3 * k
     return (-d * math.cos(g), -.12 - d * math.sin(g), .5), (0, -.12, .85)
@@ -235,7 +235,7 @@ def stupore(te, forma, k, esp):
     return {c: v.get(c, 0) * (1 - k) + x * k for c, x in forma.items()}
 
 
-def sgombra_obiettivo(posti, raggio=1.6):
+def sgombra_obiettivo(posti, raggio=2.4):
     """Toglie i fiori troppo vicini alla camera, in uno qualunque dei posti dove passa."""
     import bmesh
     import bpy
@@ -311,13 +311,15 @@ def recita(k, f, s):
         e = .15 + .85 * tratto(t, 1, 20)
         mostra = prove_sorriso.testa_di(f"curiosita-scoperta-{e:.3f}")
         nasce, apre, respiro = tratto(t, 23, 38), tratto(t, 44, 62), tratto(t, 36, 46) * (1 - tratto(t, 47, 60))
-        prima, chiude, scoppia = tratto(t, 21, 36), tratto(t, 36, 45) * (1 - tratto(t, 46, 57)), tratto(t, 58, 64)      # una guancia parte prima; le labbra si riavvicinano; la bocca si apre con la risata (853)
-        p.update(fase=1 - a / 45, gira=[("testa", "Z", 6 * tratto(-a, -20, 30)), ("testa", "X", -.75 * (a + 4) + 15 * tratto(-a, -20, 30) - 3.5 * respiro + 2 * apre), ("testa", "Y", 2.5 * nasce), *mostra])
+        # una guancia, con la sua palpebra, parte due fotogrammi prima; nel respiro le labbra si riavvicinano; la bocca si apre con la risata (853)
+        scappa, chiude, scoppia = tratto(t, 20, 27) * (1 - tratto(t, 28, 38)), tratto(t, 35, 44) * (1 - tratto(t, 45, 57)), tratto(t, 58, 64)
+        p.update(fase=1 - a / 45, gira=[("testa", "Z", 9 * tratto(-a, -20, 30)), ("testa", "X", -.75 * (a + 4) + 15 * tratto(-a, -20, 30) - 3.5 * respiro + 2 * apre), ("testa", "Y", 2.5 * nasce), *mostra])
         # indietro col busto, sotto la guancia spuntava l'orecchio lontano: mento un poco piu' giu' e viso piu' girato
         esp, sguardo = ("scoperta", e, "curiosita"), (-8 + 5 * nasce, 4 + 4 * respiro - 2 * apre)
         if t > 23:
             esp = ("felice", .40 * nasce + .36 * apre, "scoperta")
-        viso = {"palpebra_ride_sx": .16 * prima, "palpebra_ride_dx": .16 * nasce, "guancia_gonfia_sx": .25 * prima, "guancia_gonfia_dx": .2 * nasce, "apertura": -.15 * chiude + .30 * scoppia, "sx": -.10 * respiro, "dx": -.10 * respiro,
+        viso = {"palpebra_ride_sx": .16 * nasce + .30 * scappa, "palpebra_ride_dx": .16 * nasce, "guancia_gonfia_sx": .25 * nasce + .60 * scappa, "guancia_gonfia_dx": .2 * nasce,
+                "bocca_scoperta_sx": .12 * scappa - .34 * chiude, "bocca_scoperta_dx": -.34 * chiude, "bocca_sorriso_sx": .38 * chiude, "bocca_sorriso_dx": .36 * chiude, "apertura": -.22 * chiude + .30 * scoppia, "sx": -.10 * respiro, "dx": -.10 * respiro,
                 "ciglio_centro_sx": .3 * respiro, "ciglio_centro_dx": .3 * respiro}      # nel respiro le sopracciglia si alzano appena
     elif k in "78":
         alto, ah, vede = tratto(1 - a / ampiezza, .4, 1.8), movimento.ride(f), movimento.guarda_su(f)
@@ -327,7 +329,8 @@ def recita(k, f, s):
         su = 22 * tratto(-(fase - 1), 0, 1)               # indietro alza le ginocchia: si deve vedere che e' seduto
         p["gira"] = [*s["gira"], ("coscia.L", "X", -su), ("coscia.R", "X", -su), *movimento.gambe(*fasi), *prove_sorriso.testa_di("risata", "7C"),
                      *((o, "X", -9 * tratto(fasi[1], 1.3, 2)) for o in ("stinco.L", "stinco.R")),      # in alto davanti le gambe si distendono del tutto
-                     ("testa", "X", -13 * (1 - alto) + 7 * (fasi[0] - fasi[3]) + 2.2 * ah - 3 * vede), ("testa", "Y", 3 * math.sin(2 * math.pi * (f - 868) / 136))]      # in basso il mento si alza
+                     ("testa", "X", -13 * (1 - alto) + 7 * (fasi[0] - fasi[3]) + 2.2 * ah - 3 * vede), ("testa", "Y", 3 * math.sin(2 * math.pi * (f - 868) / 136)),      # in basso il mento si alza
+                     ("testa", "Z", 11 * (k == "7") * tratto(fasi[1], 1.1, 2))]      # in alto davanti spuntava l'orecchio lontano da sotto la mascella
         viso = {"apertura": .26 * ah - .08 - .24 * vede, "palpebra_luna_sx": -.62 * vede, "palpebra_luna_dx": -.58 * vede, "palpebra_dentro_sx": .6 * vede, "palpebra_dentro_dx": .65 * vede,
                 "palpebra_fuori_sx": .4 * vede, "palpebra_fuori_dx": .5 * vede, "sx": -.12 * vede, "dx": -.10 * vede}
         sguardo = (0, 6 * vede)
