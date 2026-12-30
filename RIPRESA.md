@@ -1,5 +1,6 @@
-> **Notte fra 29 e 30/12: render finale in corso** (`bash render/finale.sh`, partito verso l'1:25). Tutte le scene hanno l'ok di un revisore (REVISIONI, sezione 34). Se si interrompe: nessun Blender in corso, `rmdir render/.gpu`, poi di nuovo `bash render/finale.sh`, che riparte da dove era arrivato. Registri in `render/fin1.txt`, `fin2.txt`, `fin3.txt`.
+> **Notte fra 29 e 30/12: render finale in corso** (`bash render/finale.sh`, partito verso l'1:25, fine prevista 7:30). Tutte le scene hanno l'ok di un revisore (REVISIONI, sezione 34). Se si interrompe: nessun Blender in corso, `rmdir render/.gpu`, poi di nuovo `bash render/finale.sh`, che riparte da dove era arrivato. Registri in `render/fin1.txt`, `fin2.txt`, `fin3.txt`.
 > Dopo: `.venv/Scripts/python.exe src/animatic_video.py render/finale bozze/the-swing-v1.mp4 film`, controllare durata, audio, dissolvenze e titoli. Gli stacchi (2,5, 8,7 e 12,0 secondi, dissolvenza a 33) si vedono con Maurizio dopo il film.
+> Da rifare alla fine, con il battito corretto (`CHIUSO` in movimento.py): cancellare da `render/finale` 335-340, 397-402, 421-426, 571-576, 649-654, 727-732 e rilanciare `finale.sh`.
 > Al massimo due Blender insieme.
 
 # Da dove riprendere (29/12/2026, sera)
