@@ -257,7 +257,7 @@ def recita(k, f, s):
     elif k == "2c":
         dondola = math.sin(2 * math.pi * t / 30)
         onda = lambda r: math.sin(2 * math.pi * (t - r) / 30)            # i piedi dondolano e il corpo li sente: prima il busto, poi la testa
-        p.update(fase=1 - .05 * onda(3) + .04 * math.sin(2 * math.pi * t / 44), gira=[("testa", "X", 7 + 1.4 * onda(7) - 2 * tratto(t, 8, 30)), ("testa", "Y", 1.6 * onda(11)), ("testa", "Z", 3 * tratto(t, 14, 36)), ("stinco.L", "X", 7 * dondola), ("stinco.R", "X", -7 * dondola)])
+        p.update(fase=1 - .08 * onda(3) + .06 * math.sin(2 * math.pi * t / 44), gira=[("testa", "X", 7 + 2.2 * onda(7) - 3 * tratto(t, 8, 30)), ("testa", "Y", 2.6 * onda(11)), ("testa", "Z", 4 * tratto(t, 14, 36)), ("stinco.L", "X", 7 * dondola), ("stinco.R", "X", -7 * dondola)])
         esp, sguardo = ("sorriso", .4 + .4 * tratto(t, 6, 24), "curiosita"), (-2, -15)
     elif k == "3":                                       # una gamba per volta, sempre piu' in fretta; poi si ferma, un ultimo calcio svogliato, si arrende
         dx, sx = movimento.calcio(t, "R"), movimento.calcio(t, "L")
