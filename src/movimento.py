@@ -27,7 +27,7 @@ def piatto(sc, te):
     for o in list(sc.objects):
         if o.name.startswith(VIA) and "vento" not in o.name:
             bpy.data.objects.remove(o)
-        elif o.type == "LIGHT" and o.name not in ("Sole", "Luce occhi"):
+        elif o.type == "LIGHT" and o.name not in ("Sole", "Luce occhi", "Dentro la maglietta"):
             o.hide_render = True
     if te:                                               # nell'apertura Leonardo non c'e'
         I = np.zeros(len(te["testa"].data.vertices), np.float32)
