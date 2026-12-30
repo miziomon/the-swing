@@ -143,6 +143,53 @@ class Foglie:
         self.ob.data.update()
 
 
+class Aria:
+    """Polline e petali del controluce scorrono piano con l'aria: seminati fermi, restavano appesi nel cielo."""
+    #        metri al secondo   ondeggia  giri
+    MOTO = {"Polline": ((.11, .03, .015), .035, 0), "Petali": ((.42, .10, -.09), .10, 2.4)}
+
+    def __init__(self, k, camera_di, occhi, perno, gradi):
+        """Toglie chi, in qualche momento della scena, passerebbe fra la camera e il viso, che gira attorno al perno con l'altalena."""
+        import bmesh
+        import bpy
+        from mathutils import Matrix, Vector
+        (a, _), b = tg.SCENE[k][0], min(tg.SCENE[k][0][1], tg.BUIO[1])
+        self.meta, self.voci, r = (a + b) / 2, [], np.random.default_rng(11)
+        viso = [(np.array(camera_di(f)), np.array(perno + Matrix.Rotation(math.radians(tg.angolo(f, k) - gradi), 3, "X") @ (Vector(occhi) - perno))) for f in range(a, b + 1)]
+        for nome, moto in self.MOTO.items():
+            me = bpy.data.objects[nome].data
+            n = len(me.vertices)
+            P, G = np.empty(n * 3, np.float32), np.empty(n * 3, np.float32)
+            me.vertices.foreach_get("co", P)
+            me.attributes["rot"].data.foreach_get("vector", G)
+            voce = [me, moto, P.reshape(-1, 3), G.reshape(-1, 3), r.uniform(.7, 1.3, (n, 1)), r.uniform(0, 6.28, (n, 3)), r.uniform(-1, 1, (n, 3))]
+            davanti = np.zeros(n, bool)
+            for f, (o, h) in zip(range(a, b + 1), viso):
+                q, d = self.dove(voce, f)[0] - o, h - o
+                t = q @ d / (d @ d)
+                davanti |= (t > 0) & (t < 1.08) & (np.linalg.norm(q - t[:, None] * d, axis=1) < .36 * t)
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bm.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.flatnonzero(davanti)], context="VERTS")
+            bm.to_mesh(me)
+            bm.free()
+            print(f"  {nome}: {davanti.sum()} di {n} sarebbero passati davanti al viso", flush=True)
+            self.voci.append(voce[:2] + [x[~davanti] for x in voce[2:]])
+
+    def dove(self, voce, f):
+        _, (v, onda, giri), P, G, passo, fasi, giro = voce
+        t = (f - self.meta) / tg.FPS                     # a meta' scena ognuno e' dove e' stato seminato
+        return P + np.array(v) * passo * t + onda * np.sin(np.array((1.1, .9, 1.6)) * passo * t + fasi), G + giri * giro * t
+
+    def metti(self, f):
+        for voce in self.voci:
+            P, G = self.dove(voce, f)
+            voce[0].vertices.foreach_set("co", P.astype(np.float32).ravel())
+            voce[0].attributes["rot"].data.foreach_set("vector", G.astype(np.float32).ravel())
+            voce[0].update()
+
+
 def fatta(nome, w, dove):
     """La posa c'e' gia' ed e' della larghezza giusta (le prove rade usano gli stessi nomi, piu' piccole)."""
     p = os.path.join(bozze.ROOT, dove, f"{nome}.png")
@@ -357,6 +404,7 @@ def main(arg):
             cam.location = pos
             cam.rotation_euler = (Vector(mira) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
         fredda = []
+        aria = Aria(k, (lambda f: chiusura(f)[0]) if k == "8" else lambda f: cam.location, occhi(), alt["perno"].matrix_world.translation.copy(), math.degrees(alt["perno"].rotation_euler.x)) if k in "78" and not piatto else None
         if ob:
             luce = c["luce"] if c else lookdev_parco.VISTE[s["vista"]][0] if "vista" in s else s["luce"]
             ricci = bpy.data.objects["ricci"].data
@@ -403,6 +451,8 @@ def main(arg):
             natura.vento(tg.soffio(f))
             if foglie:
                 foglie.metti(f)
+            if aria:
+                aria.metti(f)
             if nome in ("4", "4b", "4c", "5a") and not piatto:          # con il vento le nuvole si aprono; il resto lo fa la 5a
                 sole.color = freddo + (caldo - freddo) * tratto(f, 440, 600)
             if mosso:                                    # le chiavi del fotogramma prima e di quello dopo; f per ultimo, cosi' la posa resta sua
