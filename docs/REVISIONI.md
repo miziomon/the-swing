@@ -684,3 +684,11 @@ Revisore nuovo a ogni giro, strisce ogni 2-4 fotogrammi più i fotogrammi singol
 **Controllo dei fotogrammi.** 1.404 immagini, nessuna rotta o mancante, nessun salto fra fotogrammi vicini dentro una scena.
 
 **Il film, prima versione: revisione indipendente.** Voti: parco vuoto 5, altalena 5, arrivo 3, corda 4, seduto 3, calci 5, sconforto e folata 5, gambe 4, capisce 5, spinge 4, di profilo 4, stupore e sorriso 4, volo 4, allontanamento 4, titoli 5. La storia si capisce senza parole. Verdetto: da correggere prima, per tre difetti verificati: occhio bianco di profilo nella camminata (152-180), denti gialli appena scoperti (807-812), pantaloncini coperti dalla maglietta nel volo e nella chiusura. Consigliati: respiro mentre è seduto (255-287), alberi di sfondo che si muovano nella folata. Nessuno scatto, sfarfallio o compenetrazione evidente. Le correzioni sono nel codice, da rendere.
+
+## 35. Prova della versione 2 (30/12/2026, pomeriggio)
+
+Prova muta a colori piatti, senza didascalie, mostrata a un revisore che non sapeva niente della storia. L'ha raccontata giusta. «Che cosa ha visto quando ha guardato in basso?»: le sue gambe, che si piegano indietro e si allungano avanti. «Come riesce ad andare più in alto?»: col busto e le gambe a tempo, chiaro anche per contrasto con i calci di prima. Che le gambe siano il segreto lo ha dedotto dalla scena dopo.
+
+Voti: 4, 5, 4, 3, 4, 4, 5, 3, 5, 4, 4, 4, 4, 5. Da correggere prima del render, tutto fatto e ricontrollato: interno nero della manica nella 4b (ora bruno, si legge come ombra), punte delle scarpe nella 6, salto fra 200 e 201 (Leonardo arriva 8 fotogrammi dopo; migliorato, non eliminato). Sistemati anche due battiti di ciglia. Secondo verdetto: via libera.
+
+Lasciato com'è: la corda vicina che passa su orecchio e tempia nella 5a e nella 5b, scivolo e panchina visibili nei tentativi e non nella prima spinta, lo stacco da in piedi a seduto.

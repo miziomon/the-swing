@@ -5,11 +5,13 @@
 ## Versione 2, in lavorazione sul ramo `feature/revisione-the-swing-v1`
 Maurizio ha scritto la revisione della v1 (`docs/REVISIONE-THE-SWING-V1.md`) e vuole **tutte** le indicazioni realizzate prima di un solo render. L'elenco numerato con lo stato è `docs/CORREZIONI-V2.md`.
 
-1. Animazione, in tre copie di lavoro con un ramo ciascuna: `render/wt/v2a` (vento, altalena, presa), `v2b` (viso, gambe, prima spinta), `v2c` (inquadrature, luce, sorriso). Regole comuni in `render/wt/BRIEF.md`. Se il computer si è spento, guardare l'ultimo commit di ogni ramo e riprendere da lì.
-2. Unire i tre rami e fare la prova a colori piatti di tutto il film, con una revisione indipendente fatta da chi **non conosce la storia** (le due domande del documento).
-**Il render finale NON va lanciato da soli** (Maurizio, 30/12 pomeriggio): vuole prima guardare la prova, `bozze/the-swing-v2-prova-1.mp4`, e lo farà partire quando è a casa. Comando: `bash render/finale-v2.sh`.
-3. Un solo render, in una cartella nuova `render/finale-v2` (`film=1` rende solo ciò che si vede con gli stacchi di `tg.STACCHI`): circa 1.400 fotogrammi, 6 ore con un Blender.
-4. Montare `bozze/the-swing-v2.mp4` (più la copia con la risata a -2 dB, `RISATA_DB=-2`), controllarla con `render/scarti.py`, farla rivedere.
+Animazione, luce, inquadrature e suono sono **fatti e uniti**, con la revisione di chi non conosceva la storia: l'ha capita da solo, compreso il perché delle gambe. Verdetto: via libera.
+
+**Fermi qui: il render finale lo fa partire Maurizio**, dopo aver guardato `bozze/the-swing-v2-prova-2.mp4` (colori piatti, con l'audio).
+
+Comando, dalla cartella del progetto in Git Bash: `bash render/finale-v2.sh`. Un Blender, circa 6 ore, si può interrompere e rilanciare. Rende in `render/finale-v2` solo ciò che si vede, monta `bozze/the-swing-v2.mp4` e la copia con la risata a -2 dB, poi rende le scorte agli stacchi. Montaggio già collaudato.
+
+Dopo: `render/muto.py render/finale-v2 ...` per i salti, guardare i fotogrammi, revisione indipendente del film, documenti e commit.
 
 Montaggio, suono e titoli: stacchi già in `tg.STACCHI`, confronti con `render/stacchi.py`, suono già cambiato e mai ascoltato.
 

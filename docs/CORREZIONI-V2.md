@@ -43,4 +43,4 @@ Ogni indicazione di [REVISIONE-THE-SWING-V1.md](REVISIONE-THE-SWING-V1.md), una 
 | 37 | suono | Risata: copia con 2 dB in meno | M | G ≠ | copia da fare al montaggio |
 | 38 | titoli | Due cartelli fissi (5 e 6 secondi), ruoli più chiari, musica riallineata | M | G ≠ | no: i titoli restano quelli della v1, decisione di Maurizio (30/12) |
 | 39 | titoli | Via il collegamento al repository finché è privato, nella copia per il pubblico | M | G | da fare solo quando il film si pubblica |
-| 40 | tutte | Prova muta mostrata a chi non conosce la storia, con le due domande del documento | M | | |
+| 40 | tutte | Prova muta mostrata a chi non conosce la storia, con le due domande del documento | M | | fatto: storia capita, via libera |
