@@ -112,3 +112,5 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > prima del rendering finale fermati. voglio guardarla anche io. poi la faccio partire quando sono a casa
 
 > dammi il link della prova. e ricordati di creare prove con versioni diverse in modo da avere anche l'evoluzione
+
+> ok procedi con rendering finale e speriamo in bene

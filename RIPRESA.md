@@ -7,7 +7,7 @@ Maurizio ha scritto la revisione della v1 (`docs/REVISIONE-THE-SWING-V1.md`) e v
 
 Animazione, luce, inquadrature e suono sono **fatti e uniti**, con la revisione di chi non conosceva la storia: l'ha capita da solo, compreso il perché delle gambe. Verdetto: via libera.
 
-**Fermi qui: il render finale lo fa partire Maurizio**, dopo aver guardato `bozze/the-swing-v2-prova-2.mp4` (colori piatti, con l'audio).
+**Render finale in corso, avviato alle 18:56 del 30/12/2026 con il via di Maurizio** (se si interrompe, rilanciare il comando qui sotto: riprende). Lui ha visto `bozze/the-swing-v2-prova-2.mp4` (colori piatti, con l'audio).
 
 Comando, dalla cartella del progetto in Git Bash: `bash render/finale-v2.sh`. Un Blender, circa 6 ore, si può interrompere e rilanciare. Rende in `render/finale-v2` solo ciò che si vede, monta `bozze/the-swing-v2.mp4` e la copia con la risata a -2 dB, poi rende le scorte agli stacchi. Montaggio già collaudato.
 
