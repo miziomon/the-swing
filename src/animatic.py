@@ -345,6 +345,10 @@ def main(arg):
         foglie = Foglie(k) if k in FOGLIE else None
         piatto, mosso = "piatto" in opz, "mosso" in opz
         sc.render.use_motion_blur = mosso
+        if mosso and "verde" not in opz:                 # erba, fiori e foglie si spostano di un'inezia: il mosso li' non si vede e raddoppia i conti
+            for o in bpy.data.objects:
+                if any(m.type == "NODES" and m.node_group == natura._gruppo_semina() for m in o.modifiers):
+                    o.cycles.use_motion_blur = False
         if piatto:
             movimento.piatto(sc, te)
         occhi = lambda: te["testa"].matrix_world @ Vector((0, 0, leonardo.QUOTA_OCCHI))

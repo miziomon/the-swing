@@ -676,3 +676,5 @@ Revisore nuovo a ogni giro, strisce ogni 2-4 fotogrammi più i fotogrammi singol
 **Revisione conclusiva (revisore nuovo, 30/12 all'1:03).** Fermata 4, mano 4, volo 4,5, chiusura 4: tutte pronte. Accolte le facoltative più utili: lo sguardo in alto dura di più, i piedi stanno fermi mentre afferra la corda, in chiusura gli occhi non si riaprono a ogni giro. Questi ritocchi li ho controllati io sui fotogrammi, il revisore non li ha rivisti.
 
 **Collaudo del finale.** Un fotogramma a qualità piena per scena: memoria video 4,8 GB su 6. Trovato e corretto un difetto che i colori piatti nascondevano: nei calci il pantaloncino bucava l'orlo della maglietta.
+
+**Tempi del finale.** Con il vento su erba e alberi in tutte le scene un fotogramma costava 20,4 secondi. Tolto il mosso solo a erba, fiori e foglie, che si spostano di un'inezia, scende a 14,2; differenza media fra le due immagini 0,13 livelli su 255.
