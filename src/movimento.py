@@ -94,7 +94,7 @@ def morbido():
         return posa_altalena(fase, {n: cammino.verso(np.eye(3), R, chiuse) for n, R in dita.items()} if chiuse < 1 else dita, corda, lato=lato, **m)
 
     def spalla(D, corda, giro):
-        g = PIU.get(lato_di["ora"], 0)
+        g = PIU.get(lato_di.get("ora"), 0)            # in piedi (2a) il braccio si cerca senza passare da `posa`
         if not g:
             return braccio(D, corda, giro)
         P, C = D["petto"][:3, :3], D["clavicola"].copy()
