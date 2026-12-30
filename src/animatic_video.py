@@ -102,7 +102,7 @@ if __name__ == "__main__":
         inquadratura(f) if any(abs(f - tg.SCENE[k][0][0]) <= tg.META for k in tg.DISSOLVENZE) else posa(f)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(tg.FPS), "-i", "-", *(["-ss", str((DA - 1) / tg.FPS), "-t", str((FINO - DA + 1) / tg.FPS)] if PROVA else []), "-i", traccia,
                           # nel film un filo di grana: nei cieli sfumati la compressione farebbe le bande
-                          *(["-vf", "noise=alls=3:allf=t", "-crf", "15", "-preset", "slow"] if FILM else ["-crf", "19", "-preset", "medium"]), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", uscita], stdin=subprocess.PIPE)
+                          *(["-vf", "noise=alls=2:allf=t", "-crf", "18", "-preset", "slow"] if FILM else ["-crf", "19", "-preset", "medium"]), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", uscita], stdin=subprocess.PIPE)
     for f in range(DA, FINO + 1):
         p.stdin.write(quadro(f).tobytes())
     for i in range(0 if PROVA else titoli.durata(H)):
