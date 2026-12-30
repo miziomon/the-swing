@@ -18,6 +18,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bozze
 import cammino
+import corpo
 import espressioni
 import movimento
 import prove_sorriso
@@ -310,6 +311,8 @@ def recita(k, f, s):
         g = movimento.spinta
         busto = lambda q: min(max(g(q, True), 0), 2)
         p.update(fase=busto(f), gira=movimento.gambe(busto(f), g(f), g(f - 1.5), g(f - 3), g(f - 4.5)))
+        t_busto, _, t_gamba = corpo.fasi_vere(busto(f), ampiezza=.8 if k == "5a" else .65, asimmetria=.4, lato=-1)
+        p["ginocchio"] = corpo.fase_ginocchio(t_busto, t_gamba + g(f - 1.5) - busto(f))      # la gamba vicina corre avanti al busto: senza, restava gonfia come da piegata
         testa = 12 * (busto(f) - busto(f - 4))           # il busto va indietro e lei resta un attimo dov'era
         p["piu"] = {"anca": -2.5 * tratto(busto(f), .3, 1.5)}              # distendendosi non scivola sulla tavola: il bacino ruota sul posto
         if k == "5a":
