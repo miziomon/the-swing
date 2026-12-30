@@ -48,7 +48,7 @@ def prepara():
     # viso e piedi insieme, perche' si veda lui che la scopre, e dallo stesso lato dei calci inutili della 3: abbastanza di fianco da
     # confrontare le gambe con il dettaglio della 4b. Il cavalletto vicino
     # coprirebbe il gesto o davanti o dietro: in questa scena la camera non lo vede (vedi `main`), le ombre restano
-    parco.CAMERE["gesto"] = dict(parco.CAMERE["gambe"], pos=(-2.86, -2.26, .74), mira=(0, -.14, .68), focale=43, fuoco=3.5, fstop=.9, licenze=dict(parco.CAMERE["gambe"]["licenze"], quinte=-14.0))
+    parco.CAMERE["gesto"] = dict(parco.CAMERE["gambe"], pos=(-2.86, -2.26, .74), mira=(0, -.14, .68), focale=43, fuoco=3.5, fstop=.9, licenze=dict(parco.CAMERE["gambe"]["licenze"], quinte=-24.0))
     bozze.SCENE["gesto"] = dict(bozze.SCENE["5B"], camera="gesto", gira=[])
     # i calci inutili, quasi dalla stessa parte della 5a: il confronto con il gesto giusto e' immediato
     vecchia = lookdev_parco.VISTE[bozze.SCENE["3B"]["vista"]]
