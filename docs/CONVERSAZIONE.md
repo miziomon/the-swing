@@ -108,3 +108,5 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > la revisione è stata fatta da me con l'aiuto di astra. adesso è stata aggiornata anche con altre indicazioni. valuta se fermare il render e procedere a sistemare TUTTE le indicazioni contenute nel documento in modo da ottimizzare i tempi ed evitare un render che poi andrebbe rifatto
 
 > unica nota il finale con i titoli a me va bene che sia lungo. su quello non cambierei nulla
+
+> prima del rendering finale fermati. voglio guardarla anche io. poi la faccio partire quando sono a casa

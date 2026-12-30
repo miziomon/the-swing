@@ -364,6 +364,20 @@ def idea(f):
     return dict(lati, apertura=-.36 * chiude, bocca_o=-.62 * chiude, labbra_avanti=-.10 * chiude - .35 * accenno, labbra_strette=.30 * dubbio, bocca_lato=.85 * dubbio, corruga=.45 * dubbio)
 
 
+def dentro_la_maglietta(ob, watt=.25):
+    """Una lucina nel petto, che vede solo la stoffa: dalle maniche larghe l'interno sembrava un buco nero."""
+    import bpy
+    x = bpy.data.objects.new("Dentro la maglietta", bpy.data.lights.new("Dentro la maglietta", "POINT"))
+    bpy.context.scene.collection.objects.link(x)
+    x.data.energy, x.data.shadow_soft_size, x.visible_camera = watt, .03, False
+    x.parent, x.parent_type, x.parent_bone = ob["scheletro"], "BONE", "petto"
+    x.location = (0, -.07, 0)                            # dalla cima dell'osso, a meta' del petto
+    x.light_linking.receiver_collection = bpy.data.collections.new("Solo la stoffa")
+    for n in ("felpa", "felpa_collo", "felpa_fondo"):
+        if n in ob:
+            x.light_linking.receiver_collection.objects.link(ob[n])
+
+
 def recita(k, f, s):
     """Posa, espressione, sguardo, vento nei ricci e ritocchi al viso (quanto aggiungere a ogni voce di espressioni.valori) al fotogramma f."""
     a, t = tg.angolo(f, k), f - tg.SCENE[k][0][0] + 1
@@ -371,6 +385,7 @@ def recita(k, f, s):
     fase = 1 - a / ampiezza if ampiezza else 1.0         # 0 tutto indietro, 2 tutto avanti
     p, esp, sguardo, vento, viso = dict(s, fase=fase, perno=(a, 0)), ("sorriso", 1.0, "neutro"), None, 0.0, {}
     if k == "1":                                         # cammina guardando l'altalena; fermo, la segue con la testa mentre dondola
+        t -= 8                                           # parte un attimo dopo: allo stacco (201) si sta ancora fermando, e il salto fino alla corda si legge
         segue = tratto(t, 62, 76)
         p["perno"] = (a, tg.storta(f))
         p["in_piedi"] = cammino.arriva(t, (-1 + 2.5 * segue * a / 10, 3 - 4 * tratto(t, 20, 62)))
@@ -557,6 +572,10 @@ def main(arg):
         cam.data.lens = FOCALE.get(k, cam.data.lens)
         if k in ("3", "4b", "5a", "5b", "7"):
             alt["sx"].visible_camera = False
+        if k == "6":                                     # un dito piu' su: indietro, le punte delle scarpe entravano dal bordo basso
+            cam.data.shift_y += .022
+        if ob:
+            dentro_la_maglietta(ob)
         if k in ("3", "5a"):                             # raccolto, col busto in avanti, il pantaloncino usciva dall'orlo
             sb.orlo_sui_pantaloncini(ob)
         if k in "78":

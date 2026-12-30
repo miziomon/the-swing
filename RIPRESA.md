@@ -7,6 +7,7 @@ Maurizio ha scritto la revisione della v1 (`docs/REVISIONE-THE-SWING-V1.md`) e v
 
 1. Animazione, in tre copie di lavoro con un ramo ciascuna: `render/wt/v2a` (vento, altalena, presa), `v2b` (viso, gambe, prima spinta), `v2c` (inquadrature, luce, sorriso). Regole comuni in `render/wt/BRIEF.md`. Se il computer si è spento, guardare l'ultimo commit di ogni ramo e riprendere da lì.
 2. Unire i tre rami e fare la prova a colori piatti di tutto il film, con una revisione indipendente fatta da chi **non conosce la storia** (le due domande del documento).
+**Il render finale NON va lanciato da soli** (Maurizio, 30/12 pomeriggio): vuole prima guardare la prova, `bozze/the-swing-v2-prova.mp4`, e lo farà partire quando è a casa. Comando: `bash render/finale-v2.sh`.
 3. Un solo render, in una cartella nuova `render/finale-v2` (`film=1` rende solo ciò che si vede con gli stacchi di `tg.STACCHI`): circa 1.400 fotogrammi, 6 ore con un Blender.
 4. Montare `bozze/the-swing-v2.mp4` (più la copia con la risata a -2 dB, `RISATA_DB=-2`), controllarla con `render/scarti.py`, farla rivedere.
 
