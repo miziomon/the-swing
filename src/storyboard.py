@@ -149,11 +149,11 @@ def prepara():
         bozze.SCENE[n] = t
 
 
-def mano_sulla_corda(accanto, dietro, giro, testa, braccio=1.0, dita=1.0, lontana=(0.0, 0.0), piega=0.0, gira_corda=0.0):
+def mano_sulla_corda(accanto, dietro, giro, testa, braccio=1.0, dita=1.0, lontana=(0.0, 0.0), piega=0.0, gira_corda=0.0, dondola=0.0, respiro=0.0):
     """In piedi di lato all'altalena, fuori dalla corda destra: la mano sinistra la tiene, l'altro braccio pende. Metri e gradi;
     giro positivo = girato verso l'altalena. Per il gesto: braccio e dita 0 = lungo il fianco e aperte, 1 = verso la corda e chiuse;
     lontana = centimetri che mancano alla corda, lungo le dita e dal lato del palmo; piega = busto verso la corda;
-    gira_corda = gradi di cui la seduta e' girata (la mano la segue)."""
+    gira_corda = gradi di cui la seduta e' girata, dondola = gradi dell'altalena (la mano segue la corda e tira la spalla); respiro da -1 a 1."""
     def metti(ob, alt):
         import bpy
         from mathutils import Matrix
@@ -161,7 +161,7 @@ def mano_sulla_corda(accanto, dietro, giro, testa, braccio=1.0, dita=1.0, lontan
         import lookdev_camere
         import vestiti
         corda = corpo.ALTALENA["corda"][0]
-        D = in_piedi_alla_corda(ob["dati"]["pose"], accanto, dietro, giro, braccio, dita, lontana, piega, gira_corda)
+        D = in_piedi_alla_corda(ob["dati"]["pose"], accanto, dietro, giro, braccio, dita, lontana, piega, gira_corda, dondola, respiro)
         suola = np.array([[6.4, 4.0, 0, 1], [6.4, -12.0, 0, 1]])
         basso = min((suola @ D[k]["piede"].T)[:, 2].min() for k in D) * .01
         _scheletro(ob, D, corpo, Matrix)
@@ -179,24 +179,75 @@ def mano_sulla_corda(accanto, dietro, giro, testa, braccio=1.0, dita=1.0, lontan
     return metti
 
 
+def seduto_storto(fase, modo, fianco, gira):
+    """Seduto con il peso su un fianco: il bacino si inclina di `fianco` gradi (positivo = verso la sua sinistra) sulla natica che resta
+    appoggiata, il busto torna quasi dritto e le braccia si rifanno, cosi' le mani restano sulle corde. gira: come in bozze.SCENE."""
+    def metti(ob, alt):
+        import bpy
+        from mathutils import Matrix
+        import corpo
+        import lookdev_camere
+        import vestiti
+        corpo.applica_posa(ob, fase, alt, **modo)
+        o, D = ob["dati"]["pose"], {}
+
+        def sposta(da, a, g):
+            """Porta il punto `da` in `a` e gira di g gradi li' attorno."""
+            M = _attorno(da, corpo._rot((0, 1, 0), g))
+            M[:3, 3] += a - da
+            return M
+        for lato in (1, -1):
+            A = corpo.posa_altalena(fase, o["dita"], o["corda"], lato=lato, **modo)[0]
+            p = lambda n: (A[n] @ [*corpo.OSSA[n][0], 1])[:3]
+            natica = np.array([lato * math.copysign(5, fianco), p("coscia")[1], corpo.ALTALENA["sopra"]])
+            bacino = _attorno(natica, corpo._rot((0, 1, 0), lato * fianco))
+            nuovo = lambda n: (bacino @ [*p(n), 1])[:3]
+            busto, gamba = sposta(p("colonna"), nuovo("colonna"), -.35 * lato * fianco), sposta(p("coscia"), nuovo("coscia"), 0)
+            X = {n: (bacino if n == "bacino" else gamba if n in ("coscia", "stinco", "piede", "punta") else busto) @ M for n, M in A.items()}
+            rel = corpo._braccio(X, o["corda"], corpo._angolo("giro", corpo.fasi_vere(fase, lato=lato, **modo)[0]))[0]
+            da_rifare = set()
+            for n, (a, _, padre, _) in corpo.OSSA.items():
+                if n in rel:
+                    X[n] = X[padre] @ _attorno(a, rel[n])
+                    da_rifare.add(n)
+                elif padre in da_rifare:                 # le dita seguono la mano
+                    X[n] = X[padre] @ np.linalg.inv(A[padre]) @ A[n]
+                    da_rifare.add(n)
+            D[lato] = X
+        _scheletro(ob, D, corpo, Matrix)
+        bpy.context.view_layer.update()
+        for osso, asse, gradi in gira:
+            lookdev_camere.gira(ob, osso, asse, gradi)
+        vestiti.segui(ob, fase, **modo)
+        bpy.context.view_layer.update()
+    return metti
+
+
+def _attorno(p, R):
+    M = np.eye(4)
+    M[:3, :3], M[:3, 3] = R, p - R @ p
+    return M
+
+
 APRE = 75.0                                              # gradi
 
 
-def in_piedi_alla_corda(o, accanto, dietro, giro, braccio=1.0, dita=1.0, lontana=(0.0, 0.0), piega=0.0, gira_corda=0.0):
+def in_piedi_alla_corda(o, accanto, dietro, giro, braccio=1.0, dita=1.0, lontana=(0.0, 0.0), piega=0.0, gira_corda=0.0, dondola=0.0, respiro=0.0):
     """Le matrici di mano_sulla_corda. o: le pose pronte di corpo.py (dita e corda)."""
+    import altalena
     import cammino
     import corpo
     rx, D, corda, I = corpo._rx, {}, corpo.ALTALENA["corda"][0], np.eye(3)
     for lato in (1, -1):
         posa = {**{n: cammino.verso(I, R, dita if lato > 0 else .35) for n, R in o["dita"].items()}, "coscia": rx(-3 * lato), "stinco": rx(3), "colonna": corpo._rot((0, 1, 0), .5 * piega * lato),
-                "petto": corpo._rot((0, 1, 0), .5 * piega * lato) @ rx(2)}
+                "petto": corpo._rot((0, 1, 0), .5 * piega * lato) @ corpo._rot((0, 0, 1), 2.2 * dondola * lato) @ rx(2 + 1.1 * respiro), "clavicola": corpo._rot((0, 1, 0), -1.2 * respiro)}
         if lato > 0:                                     # _braccio conosce solo la corda di sinistra: il corpo le sta accanto come se fosse quella
             radice = np.eye(4)
             radice[:3, :3] = corpo._rot((0, 0, 1), giro)
             radice[:3, 3] = corda - accanto * 100, dietro * 100, 0
             tiene = lambda R, apre=0.0: corpo._braccio(corpo.muovi(posa, R), o["corda"], 81 - giro - apre)[0]
             presa = tiene(radice)
-            if any(lontana) or gira_corda:               # la mano si sposta: e' come tenere la corda da un corpo spostato al contrario
+            if any(lontana) or gira_corda or dondola:              # la mano si sposta: e' come tenere la corda da un corpo spostato al contrario
                 M = corpo.muovi({**posa, **presa}, radice)
                 a, b = (M["mano"] @ [*corpo.OSSA["mano"][i], 1] for i in (0, 1))
                 lungo = (b - a)[:3] / np.linalg.norm(b - a)
@@ -204,6 +255,10 @@ def in_piedi_alla_corda(o, accanto, dietro, giro, braccio=1.0, dita=1.0, lontana
                 palmo *= np.sign(palmo[:2] @ (np.array((corda, 0)) - a[:2])) / np.linalg.norm(palmo)
                 fuori = np.eye(4)
                 fuori[:3, 3] = lungo * lontana[0] + palmo * lontana[1] + (0, corda * math.sin(math.radians(gira_corda)), 0)
+                su, giu = np.eye(4), np.eye(4)           # l'altalena inclinata, vista dalla corda: e' il corpo che gira al contrario attorno al perno
+                su[2, 3], giu[2, 3], R = altalena.PERNO_Z * 100, -altalena.PERNO_Z * 100, np.eye(4)
+                R[:3, :3] = rx(-dondola)
+                fuori = fuori @ su @ R @ giu
                 # _braccio tiene il gomito fuori dal fianco contando dal centro dell'altalena: spostato il corpo, si sposta anche quel limite
                 limite, corpo.GOMITO_X = corpo.GOMITO_X, corpo.GOMITO_X + .72 * fuori[0, 3]
                 presa = tiene(fuori @ radice, APRE * min(lontana[0] / 16, 1))       # lontana, la mano punta in avanti: di lato il gomito finirebbe nella pancia

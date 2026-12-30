@@ -149,12 +149,12 @@ def verso(A, B, k):
 
 def mano(t):
     """Gli argomenti del gesto per storyboard.mano_sulla_corda: si avvicina, a un palmo si ferma e si ritrae appena, poi va col
-    palmo gia' dietro la corda, tocca, stringe; la corda cede un centimetro."""
+    palmo gia' dietro la corda, a 20 tocca (e' tg.PRESA), poi stringe; ferma una corda sola, quindi la tavola gira un poco."""
     s, u = tratto, t - 20
     return dict(braccio=.80 + .20 * s(t, -4, 8), dita=.14 + .10 * s(t, 7, 12) - .10 * s(t, 12, 16) + .86 * s(t, 18, 24),
                 lontana=(27 - 11 * s(t, -3, 8) + 1.8 * s(t, 8, 12) - 17.8 * s(t, 13, 20), 3.2 * (1 - s(t, 17, 21))),
                 piega=1.5 * s(t, 0, 9) - 1.5 * s(t, 9, 13) + 5 * s(t, 13, 21) - 2.5 * s(t, 26, 36),
-                gira_corda=3.2 * s(u, 0, 5) * math.exp(-u / 10) * math.sin(2 * math.pi * u / 24) if u > 0 else 0.0)
+                gira_corda=4.5 * s(u, 0, 5) * math.exp(-u / 11) * math.sin(2 * math.pi * u / 24) if u > 0 else 0.0)
 
 
 if __name__ == "__main__":
