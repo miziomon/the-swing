@@ -115,7 +115,7 @@ def morbido():
 # Le spinte della 5a e della 5b, ognuna preparata a modo suo: il punto piu' indietro, la forza (gambe, busto), quando si raccoglie (da, a), quando le
 # gambe si distendono (dal punto piu' indietro: da, a) e quando le segue il busto. La prima e' una prova: raccolto e fermo in attesa, poi
 # le gambe, e solo dopo il busto. Nella seconda sa gia' quando partire. Nella terza tira con tutto il corpo, e le gambe seguono.
-SPINTE = ((596, (1.95, 1.45), (570, 588), (1, 17), (5, 24)), (664, (2.0, 1.6), (636, 658), (-2, 13), (0, 18)), (732, (2.0, 2.0), (701, 727), (0, 21), (-3, 20)))
+SPINTE = ((596, (1.95, 1.45), (570, 588), (1, 17), (5, 24)), (664, (2.0, 1.6), (636, 658), (-2, 13), (0, 18)), (732, (2.0, 1.65), (701, 727), (0, 21), (-3, 20)))
 
 
 def spinta(f, busto=False):
