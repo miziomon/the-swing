@@ -98,3 +98,7 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > a che punto sei?
 
 > come va? c'è qualcosa che posso vedere? cosa ti manca?
+
+> quanto manca?
+
+> fermati e finisci il montaggio con musica e suoni. tra pochissimo devo spegere il computer ricominiciamo poi puoi tardi

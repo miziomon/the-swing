@@ -257,9 +257,24 @@ def orlo_sui_pantaloncini(ob):
         w.target, w.vertex_group, w.wrap_method, w.wrap_mode, w.offset = sotto, g.name, "NEAREST_SURFACEPOINT", "OUTSIDE", .0045
     m = x.modifiers.new(nomi[1], "SMOOTH")
     m.vertex_group, m.factor, m.iterations = g.name, .5, 6
-    dopo = max(x.modifiers.find(n) for n in ("Scheletro", "Fianchi"))
+    dopo = max(x.modifiers.find(n) for n in ("Scheletro", "Fianchi", "Grembo"))
     for i, n in enumerate(nomi, 1):
         x.modifiers.move(x.modifiers.find(n), dopo + i)
+
+
+def maglietta_su(ob, cm=4.0):
+    """Con le ginocchia alte e il busto avanti l'orlo arrivava in fondo ai pantaloncini: di fronte sembrava un body. Qui, dopo lo
+    scheletro, il davanti torna indietro di `cm` lungo il grembo. Va chiamata prima di orlo_sui_pantaloncini, che lo riappoggia."""
+    import vestiti
+    x, f = ob["felpa"], vestiti.pronti()["felpa"]
+    y, z = f["V"][:, 1], f["V"][:, 2] - f["V"][f["parte"] == 0, 2].min()
+    peso = (f["parte"] == 0) * np.clip(1 - (z - 1) / 10, 0, 1) * np.clip(-y / 6, 0, 1)
+    g = x.vertex_groups.new(name="_grembo")
+    for i in np.flatnonzero(peso):
+        g.add([int(i)], float(peso[i]), "REPLACE")
+    m = x.modifiers.new("Grembo", "DISPLACE")
+    m.direction, m.space, m.strength, m.mid_level, m.vertex_group = "Y", "LOCAL", cm * .01, 0, g.name
+    x.modifiers.move(x.modifiers.find(m.name), max(x.modifiers.find(n) for n in ("Scheletro", "Fianchi")) + 1)
 
 
 def _scheletro(ob, D, corpo, Matrix):

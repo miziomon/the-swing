@@ -69,6 +69,7 @@ def prepara():
     bozze.SCENE["chiusura"] = dict(bozze.SCENE["scena-7-volo"], camera="chiusura")
 
 
+LUCE_DENTI = .13
 LUCE = {"5a": "ombra", "5a+": "ritmo caldo", "5b": "ritmo caldo", "5b+": "sorriso"}
 
 
@@ -247,7 +248,7 @@ def recita(k, f, s):
     if k == "1":                                         # cammina guardando l'altalena; fermo, la segue con la testa mentre dondola
         segue = tratto(t, 62, 76)
         p["in_piedi"] = cammino.arriva(t, (-1 + 2.5 * segue * a / 10, 3 - 4 * tratto(t, 20, 62)))
-        esp, sguardo = ("curiosita", .55 + .35 * tratto(t, 50, 78), "neutro"), (4 + 5 * segue * a / 10, 5)
+        esp, sguardo = ("curiosita", .55 + .35 * tratto(t, 50, 78), "neutro"), (-27 + 12 * tratto(t, 36, 64) + 4 * segue * a / 10, 3)      # verso la camera: di profilo pieno l'iride girata dall'altra parte lasciava l'occhio bianco
     elif k == "2a":                                      # la mano si avvicina, esita, stringe; solo dopo alza gli occhi, poi guarda la seduta
         su, giu, gesto = tratto(t, 19, 26) * (1 - tratto(t, 31, 38)), tratto(t, 31, 38), cammino.mano(t + 4 * tratto(t, 2, 14))
         p["perno"] = (a, gesto["gira_corda"])
@@ -255,7 +256,8 @@ def recita(k, f, s):
         esp, sguardo = ("curiosita", .35 + .25 * tratto(t, 6, 14) + .2 * su, "neutro"), (13 - 4 * su, -11 + 23 * su - 2 * giu)
     elif k == "2c":
         dondola = math.sin(2 * math.pi * t / 30)
-        p.update(fase=1.0, gira=[("testa", "X", 7), ("stinco.L", "X", 7 * dondola), ("stinco.R", "X", -7 * dondola)])
+        onda = lambda r: math.sin(2 * math.pi * (t - r) / 30)            # i piedi dondolano e il corpo li sente: prima il busto, poi la testa
+        p.update(fase=1 - .05 * onda(3) + .04 * math.sin(2 * math.pi * t / 44), gira=[("testa", "X", 7 + 1.4 * onda(7) - 2 * tratto(t, 8, 30)), ("testa", "Y", 1.6 * onda(11)), ("testa", "Z", 3 * tratto(t, 14, 36)), ("stinco.L", "X", 7 * dondola), ("stinco.R", "X", -7 * dondola)])
         esp, sguardo = ("sorriso", .4 + .4 * tratto(t, 6, 24), "curiosita"), (-2, -15)
     elif k == "3":                                       # una gamba per volta, sempre piu' in fretta; poi si ferma, un ultimo calcio svogliato, si arrende
         dx, sx = movimento.calcio(t, "R"), movimento.calcio(t, "L")
@@ -385,6 +387,11 @@ def main(arg):
             alt["sx"].visible_camera = False
         if k == "3":
             sb.orlo_sui_pantaloncini(ob)
+        if k in "78":
+            sb.maglietta_su(ob)
+            sb.orlo_sui_pantaloncini(ob)
+            fiore = bpy.data.materials["Petalo giallo"].node_tree.nodes["Principled BSDF"].inputs      # un riflesso fermo sembrava una lampadina nel prato
+            fiore["Coat Weight"].default_value, fiore["Roughness"].default_value, fiore["Specular IOR Level"].default_value = 0, .7, 0
         if k == "5b":                                    # un fiore a un palmo dall'obiettivo faceva una macchia arancione nel cielo
             sgombra_obiettivo(cam)
         sole = bpy.data.objects["Sole"].data
@@ -465,6 +472,9 @@ def main(arg):
             if mosso and f not in fissate:
                 fissa(f, cam, alt, ob, prima_di)
                 fissate.add(f)
+            if k == "6" and not piatto:                  # appena scoperti i denti stanno nell'ombra del labbro e sembrano gialli: un filo di luce loro, che poi si spegne
+                dente = bpy.data.materials["Smalto da latte"].node_tree.nodes["Principled BSDF"].inputs
+                dente["Emission Color"].default_value, dente["Emission Strength"].default_value = bl.rgb("#fff1dc"), LUCE_DENTI * (1 - tratto(f, 810, 818))
             bpy.context.view_layer.update()
             if ob:
                 p, vento = fatto
