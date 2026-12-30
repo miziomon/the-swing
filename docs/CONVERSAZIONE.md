@@ -96,3 +96,5 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > se serve usa più agenti in parallelo
 
 > a che punto sei?
+
+> come va? c'è qualcosa che posso vedere? cosa ti manca?

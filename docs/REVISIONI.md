@@ -678,3 +678,7 @@ Revisore nuovo a ogni giro, strisce ogni 2-4 fotogrammi più i fotogrammi singol
 **Collaudo del finale.** Un fotogramma a qualità piena per scena: memoria video 4,8 GB su 6. Trovato e corretto un difetto che i colori piatti nascondevano: nei calci il pantaloncino bucava l'orlo della maglietta.
 
 **Tempi del finale.** Con il vento su erba e alberi in tutte le scene un fotogramma costava 20,4 secondi. Tolto il mosso solo a erba, fiori e foglie, che si spostano di un'inezia, scende a 14,2; differenza media fra le due immagini 0,13 livelli su 255.
+
+**Durante il finale.** Due difetti visti solo a qualità piena e corretti prima di montare. Nei battiti di ciglia spariva la riga delle ciglia: la palpebra ora si ferma all'80%. Nel volo e nella chiusura petali e polline restavano appesi fermi in aria: ora scorrono, ondeggiano e nessuno passa davanti al viso. Le prove a colori piatti non mostravano né petali né polline, quindi nessun revisore poteva accorgersene.
+
+**Controllo dei fotogrammi.** 1.404 immagini, nessuna rotta o mancante, nessun salto fra fotogrammi vicini dentro una scena.

@@ -1,13 +1,14 @@
 # Leonardo e l'altalena
 
-Corto animato muto generato da codice con Blender 5.2 (Cycles). Leonardo ha cinque anni, trova un'altalena libera in un parco pieno di sole e all'inizio non riesce ad andare. Poi un soffio di vento gli fa capire il ritmo. Modelli, materiali, luci e pose nascono da script Python: nessun modello, texture o animazione scaricati.
+Corto animato senza dialoghi generato da codice con Blender 5.2 (Cycles). Leonardo ha cinque anni, trova un'altalena libera in un parco pieno di sole e all'inizio non riesce ad andare. Poi un soffio di vento gli fa capire il ritmo. Modelli, materiali, luci e pose nascono da script Python: nessun modello, texture o animazione scaricati.
 
 ![Il volo](bozze/scena-7-volo.png)
 
-**Stato (29/12/2026)**: scelti stile originale, Leonardo più piccolo e sorriso a denti scoperti. Pronto il terzo animatic, 47 secondi, con apertura sul parco vuoto e chiusura che si allontana. Musica (Lyria 4, prova B) e risata (Pixabay) scelte da Maurizio, titoli di coda che scorrono. Animazione e render finale non sono cominciati.
+**Stato (30/12/2026)**: il film c'è. *The Swing*, 47 secondi più 19 di titoli, reso nella notte a qualità piena: 1.096 fotogrammi con il mosso, musica, suoni e risata. Restano da ottimizzare gli stacchi con Maurizio.
 
 | Da guardare | File |
 |---|---|
+| **Il film, prima versione** | [`bozze/the-swing-v1.mp4`](bozze/the-swing-v1.mp4) |
 | I tre stili a confronto | [`bozze/confronto-stili.jpg`](bozze/confronto-stili.jpg) |
 | Leonardo di oggi e a cinque anni | [`bozze/confronto-leonardo.jpg`](bozze/confronto-leonardo.jpg) |
 | Storyboard, versione 3 | [`bozze/storyboard-v3-leonardo-altalena.pdf`](bozze/storyboard-v3-leonardo-altalena.pdf) |
