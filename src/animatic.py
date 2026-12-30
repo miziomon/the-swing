@@ -442,10 +442,10 @@ def recita(k, f, s):
             su = tratto(f, 634, 648)                     # si guarda le gambe; appena lei risponde alza gli occhi
             avanti = tratto(f, 644, 658) * (1 - tratto(f, 666, 680))      # la seconda volta si raccoglie guardando gia' dove vuole arrivare
             p["gira"] += [("testa", "X", 10 - 12 * su - 9 * avanti + testa), ("testa", "Z", -16 + 5 * su)]
-            esp = ("scoperta", .6 * tratto(f, 632, 650), "concentrazione")
+            esp = ("scoperta", .6 * tratto(f, 624, 648), "concentrazione")
             giu = tratto(f, 568, 574)                    # entra con lo sguardo della 4c, davanti; col battito di ciglia scende alle gambe
             sguardo = (4 - 10 * giu, -2 - 14 * giu + 20 * su)
-            sforzo = tratto(f, 580, 594) * (1 - tratto(f, 628, 640)) + .45 * tratto(f, 656, 666) * (1 - tratto(f, 676, 690))      # fronte e palpebre strette finche' spinge
+            sforzo = tratto(f, 580, 594) * (1 - tratto(f, 616, 632)) + .45 * tratto(f, 656, 666) * (1 - tratto(f, 676, 690))      # fronte e palpebre strette finche' spinge
             viso = {c: v * sforzo for c, v in dict(corruga=.4, aggrotta_sx=.12, aggrotta_dx=.18, palpebra_ride_sx=.35, palpebra_ride_dx=.42, sx=.10, dx=.12, angolo_alto_sx=.35, angolo_alto_dx=.25).items()}
             prima = 1 - tratto(f, 566, 582)              # il viso con cui finisce la 4c
             for c, v in scarto(espressioni.valori("sorriso", .2, "curiosita"), espressioni.valori(*esp)).items() if prima else ():
