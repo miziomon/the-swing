@@ -27,11 +27,6 @@ FONDO, CHIARO, TENUE, CORALLO, SPENTO = "#1d1815", "#f3ece2", "#a3958a", "#e8694
 carattere = functools.cache(lambda n, grassetto=False: ImageFont.truetype("segoeuib.ttf" if grassetto else "segoeui.ttf", n))
 
 
-def caldo(f):
-    """Quanto della luce d'arrivo, da 0 a 1: neutra finche' la prima spinta non riesce, poi si scalda con il ritmo fino alla 6."""
-    return tg.tratto(f, 630, 793)
-
-
 @functools.lru_cache(4)
 def posa(f, s=None):
     """File dell'ultima posa resa nella stessa scena. Con `s` si puo' chiedere una scena poco prima o poco dopo i suoi limiti."""
@@ -48,8 +43,8 @@ def posa(f, s=None):
 def immagine(posa):
     s, k, nome = posa
     im = Image.open(f"{POSE}/{nome}.png").convert("RGB")
-    if s in ("5a", "5b") and "/" not in nome and not PROVA:              # la luce si scalda senza stacchi: stessa posa resa con due luci
-        im = Image.blend(im, Image.open(f"{POSE}/calda/{k:04d}.png").convert("RGB"), caldo(k))
+    if s in ("5a", "5b") and tg.caldo(k) and not PROVA:              # la luce si scalda senza stacchi: stessa posa resa con due luci
+        im = Image.blend(im, Image.open(f"{POSE}/calda/{nome}.png").convert("RGB"), tg.caldo(k))
     return im.resize((W, A), Image.LANCZOS)
 
 

@@ -102,6 +102,11 @@ def visibili(k):
     return STACCHI.get(k, SCENE[k][0][0]), STACCHI.get(dopo[0], SCENE[dopo[0]][0][0]) - 1 if dopo else min(SCENE[k][0][1], BUIO[1])
 
 
+def caldo(f):
+    """Quanto della luce del tramonto, da 0 a 1: neutra finche' la prima spinta non riesce, poi si scalda con il ritmo fino alla 6."""
+    return tratto(f, 630, 793)
+
+
 def tratto(f, a, b):
     k = min(max((f - a) / (b - a), 0), 1)
     return k * k * (3 - 2 * k)

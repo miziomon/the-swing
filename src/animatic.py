@@ -71,7 +71,7 @@ def prepara():
 
 
 LUCE_DENTI = .13
-LUCE = {"5a": "ombra", "5a+": "sorriso", "5b": "ombra", "5b+": "sorriso"}      # quanto dell'una e quanto dell'altra: `caldo` in animatic_video.py
+LUCE = {"5a": "ombra", "5a+": "sorriso", "5b": "ombra", "5b+": "sorriso"}      # quanto dell'una e quanto dell'altra: `caldo` in taglio.py
 
 
 def mescola(a, b, k):
@@ -389,8 +389,12 @@ def main(arg):
             prima, dopo = 8 * (k in ("0b", "2a", "3")), 8 * (k in ("0a", "1", "2c"))
         nome_di = lambda f: f"{f:04d}" if a <= f <= b else f"oltre/{k}-{f:04d}"
         F = [int(x) for x in solo.split(",")] if solo else [*range(a - prima, min(b, tg.BUIO[1]) + 1 + dopo, passo)]
-        if "film" in opz:                                 # solo quello che si vede, stacchi compresi
+        if "film" in opz:                                 # solo quello che si vede; con margine=8 anche otto fotogrammi per lato, per ritoccare gli stacchi
+            m = int(opz.get("margine", 0))
             da, al = tg.visibili(k)
+            da, al = max(da - m * (k != "0a"), 1), al + m * (k != "8")
+            if nome.endswith("+"):                       # prima la luce calda non c'entra ancora
+                da = max(da, next(f for f in range(da, al) if tg.caldo(f)))
             F, prima, dopo = [f for f in F if solo and da <= f <= al] if solo else [*range(da, al + 1, passo)], max(a - da, 0), max(al - b, 0)
         F = [f for f in F if a - prima <= f <= b + dopo and not (opz.get("riprendi") and fatta(nome_di(f), int(opz["w"]), base if f > b or f < a else dove))]
         if not F:
