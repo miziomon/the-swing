@@ -110,3 +110,5 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > unica nota il finale con i titoli a me va bene che sia lungo. su quello non cambierei nulla
 
 > prima del rendering finale fermati. voglio guardarla anche io. poi la faccio partire quando sono a casa
+
+> dammi il link della prova. e ricordati di creare prove con versioni diverse in modo da avere anche l'evoluzione
