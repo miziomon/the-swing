@@ -124,3 +124,5 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > ok faccio io, prepara tre prove per la miniatura di youtube con screenshot e titolo
 
 > ok miniatura the-swing-miniatura-3-vento, togli sottotitolo e usa font della miniatura 2
+
+> rivedi readme del repo e togli tutti i riferimenti al nome (...)
