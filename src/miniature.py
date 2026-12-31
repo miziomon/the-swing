@@ -1,6 +1,6 @@
 """Miniature per YouTube (1280x720) dai fotogrammi del film: .venv/Scripts/python.exe src/miniature.py
 
-In bozze/miniature/ le tre prove e un confronto con le misure vere in cui YouTube le mostra. In basso a destra niente testo: ci va la durata.
+In bozze/miniature/ le prove e un confronto con le misure vere in cui YouTube le mostra. In basso a destra niente testo: ci va la durata.
 """
 import os
 
@@ -43,11 +43,13 @@ PROVE = {
                      [(56, 600, "The Swing", corsivo(168), CREMA), (66, 664, SOTTO, normale(42), CREMA)], (40, 18, 4)),
     "3-vento": scrivi(fondo(440, 0, "sx", (8, 44, 46), .66),
                       [(56, 300, "The", grasso(170), CREMA), (56, 450, "Swing", grasso(170), CREMA), (62, 524, SOTTO, normale(36), CREMA)], (6, 36, 38)),
+    # scelta da Maurizio il 31/12/2026: la 3 con il carattere della 2 e senza sottotitolo
+    "4-vento-corsivo": scrivi(fondo(440, 0, "sx", (8, 44, 46), .66), [(52, 345, "The", corsivo(166), CREMA), (52, 505, "Swing", corsivo(166), CREMA)], (6, 36, 38)),
 }
 
 if __name__ == "__main__":
     os.makedirs(DOVE, exist_ok=True)
-    foglio = Image.new("RGB", (1980, 700), "#f4f4f4")
+    foglio = Image.new("RGB", (30 + 650 * len(PROVE), 700), "#f4f4f4")
     for i, (nome, im) in enumerate(PROVE.items()):
         im.save(f"{DOVE}/the-swing-miniatura-{nome}.jpg", quality=93, optimize=True)
         for largo, y in ((620, 30), (360, 420), (168, 420)):              # pagina, elenco, telefono

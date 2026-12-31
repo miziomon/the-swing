@@ -122,3 +122,5 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > nota: nei titoli di coda indica il nome del repo corretto prima di caricare
 
 > ok faccio io, prepara tre prove per la miniatura di youtube con screenshot e titolo
+
+> ok miniatura the-swing-miniatura-3-vento, togli sottotitolo e usa font della miniatura 2

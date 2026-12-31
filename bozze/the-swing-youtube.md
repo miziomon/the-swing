@@ -1,6 +1,7 @@
 # The Swing: testi per YouTube
 
 File da caricare: `the-swing-v2.1.mp4` (1:05, 1920x804, 24 fps)
+Miniatura: `miniature/the-swing-miniatura-4-vento-corsivo.jpg`
 
 ## Titolo
 
