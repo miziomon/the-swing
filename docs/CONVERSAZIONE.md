@@ -114,3 +114,5 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > dammi il link della prova. e ricordati di creare prove con versioni diverse in modo da avere anche l'evoluzione
 
 > ok procedi con rendering finale e speriamo in bene
+
+> il video va bene. prepara i testi per metterlo su youtube
