@@ -7,7 +7,7 @@ Maurizio ha scritto la revisione della v1 (`docs/REVISIONE-THE-SWING-V1.md`) e v
 
 Animazione, luce, inquadrature e suono sono **fatti e uniti**, con la revisione di chi non conosceva la storia: l'ha capita da solo, compreso il perché delle gambe. Verdetto: via libera.
 
-**Render finale fatto** (31/12/2026, 01:12): `bozze/the-swing-v2.mp4` e `bozze/the-swing-v2-risata-piano.mp4` (risata a -2 dB), 65 secondi. Nessun salto dentro le scene, stacchi controllati. In corso le scorte agli stacchi (stesso comando qui sotto: riprende) e la revisione indipendente. Poi l'ultima parola di Maurizio su stacchi e risata.
+**Render finale fatto** (31/12/2026, 01:12): `bozze/the-swing-v2.mp4` e `bozze/the-swing-v2-risata-piano.mp4` (risata a -2 dB), 65 secondi. Nessun salto dentro le scene, stacchi controllati. In corso le scorte agli stacchi (stesso comando qui sotto: riprende). Revisione indipendente: pronto (REVISIONI, 36). Da proporre: mano lontana chiusa a 577-600. Poi l'ultima parola di Maurizio su stacchi e risata.
 
 Comando, dalla cartella del progetto in Git Bash: `bash render/finale-v2.sh`. Un Blender, circa 6 ore, si può interrompere e rilanciare. Rende in `render/finale-v2` solo ciò che si vede, monta `bozze/the-swing-v2.mp4` e la copia con la risata a -2 dB, poi rende le scorte agli stacchi. Montaggio già collaudato.
 

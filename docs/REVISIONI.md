@@ -692,3 +692,16 @@ Prova muta a colori piatti, senza didascalie, mostrata a un revisore che non sap
 Voti: 4, 5, 4, 3, 4, 4, 5, 3, 5, 4, 4, 4, 4, 5. Da correggere prima del render, tutto fatto e ricontrollato: interno nero della manica nella 4b (ora bruno, si legge come ombra), punte delle scarpe nella 6, salto fra 200 e 201 (Leonardo arriva 8 fotogrammi dopo; migliorato, non eliminato). Sistemati anche due battiti di ciglia. Secondo verdetto: via libera.
 
 Lasciato com'è: la corda vicina che passa su orecchio e tempia nella 5a e nella 5b, scivolo e panchina visibili nei tentativi e non nella prima spinta, lo stacco da in piedi a seduto.
+
+## 36. The Swing, versione 2 finita (31/12/2026, notte)
+
+Film a qualità piena mostrato a un revisore nuovo, senza storia né documenti. L'ha raccontata giusta. Voti: movimento 4, recitazione 4,5, luce e colore 4,5, immagine 4,5, stacchi 4, insieme 4,5. L'audio non è stato giudicato. Verdetto: **pronto**, nessun difetto vale da solo un nuovo render.
+
+Difetti visibili a velocità normale, tutti lievi (secondi del film):
+- 24,0-24,3: la mano lontana riapre le dita per riprendere la corda, ma le richiude nascosta dietro il busto. Verificato: sembra che molli la presa.
+- 8,3-8,8: all'inizio della presa il braccio che si alza è coperto dal busto.
+- 8,3 e 10,3: dall'arrivo alla corda e da in piedi a seduto, stacchi bruschi.
+- 11,8: da sole pieno a mezza ombra.
+- 5,0: le margherite in primo piano dell'apertura sono più rade nell'arrivo.
+
+Meglio della v1: passi visibili, slancio leggibile, sfondo pulito nel volo, scivolo non più bruciato, più aria nel sorriso. Peggio: la mano lontana e le margherite.
