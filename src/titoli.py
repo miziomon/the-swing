@@ -24,7 +24,7 @@ VOCI = [
     ("Libraries", ["Python, NumPy, SciPy, Pillow"]),
     ("Editing", ["FFmpeg"]),
     ("Inspired by", ["“Keep Warm” by awesomeguy2323"]),
-    ("Source code", ["github.com/miziomon/leonardo_altalena"]),
+    ("Source code", ["github.com/miziomon/the-swing"]),
 ]
 carattere = functools.cache(lambda nome, n: ImageFont.truetype(f"{nome}.ttf", n))
 

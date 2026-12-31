@@ -7,7 +7,7 @@ Maurizio ha scritto la revisione della v1 (`docs/REVISIONE-THE-SWING-V1.md`) e v
 
 Animazione, luce, inquadrature e suono sono **fatti e uniti**, con la revisione di chi non conosceva la storia: l'ha capita da solo, compreso il perché delle gambe. Verdetto: via libera.
 
-**Film approvato da Maurizio il 31/12/2026**: `bozze/the-swing-v2.mp4`, 65 secondi. Testi per YouTube in `bozze/the-swing-v2-youtube.md`; carica lui, poi il link va nell'articolo del blog (post 10390, `NOTE.md` nella sua cartella). Aperti, solo se li chiede: link al repository privato nei titoli (chi lo apre trova un 404), volume a -20,3 LUFS contro i -14 degli altri suoi video, mano lontana a 24 secondi. Scorte agli stacchi in `render/finale-v2/oltre`.
+**Film da pubblicare**: `bozze/the-swing-v2.1.mp4` (31/12/2026), la v2 approvata da Maurizio con il nuovo indirizzo del repository nei titoli. Testi per YouTube in `bozze/the-swing-youtube.md`. Dopo il caricamento il link va nell'articolo del blog (post 10390). Aperti, solo se li chiede: volume a -20,3 LUFS contro i -14 degli altri suoi video, mano lontana a 24 secondi. Scorte agli stacchi in `render/finale-v2/oltre`.
 
 Comando, dalla cartella del progetto in Git Bash: `bash render/finale-v2.sh`. Un Blender, circa 6 ore, si può interrompere e rilanciare. Rende in `render/finale-v2` solo ciò che si vede, monta `bozze/the-swing-v2.mp4` e la copia con la risata a -2 dB, poi rende le scorte agli stacchi. Montaggio già collaudato.
 
@@ -22,6 +22,6 @@ Montaggio, suono e titoli: stacchi già in `tg.STACCHI`, confronti con `render/s
 - L'apertura lenta resta. I titoli di coda restano quelli della v1, lunghi e a scorrimento (30/12).
 
 ## Aperto
-- Il repository è privato: il link nei titoli dà errore a chi non ha accesso. Renderlo pubblico lo decide lui, e prima va ripulito (`docs/CONVERSAZIONE.md` contiene i suoi messaggi).
+- Il repository si chiama `the-swing` (prima `leonardo_altalena`) ed è pubblico dal 31/12/2026, per scelta di Maurizio: niente dati personali o file con licenze che lo vietano nei prossimi commit.
 - Condizioni d'uso di Lyria e Pixabay da verificare prima di pubblicare il film.
 - Un Blender interrotto a forza lascia `render/.gpu` e blocca gli altri: se nessun Blender è in corso, toglierlo.

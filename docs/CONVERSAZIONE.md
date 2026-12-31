@@ -116,3 +116,7 @@ Due aggiornamenti durante la resa, poi la consegna del terzo animatic (`REVISION
 > ok procedi con rendering finale e speriamo in bene
 
 > il video va bene. prepara i testi per metterlo su youtube
+
+> Un bimbo e un'altalena libera. (...) fatto questo carica su youtube, inoltre cambia il nome del repo mettendo il nome del corto in inglese e poi rendilo pubblico
+
+> nota: nei titoli di coda indica il nome del repo corretto prima di caricare
